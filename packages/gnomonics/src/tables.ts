@@ -1,6 +1,6 @@
 /** Date tables: declination and equation of time sampled over a year, with optional daylight-saving shifts. */
 import type { DialDocument } from '@gnomon/document';
-import type { TimeZoneProvider } from '@gnomon/astro';
+import { instantFromGregorian, sunApparent, sunLongitudeCrossing, type TimeZoneProvider } from '@gnomon/astro';
 import { dateSun } from './context.ts';
 
 export interface DateRow {
@@ -89,4 +89,79 @@ export function rowAt(rows: DateRow[], t: number): { dec: number; eot: number; d
   const a = rows[i]!;
   const b = rows[i + 1]!;
   return { dec: a.dec + (b.dec - a.dec) * f, eot: a.eot + (b.eot - a.eot) * f, dst: a.dst, doy: a.doy + (b.doy - a.doy) * f };
+}
+
+// ---------------------------------------------------------------- exact Sun place for sidereal and zodiac lines
+
+export interface SiderealRow {
+  /** Apparent declination, radians. */
+  dec: number;
+  /** Apparent right ascension of date, radians, unwrapped so that it increases through the year. */
+  ra: number;
+}
+
+const sidCache = new Map<string, SiderealRow[]>();
+
+/**
+ * Daily table of the apparent declination and right ascension of the Sun at 12:00 UTC, from the astronomy kernel
+ * (sunApparent), one row per day of a 365-day calendar year (29 February read as 28 February, like the other tables)
+ * and a closing row for 1 January with the right ascension advanced by 2 pi. With `leap`, the mean over the four
+ * consecutive years starting at `year` (right ascension averaged as offsets from the first year, so the wrap at 0 is safe).
+ */
+export function siderealRows(year: number, leap: boolean): SiderealRow[] {
+  const key = `${year}|${leap ? 1 : 0}`;
+  const hit = sidCache.get(key);
+  if (hit) return hit;
+  const years = leap ? [0, 1, 2, 3] : [0];
+  const rows: SiderealRow[] = [];
+  let prev = 0;
+  for (let doy = 1; doy <= 365; doy++) {
+    const [m, d] = doyToMonthDay(doy);
+    const first = sunApparent(instantFromGregorian(year, m, d, 12));
+    let dec = first.declinationRad;
+    let raOff = 0;
+    for (const k of years.slice(1)) {
+      const x = sunApparent(instantFromGregorian(year + k, m, d, 12));
+      dec += x.declinationRad;
+      raOff += Math.atan2(Math.sin(x.rightAscensionRad - first.rightAscensionRad), Math.cos(x.rightAscensionRad - first.rightAscensionRad));
+    }
+    dec /= years.length;
+    let ra = first.rightAscensionRad + raOff / years.length;
+    if (doy > 1) {
+      // Unwrap against the previous row.
+      ra += 2 * Math.PI * Math.round((prev - ra) / (2 * Math.PI));
+    }
+    prev = ra;
+    rows.push({ dec, ra });
+  }
+  rows.push({ dec: rows[0]!.dec, ra: rows[0]!.ra + 2 * Math.PI });
+  sidCache.set(key, rows);
+  return rows;
+}
+
+/** Linear interpolation of a daily sidereal table at fractional row index t. */
+export function siderealAt(rows: SiderealRow[], t: number): SiderealRow {
+  const i = Math.min(rows.length - 2, Math.max(0, Math.floor(t)));
+  const f = t - i;
+  const a = rows[i]!;
+  const b = rows[i + 1]!;
+  return { dec: a.dec + (b.dec - a.dec) * f, ra: a.ra + (b.ra - a.ra) * f };
+}
+
+const zodCache = new Map<string, number[]>();
+
+/**
+ * Apparent declination of the Sun at the twelve zodiac ingresses (ecliptic longitude 30 k degrees, true equinox of date),
+ * from the astronomy kernel: the instant of each ingress is solved (sunLongitudeCrossing) and the declination is the
+ * apparent one at that instant, so the ecliptic latitude, nutation and the true obliquity are all included.
+ * With `leap`, the mean over the four consecutive years starting at `year`.
+ */
+export function zodiacDeclinations(year: number, leap: boolean): number[] {
+  const key = `${year}|${leap ? 1 : 0}`;
+  const hit = zodCache.get(key);
+  if (hit) return hit;
+  const years = leap ? [0, 1, 2, 3] : [0];
+  const out = Array.from({ length: 12 }, (_, k) => years.reduce((s, y) => s + sunApparent(sunLongitudeCrossing(year + y, (k * Math.PI) / 6)).declinationRad, 0) / years.length);
+  zodCache.set(key, out);
+  return out;
 }

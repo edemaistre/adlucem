@@ -10,9 +10,11 @@
  * d_p = cos(D) b - sigma sin(SH) sin(D) (n x b), with b the unit projection of the axis on the plane and
  * sigma = sign(n.a). The shadow falls on the side sigma d_p of the dial centre.
  * The textbook special cases (horizontal, vertical, equatorial, polar/meridian) are in the classical* functions.
- * Plane normal in ENU is built here from (azimuth, tilt) again, not taken from frames.ts, to keep the paths apart.
+ * Independence from the general path (G2.2): this file imports no helper from frames.ts, general.ts, context.ts or the
+ * astronomy kernel. The plane orientation is built from wall declination and reclination with its own rotation matrices,
+ * the Sun from the textbook altitude/azimuth relations (closedFormSun) and the caster position from the document (closedFormNodus).
  */
-import type { PlaneSpec } from '@gnomon/document';
+import type { CasterSpec, PlaneSpec } from '@gnomon/document';
 import { D2R, cross, dot, norm2, normalize, type V2, type V3 } from './vec.ts';
 
 export type ClassicalKind = 'horizontal' | 'verticalDirect' | 'verticalDeclining' | 'inclinedDeclining' | 'polar' | 'equatorial' | 'meridian' | 'general';
@@ -21,36 +23,81 @@ export type HourRay =
   | { kind: 'ray'; origin: V2; dir: V2 }
   | { kind: 'line'; point: V2; dir: V2 };
 
+// ---------------------------------------------------------------- own rotation matrices (rows)
+
+type M3 = [V3, V3, V3];
+const rotZ = (t: number): M3 => [[Math.cos(t), -Math.sin(t), 0], [Math.sin(t), Math.cos(t), 0], [0, 0, 1]];
+const rotX = (t: number): M3 => [[1, 0, 0], [0, Math.cos(t), -Math.sin(t)], [0, Math.sin(t), Math.cos(t)]];
+const matVec = (m: M3, v: V3): V3 => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
+const matMul = (a: M3, b: M3): M3 => {
+  const col = (j: number): V3 => [b[0][j]!, b[1][j]!, b[2][j]!];
+  const c0 = col(0);
+  const c1 = col(1);
+  const c2 = col(2);
+  return [[dot(a[0], c0), dot(a[0], c1), dot(a[0], c2)], [dot(a[1], c0), dot(a[1], c1), dot(a[1], c2)], [dot(a[2], c0), dot(a[2], c1), dot(a[2], c2)]];
+};
+
 interface Axes {
+  /** Outward normal, ENU. */
   n: V3;
+  /** Drawing axes, ENU (the plane axes turned by the in-plane rotation). */
   U: V3;
   V: V3;
+  /** Plane axes before the in-plane rotation, ENU. */
+  u: V3;
+  v: V3;
+  /** Polar axis, ENU. */
   a: V3;
-  phi: number;
-  A: number;
-  t: number;
+  rho: number;
 }
 
+/**
+ * Plane orientation from the two quantities people measure, written independently of frames.ts.
+ * Start from a vertical wall facing South: normal (0, -1, 0), horizontal axis East, vertical axis Up.
+ * Lean it back by the reclination r (rotation about East) and turn it by the wall declination D, from the
+ * South towards the West (rotation about the vertical by -D). D = A_n - 180 deg and r = 90 deg - tilt, so
+ * the horizontal dial is r = 90 deg and the ceiling is r = -90 deg. The drawing rotation then turns (u, v) about n.
+ */
 function axes(plane: PlaneSpec, latRad: number): Axes {
-  const A = plane.normalAzimuthDeg * D2R;
-  const t = plane.tiltDeg * D2R;
+  const D = (plane.normalAzimuthDeg - 180) * D2R;
+  const r = (90 - plane.tiltDeg) * D2R;
+  const M = matMul(rotZ(-D), rotX(-r));
+  const u = matVec(M, [1, 0, 0]);
+  const v = matVec(M, [0, 0, 1]);
+  const n = matVec(M, [0, -1, 0]);
   const rho = (plane.rotationDeg ?? 0) * D2R;
-  const n: V3 = [Math.sin(t) * Math.sin(A), Math.sin(t) * Math.cos(A), Math.cos(t)];
-  // In-plane axes written out: v up-slope, u = v x n, then the drawing rotation.
-  const v: V3 = [-Math.cos(t) * Math.sin(A), -Math.cos(t) * Math.cos(A), Math.sin(t)];
-  const u = cross(v, n);
-  const U: V3 = [Math.cos(rho) * u[0] - Math.sin(rho) * v[0], Math.cos(rho) * u[1] - Math.sin(rho) * v[1], Math.cos(rho) * u[2] - Math.sin(rho) * v[2]];
-  const V: V3 = [Math.sin(rho) * u[0] + Math.cos(rho) * v[0], Math.sin(rho) * u[1] + Math.cos(rho) * v[1], Math.sin(rho) * u[2] + Math.cos(rho) * v[2]];
-  return { n, U, V, a: [0, Math.cos(latRad), Math.sin(latRad)], phi: latRad, A, t };
+  const c = Math.cos(rho);
+  const s = Math.sin(rho);
+  const U: V3 = [c * u[0] - s * v[0], c * u[1] - s * v[1], c * u[2] - s * v[2]];
+  const V: V3 = [s * u[0] + c * v[0], s * u[1] + c * v[1], s * u[2] + c * v[2]];
+  return { n, U, V, u, v, a: [0, Math.cos(latRad), Math.sin(latRad)], rho };
 }
 
 const inPlane = (ax: Axes, e: V3): V2 => [dot(e, ax.U), dot(e, ax.V)];
 /** Position of a plane point (x, y, z) in ENU. */
 const toEnu = (ax: Axes, p: V3): V3 => [p[0] * ax.U[0] + p[1] * ax.V[0] + p[2] * ax.n[0], p[0] * ax.U[1] + p[1] * ax.V[1] + p[2] * ax.n[1], p[0] * ax.U[2] + p[1] * ax.V[2] + p[2] * ax.n[2]];
 
+/**
+ * Sun direction in ENU from the textbook relations of spherical astronomy (Meeus, Astronomical Algorithms ch. 13),
+ * written here and not shared with the astronomy kernel or the general path:
+ *   sin h = sin(lat) sin(dec) + cos(lat) cos(dec) cos(H)
+ *   tan A = sin(H) / (cos(H) sin(lat) - tan(dec) cos(lat)),  A from the South towards the West,
+ * with every term multiplied by cos(dec) so that dec = +-90 deg is defined. The altitude is taken with atan2
+ * and the horizontal magnitude hypot(y, x) = cos h cos(dec)-scaled, so that it stays accurate near the zenith.
+ * ENU = ( -cos h sin A, -cos h cos A, sin h ).
+ */
+export function closedFormSun(latRad: number, dec: number, H: number): V3 {
+  const sinh = Math.sin(latRad) * Math.sin(dec) + Math.cos(latRad) * Math.cos(dec) * Math.cos(H);
+  const y = Math.cos(dec) * Math.sin(H);
+  const x = Math.cos(dec) * Math.cos(H) * Math.sin(latRad) - Math.sin(dec) * Math.cos(latRad);
+  const A = Math.atan2(y, x);
+  const h = Math.atan2(sinh, Math.hypot(y, x));
+  return [-Math.cos(h) * Math.sin(A), -Math.cos(h) * Math.cos(A), Math.sin(h)];
+}
+
 /** Sun direction of declination 0 at hour angle H (docs/conventions.md section 4). */
 export function s0(latRad: number, H: number): V3 {
-  return [-Math.sin(H), -Math.sin(latRad) * Math.cos(H), Math.cos(latRad) * Math.cos(H)];
+  return closedFormSun(latRad, 0, H);
 }
 
 /** Classify a plane (angles in degrees at the document boundary), tolerance in degrees. */
@@ -175,16 +222,78 @@ export function classicalHourDirection(kind: ClassicalKind, plane: PlaneSpec, la
 }
 
 /**
- * Horizontal-style nodus shadow by direct ray-plane intersection in ENU (closed form for any dial).
+ * Nodus position (x, y, height) on the drawing axes, from the document caster, written independently of context.ts.
+ * Polar style: the foot at the stand-off height, moved along the style by nodusAlongStyleMm; the style points along the
+ * polar axis, flipped when needed so that it rises away from the surface. Perpendicular gnomon: foot and height. Nodus: as given.
+ */
+export function closedFormNodus(caster: CasterSpec, plane: PlaneSpec, latRad: number): V3 {
+  if (caster.kind === 'perpendicular') return [caster.footMm[0], caster.footMm[1], caster.heightMm];
+  if (caster.kind === 'nodus') return [caster.positionMm[0], caster.positionMm[1], caster.positionMm[2]];
+  const ax = axes(plane, latRad);
+  const up = dot(ax.a, ax.n) < -1e-9 ? -1 : 1;
+  const dir: V3 = [up * dot(ax.a, ax.U), up * dot(ax.a, ax.V), up * dot(ax.a, ax.n)];
+  const k = caster.nodusAlongStyleMm;
+  return [caster.footMm[0] + k * dir[0], caster.footMm[1] + k * dir[1], caster.standOffMm + k * dir[2]];
+}
+
+/**
+ * Point of the style line used to read its shadow, written independently of context.ts: the base
+ * (foot, stand-off) moved along the style by max(length, nodusAlongStyle, 1) millimetres. Null for other casters.
+ */
+export function closedFormStyleRef(caster: CasterSpec, plane: PlaneSpec, latRad: number): V3 | null {
+  if (caster.kind !== 'polarStyle') return null;
+  const ax = axes(plane, latRad);
+  const up = dot(ax.a, ax.n) < -1e-9 ? -1 : 1;
+  const t = Math.max(caster.lengthMm ?? caster.nodusAlongStyleMm, caster.nodusAlongStyleMm, 1);
+  return [caster.footMm[0] + t * up * dot(ax.a, ax.U), caster.footMm[1] + t * up * dot(ax.a, ax.V), caster.standOffMm + t * up * dot(ax.a, ax.n)];
+}
+
+/**
+ * Nodus shadow by direct ray-plane intersection in ENU (closed form for any dial), with the Sun of closedFormSun.
  * `nodus` is (x, y, height) on the drawing axes. Null when the Sun is below the horizon or behind the plane.
  */
 export function closedFormShadow(plane: PlaneSpec, latRad: number, nodus: V3, dec: number, H: number): V2 | null {
   const ax = axes(plane, latRad);
-  const s: V3 = normalize([-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(latRad) - Math.cos(dec) * Math.sin(latRad) * Math.cos(H), Math.sin(latRad) * Math.sin(dec) + Math.cos(latRad) * Math.cos(dec) * Math.cos(H)]);
+  const s: V3 = normalize(closedFormSun(latRad, dec, H));
   const ns = dot(ax.n, s);
   if (!(s[2] > 0) || !(ns > 1e-9)) return null;
   const N = toEnu(ax, nodus);
   const k = dot(ax.n, N) / ns;
   const X: V3 = [N[0] - k * s[0], N[1] - k * s[1], N[2] - k * s[2]];
   return inPlane(ax, X);
+}
+
+/**
+ * Textbook nodus shadow per dial class, from the Sun altitude h and azimuth A (from the North, clockwise) only:
+ *  horizontal dial (u, v) = ( -cos A_n, sin A_n, 0 ), ( -sin A_n, -cos A_n, 0 ): shadow = foot - z cot h (sin A, cos A) in (E, N), i.e.
+ *    x = x_n - z cot h sin(A_n - A),  y = y_n + z cot h cos(A - A_n).
+ *  vertical wall, normal azimuth A_n (wall declination D = A_n - 180 deg):
+ *    x = x_n + z tan(A - A_n),  y = y_n - z tan h / cos(A - A_n),  lit when cos(A - A_n) > 0.
+ * Results are on the drawing axes (rotated by the in-plane rotation). Null when the class does not apply or the face is unlit.
+ */
+export function classicalShadowTip(kind: ClassicalKind, plane: PlaneSpec, latRad: number, nodus: V3, dec: number, H: number): V2 | null {
+  if (kind !== 'horizontal' && kind !== 'verticalDirect' && kind !== 'verticalDeclining') return null;
+  const s = closedFormSun(latRad, dec, H);
+  if (!(s[2] > 0)) return null;
+  const A = Math.atan2(s[0], s[1]);
+  const h = Math.asin(Math.min(1, s[2]));
+  const An = plane.normalAzimuthDeg * D2R;
+  const rho = (plane.rotationDeg ?? 0) * D2R;
+  // Nodus in the unrotated plane axes (u, v).
+  const xn = nodus[0] * Math.cos(rho) + nodus[1] * Math.sin(rho);
+  const yn = -nodus[0] * Math.sin(rho) + nodus[1] * Math.cos(rho);
+  const z = nodus[2];
+  let x: number;
+  let y: number;
+  if (kind === 'horizontal') {
+    const cot = Math.cos(h) / Math.sin(h);
+    x = xn - z * cot * Math.sin(An - A);
+    y = yn + z * cot * Math.cos(A - An);
+  } else {
+    const c = Math.cos(A - An);
+    if (!(c > 1e-9)) return null;
+    x = xn + z * Math.tan(A - An);
+    y = yn - (z * Math.tan(h)) / c;
+  }
+  return [x * Math.cos(rho) - y * Math.sin(rho), x * Math.sin(rho) + y * Math.cos(rho)];
 }

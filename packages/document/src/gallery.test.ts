@@ -54,7 +54,10 @@ describe('D.3 gallery', () => {
     const inc = get('inclined-declining-paris');
     expect(planeToWall(inc.plane.normalAzimuthDeg, inc.plane.tiltDeg)).toEqual({ declinationDeg: 25, reclinationDeg: 15 });
     expect(get('polar-lisbon').caster.kind).toBe('polarStyle');
-    expect(get('equatorial-rome').caster.kind).toBe('perpendicular');
+    const rome = get('equatorial-rome');
+    expect(rome.caster.kind).toBe('perpendicular');
+    // The summer solstice circle of a perpendicular gnomon has radius z cot(23.44 deg), about 2.3 z: it has to fit on the plate (radius 150 mm).
+    if (rome.caster.kind === 'perpendicular' && rome.outline.kind === 'circle') expect(2.35 * rome.caster.heightMm).toBeLessThan(rome.outline.diameterMm / 2);
     const mer = get('meridian-munich');
     expect(mer.lines.hours.enabled).toBe(false);
     expect(mer.lines.noonMark.enabled).toBe(true);

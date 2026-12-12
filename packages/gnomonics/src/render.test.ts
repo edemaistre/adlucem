@@ -291,8 +291,8 @@ describe('gallery', () => {
       expect(checkInvariants(ir, outlineRegion(g.document.outline)), g.id).toEqual([]);
       if (ir.entities.filter((e) => e.layer === 'hours' || e.layer === 'analemma' || e.layer === 'declination').length === 0) empty.push(g.id);
     }
-    // Known: equatorial-rome has a 90 mm gnomon on a 300 mm circle; its declination circles (radius z cot(dec) >= 208 mm) fall outside the plate.
-    expect(empty.filter((id) => id !== 'equatorial-rome')).toEqual([]);
+    // equatorial-rome used to render nothing (90 mm gnomon, summer solstice circle at 208 mm on a 150 mm radius plate); its gnomon is now 30 mm.
+    expect(empty).toEqual([]);
   });
 });
 

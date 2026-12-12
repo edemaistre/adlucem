@@ -95,6 +95,27 @@ describe('segment and polyline clipping', () => {
   });
 });
 
+describe('clipping a segment whose far end is millions of times the radius away', () => {
+  it('circle and ellipse: the cut points lie on the boundary and on the line (no cancellation)', () => {
+    for (const region of [circle, ellipse, { kind: 'circle', cx: 40, cy: -25, r: 150 } as ClipRegion]) {
+      for (const far of [1e4, 1e7, 3e10]) {
+        for (const ang of [-2.7, -0.13, 0.9, 2.2]) {
+          const dir: Pt = [Math.cos(ang), Math.sin(ang)];
+          const a: Pt = [dir[0] * far, dir[1] * far];
+          const b: Pt = [dir[0] * 3.2, dir[1] * 3.2]; // inside every region above
+          const pieces = clipPolyline([a, b], region);
+          expect(pieces.length).toBe(1);
+          const cut = pieces[0]![0]!;
+          // On the line through a and b to 1e-5 mm (the unavoidable rounding of a position 3e10 mm away is about 5e-6 mm).
+          expect(Math.abs(cut[0] * dir[1] - cut[1] * dir[0])).toBeLessThan(1e-5);
+          expect(pointInRegion(cut, region, 1e-4)).toBe(true);
+          expect(pointInRegion([cut[0] + dir[0] * 1e-3, cut[1] + dir[1] * 1e-3], region, 0)).toBe(false);
+        }
+      }
+    }
+  });
+});
+
 describe('adaptive sampling', () => {
   it('meets the stated tolerance on a circle and uses few points on a line', () => {
     const f = (t: number): Pt => [100 * Math.cos(t), 100 * Math.sin(t)];

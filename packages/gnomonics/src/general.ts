@@ -120,11 +120,37 @@ export type HourGeom =
   | { kind: 'segment'; a: V2; b: V2 };
 
 /**
- * Hour line of hour angle H from shadow geometry.
+ * Unit in-plane vector w = n x b, perpendicular to the substyle direction b (the thickness direction of a polar style), on the drawing
+ * axes. Null when the style is not a polar style or stands perpendicular to the plane (no substyle direction).
+ */
+export function styleSideVector(ctx: DialContext): V2 | null {
+  const d = ctx.caster.styleDir;
+  if (ctx.caster.kind !== 'polarStyle' || !d) return null;
+  const l = Math.hypot(d[0], d[1]);
+  if (l < 1e-9) return null;
+  return [-d[1] / l, d[0] / l];
+}
+
+/** Thickness of the style that matters for reading edges: 0 when none, or when there is no substyle direction. */
+export function readingEdgeThickness(ctx: DialContext): number {
+  return styleSideVector(ctx) && ctx.caster.thicknessMm > 0 ? ctx.caster.thicknessMm : 0;
+}
+
+/** Dial-plane position of a Sun with the mid declination of the lit range at hour angle H, or null when never lit. */
+function midSun(ctx: DialContext, H: number): { r: [number, number]; s: V3 } | null {
+  const r = litTanDeclination(ctx, H, Math.tan(ctx.deltaMaxRad));
+  if (!r) return null;
+  return { r, s: sunPlane(ctx, Math.atan((r[0] + r[1]) / 2), H) };
+}
+
+/**
+ * Hour line of hour angle H from shadow geometry (conventions.md section 7).
  * Polar style: the shadow of the style (read at its edge): a ray from the dial centre, or a full line when the style is parallel to the plane.
+ * With a style of thickness t, `side` (-1 or +1) selects the style edge that casts the line: the edge at side x (t / 2) x w from the central
+ * plane of the style, w = n x b (styleSideVector). Side 0 is the central line of an infinitely thin style (and the default).
  * Perpendicular gnomon or free nodus: the locus of the nodus shadow as the declination runs over the lit part of [-deltaMax, +deltaMax]; a straight segment.
  */
-export function generalHourLine(ctx: DialContext, H: number): HourGeom | null {
+function hourLineAtSide(ctx: DialContext, H: number, side: number): HourGeom | null {
   const tmax = Math.tan(ctx.deltaMaxRad);
   const r = litTanDeclination(ctx, H, tmax);
   if (!r) return null;
@@ -132,20 +158,80 @@ export function generalHourLine(ctx: DialContext, H: number): HourGeom | null {
   if (c.kind === 'polarStyle' && c.styleRef && c.styleDir) {
     const tm = (r[0] + r[1]) / 2;
     const s = sunPlane(ctx, Math.atan(tm), H);
-    const q = shadowPoint(c.styleRef, s);
+    const w = side !== 0 ? styleSideVector(ctx) : null;
+    const off: V2 = w ? [w[0] * side * (c.thicknessMm / 2), w[1] * side * (c.thicknessMm / 2)] : [0, 0];
+    const ref: V3 = [c.styleRef[0] + off[0], c.styleRef[1] + off[1], c.styleRef[2]];
+    const q = shadowPoint(ref, s);
     if (!q) return null;
     if (c.centre) {
-      const d = norm2([q[0] - c.centre[0], q[1] - c.centre[1]]);
+      const o: V2 = [c.centre[0] + off[0], c.centre[1] + off[1]];
+      const d = norm2([q[0] - o[0], q[1] - o[1]]);
       if (d[0] === 0 && d[1] === 0) return null;
-      return { kind: 'ray', origin: c.centre, dir: d };
+      return { kind: 'ray', origin: o, dir: d };
     }
     const d = norm2([c.styleDir[0], c.styleDir[1]]);
     return { kind: 'line', point: q, dir: d };
   }
-  const a = nodusShadow(ctx, Math.atan(r[0]), H);
-  const b = nodusShadow(ctx, Math.atan(r[1]), H);
+  // An end of the declination range fixed by the lit condition (horizon or face) is a limit, not a position: at it the shadow
+  // may be at infinity or exactly on the grazing threshold (the equatorial plane is at the threshold for every hour angle).
+  // Move such an end a little inside the lit range; the segment lies on the same straight line and its end is far outside any plate.
+  const nudge = Math.min(1e-6, 0.25 * (r[1] - r[0]));
+  const lo = r[0] > -tmax + 1e-12 ? r[0] + nudge : r[0];
+  const hi = r[1] < tmax - 1e-12 ? r[1] - nudge : r[1];
+  const a = nodusShadow(ctx, Math.atan(lo), H);
+  const b = nodusShadow(ctx, Math.atan(hi), H);
   if (!a || !b) return null;
   return { kind: 'segment', a, b };
+}
+
+/** Hour line of hour angle H (the reading edge of a thick style: see generalHourLines). The first of generalHourLines, or null. */
+export function generalHourLine(ctx: DialContext, H: number): HourGeom | null {
+  const all = generalHourLines(ctx, H);
+  return all.length > 0 ? all[0]!.geom : null;
+}
+
+export interface ReadingLine {
+  geom: HourGeom;
+  /** Side of the style's central plane (+w = n x b) of the edge that casts this line, or 0 for a thin style. */
+  edge: -1 | 0 | 1;
+}
+
+/**
+ * Hour lines of hour angle H, for a style of any thickness. A thin style (or any other caster) gives the one central line.
+ * A style of thickness t > 0 gives the line cast by its reading edge (conventions.md section 7): the shadow of the style is the
+ * region swept between its base strip on the plane (the substyle line, width t) and the shadow of its free edge; the reading line is
+ * the boundary of that region farthest from the strip, cast by the edge e in {-1, +1} (side of the central plane, along w) that is
+ * farther from the strip. With b the substyle direction and d the direction of the thin shadow ray, e = sign((b x d)(b . d)).
+ * When the Sun is in the central plane (b x d = 0: the substyle hour, noon on a dial facing the meridian) the region is the strip
+ * and both edge lines bound it: both are returned, the noon gap, t apart on the substyle line. A style parallel to the plane has
+ * a shadow band between the strip and the shadow of its free edge, shifted away from the Sun: e = -sign(s . w).
+ */
+export function generalHourLines(ctx: DialContext, H: number): ReadingLine[] {
+  if (readingEdgeThickness(ctx) === 0) {
+    const g = hourLineAtSide(ctx, H, 0);
+    return g ? [{ geom: g, edge: 0 }] : [];
+  }
+  const thin = hourLineAtSide(ctx, H, 0);
+  if (!thin) return [];
+  const w = styleSideVector(ctx)!;
+  const b: V2 = [w[1], -w[0]];
+  let sides: (-1 | 1)[];
+  if (thin.kind === 'ray') {
+    const cr = b[0] * thin.dir[1] - b[1] * thin.dir[0];
+    const dt = b[0] * thin.dir[0] + b[1] * thin.dir[1];
+    sides = Math.abs(cr) < 1e-9 ? [-1, 1] : Math.abs(dt) < 1e-12 ? [1] : [cr * dt > 0 ? 1 : -1];
+  } else {
+    const m = midSun(ctx, H);
+    if (!m) return [];
+    const sw = m.s[0] * w[0] + m.s[1] * w[1];
+    sides = Math.abs(sw) < 1e-9 ? [-1, 1] : [sw > 0 ? -1 : 1];
+  }
+  const out: ReadingLine[] = [];
+  for (const side of sides) {
+    const g = hourLineAtSide(ctx, H, side);
+    if (g) out.push({ geom: g, edge: side });
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- curves

@@ -1,0 +1,38 @@
+import type { CatalogFragment } from '../types.ts';
+
+export const view3dCatalog: CatalogFragment = {
+  en: {
+    'view3d.title': '3D view',
+    'view3d.region': '3D view of the dial plate, the gnomon and its shadow',
+    'view3d.canvas': 'Three-dimensional drawing of the dial plate with its gnomon and the shadow of the Sun at the chosen time',
+    'view3d.help': 'Drag to rotate, scroll or pinch to zoom. With the keyboard: arrow keys rotate, plus and minus zoom, 0 resets the view.',
+    'view3d.loading': 'Loading the 3D view.',
+    'view3d.noWebgl': 'The 3D view needs WebGL, which this browser or device does not provide. The 2D view and the exports are not affected.',
+    'view3d.contextLost': 'The graphics context was lost, so the 3D view stopped. Use the button to start it again.',
+    'view3d.error': 'The 3D view could not start. The 2D view and the exports are not affected.',
+    'view3d.restart': 'Restart the 3D view',
+    'view3d.zoomIn': 'Zoom in',
+    'view3d.zoomOut': 'Zoom out',
+    'view3d.reset': 'Reset view',
+    'view3d.state.lit': 'The Sun is {altitude} degrees above the horizon, azimuth {azimuth} degrees. The shadow of the nodus falls at {x} mm, {y} mm on the plate.',
+    'view3d.state.behind': 'The Sun is {altitude} degrees above the horizon but behind the plate: the face is not lit and there is no shadow.',
+    'view3d.state.night': 'The Sun is {altitude} degrees below the horizon: there is no shadow.',
+  },
+  fr: {
+    'view3d.title': 'Vue 3D',
+    'view3d.region': 'Vue 3D de la plaque du cadran, du gnomon et de son ombre',
+    'view3d.canvas': 'Dessin en trois dimensions de la plaque du cadran avec son gnomon et l’ombre du Soleil à l’heure choisie',
+    'view3d.help': 'Glissez pour tourner, faites défiler ou pincez pour zoomer. Au clavier : les flèches tournent, plus et moins zooment, 0 rétablit la vue.',
+    'view3d.loading': 'Chargement de la vue 3D.',
+    'view3d.noWebgl': 'La vue 3D a besoin de WebGL, que ce navigateur ou cet appareil ne fournit pas. La vue 2D et les exports ne sont pas concernés.',
+    'view3d.contextLost': 'Le contexte graphique a été perdu, la vue 3D s’est arrêtée. Utilisez le bouton pour la relancer.',
+    'view3d.error': 'La vue 3D n’a pas pu démarrer. La vue 2D et les exports ne sont pas concernés.',
+    'view3d.restart': 'Relancer la vue 3D',
+    'view3d.zoomIn': 'Zoom avant',
+    'view3d.zoomOut': 'Zoom arrière',
+    'view3d.reset': 'Rétablir la vue',
+    'view3d.state.lit': 'Le Soleil est à {altitude} degrés au-dessus de l’horizon, azimut {azimuth} degrés. L’ombre du nodus tombe à {x} mm, {y} mm sur la plaque.',
+    'view3d.state.behind': 'Le Soleil est à {altitude} degrés au-dessus de l’horizon mais derrière la plaque : la face n’est pas éclairée et il n’y a pas d’ombre.',
+    'view3d.state.night': 'Le Soleil est à {altitude} degrés au-dessous de l’horizon : il n’y a pas d’ombre.',
+  },
+};

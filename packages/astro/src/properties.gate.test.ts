@@ -5,7 +5,7 @@ import { describe, it } from 'vitest';
 import fc from 'fast-check';
 import {
   calendarToJd, jdToCalendar, wrapPi, sunApparent, sunApparentTt, sunTopocentric, sunDirectionEnu, sunDirectionFromHourAngle, sunHourAngleRad, equationOfTimeSeconds,
-  deltaTSeconds, deltaTUncertaintySeconds, instantToJdTt, jdTtToInstant, greenwichSiderealTimeRad, refractionRad, nutation,
+  deltaTSeconds, deltaTUncertaintySeconds, instantToJdTt, jdTtToInstant, greenwichSiderealTimeRad, refractionRad, nutation, ut1MinusUtcSeconds,
 } from './index.ts';
 
 const RUNS = 100_000;
@@ -116,25 +116,28 @@ describe('kernel properties (100000 cases each)', () => {
     );
   });
 
-  it('topocentric and geocentric directions differ by at most the parallax bound (9 arcsec)', { timeout: T }, () => {
+  it('topocentric and geocentric directions differ by at most the parallax bound (9 arcsec) with polar motion off, and by that plus the polar-motion shift of the north with it on', { timeout: T }, () => {
+    // The geocentric sunDirectionEnu refers to the geodetic north, sunTopocentric to the astronomical north (towards the rotation axis): the two differ by the
+    // polar motion (at most 0.7 arcsec) divided by cos(latitude), so the property with polar motion on has that term in its bound.
     fc.assert(
       fc.property(modernInstant, lat, lon, (t, la, lo) => {
         const g = sunDirectionEnu(t, la, lo);
-        const s = sunTopocentric(t, la, lo).directionEnu;
-        const dot = g[0] * s[0] + g[1] * s[1] + g[2] * s[2];
-        return Math.acos(Math.min(1, dot)) < 10 / 206264.806;
+        const off = sunTopocentric(t, la, lo, { polarMotionArcsec: false }).directionEnu;
+        const on = sunTopocentric(t, la, lo).directionEnu;
+        const angle = (v: readonly number[]): number => Math.acos(Math.min(1, g[0] * v[0]! + g[1] * v[1]! + g[2] * v[2]!));
+        return angle(off) < 10 / 206264.806 && angle(on) < 10 / 206264.806 + 0.7 / 206264.806 / Math.max(Math.cos(la), 1e-9);
       }),
       params,
     );
   });
 
-  it('delta T: finite, changes by at most 1.1 s per day away from era boundaries in the leap era, uncertainty positive', { timeout: T }, () => {
+  it('delta T: finite, changes by at most 0.01 s per day in the leap era (it was 1.0000001 s while delta T stepped at leap seconds; TT - UT1 is continuous now), uncertainty positive', { timeout: T }, () => {
     fc.assert(
       fc.property(instant, (t) => deltaTSeconds(t) > -100_000 && Number.isFinite(deltaTSeconds(t)) && deltaTUncertaintySeconds(t) > 0),
       params,
     );
     fc.assert(
-      fc.property(fc.integer({ min: 63_072_000_000, max: 1_800_000_000_000 }), (t) => Math.abs(deltaTSeconds(t + 86_400_000) - deltaTSeconds(t)) <= 1.0000001),
+      fc.property(fc.integer({ min: 63_072_000_000, max: 1_800_000_000_000 }), (t) => Math.abs(deltaTSeconds(t + 86_400_000) - deltaTSeconds(t)) <= 0.01),
       params,
     );
   });
@@ -143,12 +146,17 @@ describe('kernel properties (100000 cases each)', () => {
     fc.assert(fc.property(instant, (t) => Math.abs(jdTtToInstant(instantToJdTt(t)) - t) < 5), params);
   });
 
-  it('sidereal time in [0, 2pi), advances 360.9856 degrees per day', { timeout: T }, () => {
+  it('sidereal time in [0, 2pi), advances 360.9856 degrees per UT1 day, including the UT1 step at a leap second', { timeout: T }, () => {
+    // Replaces "advances 360.9856 degrees per POSIX day" (tolerance 1e-6): across a leap second the Instant (POSIX UTC) skips one second of UT1, so a POSIX
+    // day is 86401 UT1 seconds there and the old property failed on those days. The new one predicts the advance from the UT1 - UTC difference, to 2e-8 rad (a Julian Date near 2.4e6 resolves 40 microseconds, 3e-9 rad of sidereal angle, in each of the two evaluations; the old tolerance was 1e-6).
     fc.assert(
       fc.property(modernInstant, (t) => {
         const g = greenwichSiderealTimeRad(t);
-        const diff = wrapPi(greenwichSiderealTimeRad(t + 86_400_000) - g);
-        return g >= 0 && g < 2 * Math.PI && Math.abs(diff - 0.98564736629 * (Math.PI / 180)) < 1e-6;
+        const t2 = t + 86_400_000;
+        const ut1Seconds = 86400 + ut1MinusUtcSeconds(t2) - ut1MinusUtcSeconds(t);
+        const expected = wrapPi(((ut1Seconds * 360.98564736629) / 86400) * (Math.PI / 180));
+        const diff = wrapPi(greenwichSiderealTimeRad(t2) - g);
+        return g >= 0 && g < 2 * Math.PI && Math.abs(wrapPi(diff - expected)) < 2e-8;
       }),
       params,
     );

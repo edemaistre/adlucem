@@ -2,11 +2,11 @@
  * Time scales: UTC (the Instant), UT1, TAI, TT and the model of delta T = TT - UT1.
  *
  * Conventions (docs/conventions.md section 2):
- *  - An Instant is treated as UT1. After 1972 UTC is within 0.9 s of UT1 by definition of the leap second rule,
- *    and the kernel has no Earth-orientation data, so UT1 = UTC is an error of at most 0.9 s.
+ *  - An Instant is UTC. UT1 = UTC + (UT1 - UTC) with the IERS EOP C04 values of `eop.ts` from 1972-01-01 (extrapolated and clamped to +-0.9 s after
+ *    2026-11-09). Before 1972 the Instant is read as UT1.
  *  - TT = UT1 + deltaT.
- *  - Within the integer-leap-second era covered by the IANA leap-seconds.list, deltaT = 32.184 s + (TAI - UTC).
- *    The model error is |UT1 - UTC| <= 0.9 s.
+ *  - Within the integer-leap-second era covered by the IANA leap-seconds.list, TT = UTC + 32.184 s + (TAI - UTC) exactly, so
+ *    deltaT = 32.184 s + (TAI - UTC) - (UT1 - UTC). deltaT is continuous across leap seconds; TT - UTC steps by one second.
  *  - Before 1972 deltaT is the polynomial expression of Espenak and Meeus ("Five Millennium Canon of Solar Eclipses",
  *    https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html, raw page in tools/validation/raw).
  *  - After the expiry date of the leap-second list the Espenak and Meeus expression is used, shifted by a constant so that
@@ -14,6 +14,7 @@
  */
 import { LEAP_SECONDS, LEAP_SECONDS_EXPIRY_MS } from './data/leap-seconds-data.ts';
 import { gregorianFromInstant, daysInMonth, isLeapYear } from './calendar.ts';
+import { ut1MinusUtcSeconds, ut1MinusUtcUncertaintySeconds } from './eop.ts';
 import type { Instant } from './types.ts';
 
 /** TT - TAI, seconds (IAU 1991). */
@@ -76,13 +77,17 @@ export function deltaTEspenakMeeus(y: number): number {
   return -20 + 32 * u * u;
 }
 
-const LAST_TABLE_DELTA_T = TT_MINUS_TAI_SECONDS + LEAP_SECONDS[LEAP_SECONDS.length - 1]![1];
+/** TT - UT1 at the table expiry from the leap-second era formula, where the polynomial continuation starts. */
+const LAST_TABLE_DELTA_T = TT_MINUS_TAI_SECONDS + LEAP_SECONDS[LEAP_SECONDS.length - 1]![1] - ut1MinusUtcSeconds(LEAP_SECONDS_EXPIRY_MS);
 const POST_TABLE_OFFSET = LAST_TABLE_DELTA_T - deltaTEspenakMeeus(decimalYear(LEAP_SECONDS_EXPIRY_MS));
 
-/** Model of delta T = TT - UT1 in seconds at an instant. */
+/**
+ * Model of delta T = TT - UT1 in seconds at an Instant (UTC). Leap-second era before the table expiry: 32.184 + (TAI - UTC) - (UT1 - UTC) with the Earth
+ * orientation data of `eop.ts`. Before 1972: Espenak and Meeus. After the expiry: Espenak and Meeus shifted to join the value at the expiry.
+ */
 export function deltaTSeconds(t: Instant): number {
   const dat = taiMinusUtcSeconds(t);
-  if (dat !== null && t < LEAP_SECONDS_EXPIRY_MS) return TT_MINUS_TAI_SECONDS + dat;
+  if (dat !== null && t < LEAP_SECONDS_EXPIRY_MS) return TT_MINUS_TAI_SECONDS + dat - ut1MinusUtcSeconds(t);
   const y = decimalYear(t);
   return deltaTEspenakMeeus(y) + (dat !== null ? POST_TABLE_OFFSET : 0);
 }
@@ -95,7 +100,8 @@ export function deltaTSeconds(t: Instant): number {
  */
 export function deltaTUncertaintySeconds(t: Instant): number {
   const y = decimalYear(t);
-  if (t >= FIRST_LEAP_MS && t < LEAP_SECONDS_EXPIRY_MS) return 0.9;
+  // Leap-second era: TT - UTC is exact, so the uncertainty of delta T is that of UT1 - UTC (0.005 s inside the data, hindcast envelope after 2026-11-09).
+  if (t >= FIRST_LEAP_MS && t < LEAP_SECONDS_EXPIRY_MS) return ut1MinusUtcUncertaintySeconds(t);
   if (y >= 1955 && y < 2028) return 1.5;
   if (y >= 1900 && y < 1955) return 3;
   if (y >= 1800 && y < 1900) return 6;
@@ -110,20 +116,20 @@ export function deltaTUncertaintySeconds(t: Instant): number {
   return Math.max(300, 10 + 3 * u * u);
 }
 
-/** Julian Date on the UT1 scale (the Instant read as UT1). */
+/** Julian Date on the UT1 scale: the Instant (UTC) plus UT1 - UTC from the Earth orientation data (0 before 1972). */
 export function instantToJdUt1(t: Instant): number {
-  return JD_UNIX_EPOCH + t / MS_PER_DAY;
+  return JD_UNIX_EPOCH + t / MS_PER_DAY + ut1MinusUtcSeconds(t) / 86400;
 }
 
-/** Julian Date on the TT scale. `deltaT` overrides the model (seconds), for tests with identical time-scale inputs. */
+/** Julian Date on the TT scale: UT1 plus delta T. `deltaT` (TT - UT1, seconds) overrides the model, for tests with identical time-scale inputs. */
 export function instantToJdTt(t: Instant, deltaT?: number): number {
-  return JD_UNIX_EPOCH + t / MS_PER_DAY + (deltaT ?? deltaTSeconds(t)) / 86400;
+  return instantToJdUt1(t) + (deltaT ?? deltaTSeconds(t)) / 86400;
 }
 
-/** Inverse of {@link instantToJdTt}. */
+/** Inverse of {@link instantToJdTt}: the Instant (UTC) whose TT is `jdTt`. */
 export function jdTtToInstant(jdTt: number, deltaT?: number): Instant {
   const approx = (jdTt - JD_UNIX_EPOCH) * MS_PER_DAY;
-  let t = approx - (deltaT ?? deltaTSeconds(approx)) * 1000;
-  if (deltaT === undefined) t = approx - deltaTSeconds(t) * 1000;
+  let t = approx;
+  for (let i = 0; i < 3; i++) t = approx - ((deltaT ?? deltaTSeconds(t)) + ut1MinusUtcSeconds(t)) * 1000;
   return t;
 }

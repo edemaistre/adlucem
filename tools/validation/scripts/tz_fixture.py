@@ -2,17 +2,19 @@
 """Builds tools/validation/fixtures/tz-zoneinfo.json: UTC offsets of IANA zones from Python zoneinfo.
 
 Independent tzdata copy: the operating system zoneinfo database read by Python (zoneinfo), not the ICU data inside Node.
-Run: python3 -I tools/validation/scripts/tz_fixture.py
+Run: python3 -I tools/validation/scripts/tz_fixture.py                      (seed 20261212, tz-zoneinfo.json)
+     TZ_SEED=7340919 TZ_OUT=tz-zoneinfo-seed7340919.json python3 -I tools/validation/scripts/tz_fixture.py   (fresh sample used by the hardening test)
 Random instants: random.Random(seed) with the seed recorded in the file. DST transition days are found by a daily scan
 of the offset and a bisection to the second, then the instants one second before and after each transition are added.
 Standard offset = utcoffset - dst() (the tzdata notion, negative DST of Europe/Dublin included).
 """
-import json, random, sys, platform
+import json, os, random, sys, platform
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import zoneinfo
 
-SEED = 20261212
+SEED = int(os.environ.get("TZ_SEED", "20261212"))
+OUT_NAME = os.environ.get("TZ_OUT", "tz-zoneinfo.json")
 ZONES = [
     "Europe/Paris", "Europe/London", "Europe/Dublin", "Europe/Berlin", "Europe/Moscow", "Europe/Istanbul", "Europe/Lisbon", "Europe/Athens",
     "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Anchorage", "America/Phoenix", "America/Halifax",
@@ -82,7 +84,7 @@ def main():
         },
         "zones": zones,
     }
-    out = Path(__file__).resolve().parent.parent / "fixtures" / "tz-zoneinfo.json"
+    out = Path(__file__).resolve().parent.parent / "fixtures" / OUT_NAME
     out.write_text(json.dumps(doc))
     print("wrote", out, file=sys.stderr)
 

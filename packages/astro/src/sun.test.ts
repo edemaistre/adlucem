@@ -3,7 +3,7 @@ import * as Astronomy from 'astronomy-engine';
 import {
   sunApparentTt, sunApparent, sunLowPrecision, nutation, meanObliquityRad, equationOfEquinoxesRad, earthHeliocentric, greenwichMeanSiderealTimeRad,
   greenwichApparentSiderealTimeRad, greenwichSiderealTimeRad, equationOfTimeFromJd, equationOfTimeAt, equationOfTimeSeconds, instantToJdTt, instantToJdUt1,
-  sunTopocentric, sunTopocentricFromJd, refractionRad, sunAngularRadiusRad, sunHourAngleRad, sunDirectionEnu, instantFromGregorian, AU_KM,
+  sunTopocentric, sunTopocentricFromJd, refractionRad, sunAngularRadiusRad, sunHourAngleRad, sunDirectionEnu, instantFromGregorian, AU_KM, ut1MinusUtcSeconds,
 } from './index.ts';
 
 const R2D = 180 / Math.PI;
@@ -39,7 +39,9 @@ describe('apparent Sun against the astronomy-engine oracle (about 1 arcmin, used
       expect(Math.abs(n.deps * R2D * AS - ref.deps)).toBeLessThan(0.15);
       expect(Math.abs(meanObliquityRad(T) * R2D - ref.mobl)).toBeLessThan(2e-5);
       const gast = greenwichApparentSiderealTimeRad(instantToJdUt1(t), jdTt) * (12 / Math.PI);
-      expect(Math.abs(gast - Astronomy.SiderealTime(Astronomy.MakeTime(new Date(t)))) * 3600).toBeLessThan(0.01);
+      // The engine reads its Date as UT1, the kernel reads the Instant as UTC: give the engine the UT1 instant (changed with the Earth orientation data).
+      const ut1Date = new Date(t + ut1MinusUtcSeconds(t) * 1000);
+      expect(Math.abs(gast - Astronomy.SiderealTime(Astronomy.MakeTime(ut1Date))) * 3600).toBeLessThan(0.01);
       expect(equationOfEquinoxesRad(T, n, meanObliquityRad(T) + n.deps) * R2D * 240).toBeCloseTo(ref.ee, 0);
     }
   });
@@ -61,7 +63,11 @@ describe('Sun, time and sidereal functions', () => {
   });
   it('GMST at the J2000.0 epoch 2000-01-01 12:00 UT1 is 280.46061837 degrees (the constant of the formula, analytic identity)', () => {
     expect(greenwichMeanSiderealTimeRad(2451545.0) * R2D).toBeCloseTo(280.46061837, 8);
-    expect(greenwichSiderealTimeRad(instantFromGregorian(2000, 1, 1, 12)) * R2D).toBeCloseTo(280.46061837, 8);
+    // The Instant is UTC: 12:00 UTC is UT1 = J2000.0 + (UT1 - UTC), so the Instant with UT1 exactly J2000.0 is 12:00 UTC minus that difference.
+    const noon = instantFromGregorian(2000, 1, 1, 12);
+    expect(ut1MinusUtcSeconds(noon)).not.toBe(0);
+    expect(greenwichSiderealTimeRad(noon - ut1MinusUtcSeconds(noon) * 1000) * R2D).toBeCloseTo(280.46061837, 8);
+    expect(greenwichSiderealTimeRad(noon)).toBeCloseTo(greenwichMeanSiderealTimeRad(2451545 + ut1MinusUtcSeconds(noon) / 86400), 12);
   });
   it('equation of time: sign convention, annual extremes, and zero crossings near mid April and early September', () => {
     expect(equationOfTimeSeconds(Date.UTC(2026, 10, 3, 12))).toBeGreaterThan(16 * 60);

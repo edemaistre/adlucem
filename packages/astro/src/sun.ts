@@ -9,6 +9,7 @@
 import { earthHeliocentric } from './ephemeris-earth.ts';
 import { equationOfEquinoxesRad, meanObliquityRad, nutation } from './nutation.ts';
 import { instantToJdTt, instantToJdUt1, deltaTSeconds } from './deltat.ts';
+import { polarMotionArcsec } from './eop.ts';
 import type { Instant } from './types.ts';
 
 const TWO_PI = 2 * Math.PI;
@@ -168,6 +169,13 @@ export interface TopocentricOptions {
   refraction?: RefractionOptions | false;
   /** delta T in seconds, overriding the model. */
   deltaTSeconds?: number;
+  /**
+   * Polar motion [x, y] in arcseconds applied to the observer (x towards Greenwich, y towards 90 degrees west). Default: the IERS value at the instant
+   * (`polarMotionArcsec`, taken from the Julian Date UT1, which differs from UTC by less than a second). `false` switches it off (the behaviour before
+   * 2026-12-13: azimuth and hour angle then refer to the geodetic north, wrong by up to 0.3 arcsec divided by cos(latitude) near the poles); an explicit
+   * pair overrides the data, for tests with identical inputs.
+   */
+  polarMotionArcsec?: readonly [number, number] | false;
 }
 
 export interface SunTopocentric {
@@ -191,12 +199,13 @@ export interface SunTopocentric {
 
 /**
  * Topocentric Sun for a geodetic latitude and east-positive longitude, from JD UT1 and JD TT.
- * Method: observer vector on the WGS84 ellipsoid (Meeus chapter 11) rotated by the local apparent sidereal time, subtracted from the geocentric
- * Sun vector, projected on the local geodetic east, north, up axes (exact parallax, no small-angle formula).
+ * Method: observer vector on the WGS84 ellipsoid (Meeus chapter 11), moved by polar motion and rotated by the Greenwich apparent sidereal time, subtracted
+ * from the geocentric Sun vector, projected on the local geodetic east, north, up axes (exact parallax, no small-angle formula). The hour angle is
+ * measured from the local meridian plane (the plane of the polar axis and the local vertical).
  */
 export function sunTopocentricFromJd(jdUt1: number, jdTt: number, latitudeRad: number, longitudeRad: number, opts: TopocentricOptions = {}): SunTopocentric {
   const sun = sunApparentTt(jdTt);
-  const theta = greenwichApparentSiderealTimeRad(jdUt1, jdTt) + longitudeRad;
+  const gast = greenwichApparentSiderealTimeRad(jdUt1, jdTt);
   const sp = Math.sin(latitudeRad);
   const cp = Math.cos(latitudeRad);
   const f = EARTH_FLATTENING;
@@ -205,11 +214,47 @@ export function sunTopocentricFromJd(jdUt1: number, jdTt: number, latitudeRad: n
   const h = (opts.heightM ?? 0) / 1000;
   const obsXY = (N + h) * cp;
   const obsZ = (N * (1 - e2) + h) * sp;
-  const st = Math.sin(theta);
-  const ct = Math.cos(theta);
-  const ox = (obsXY * ct) / AU_KM;
-  const oy = (obsXY * st) / AU_KM;
-  const oz = obsZ / AU_KM;
+  const pm = opts.polarMotionArcsec === undefined ? polarMotionArcsec((jdUt1 - 2440587.5) * 86_400_000) : opts.polarMotionArcsec;
+  const xp = pm ? pm[0] * AS2R : 0;
+  const yp = pm ? pm[1] * AS2R : 0;
+  const sl = Math.sin(longitudeRad);
+  const cl = Math.cos(longitudeRad);
+  // Terrestrial vectors (observer position and local vertical) are built in the Earth-fixed frame ITRS and moved to TIRS by polar motion,
+  // V_TIRS = W V_ITRS with W = R2(xp) R1(yp) (IERS Conventions 2010 eq. 5.3, exact rotations; the CIP lies at (+xp, -yp) from the ITRS pole), then rotated
+  // by the Greenwich apparent sidereal time to the true equator of date.
+  const g = Math.sin(gast);
+  const c = Math.cos(gast);
+  const cxp = Math.cos(xp);
+  const sxp = Math.sin(xp);
+  const cyp = Math.cos(yp);
+  const syp = Math.sin(yp);
+  const toTod = (x: number, y: number, z: number): [number, number, number] => {
+    const y1 = cyp * y + syp * z;
+    const z1 = -syp * y + cyp * z;
+    const x2 = cxp * x - sxp * z1;
+    const z2 = sxp * x + cxp * z1;
+    return [x2 * c - y1 * g, x2 * g + y1 * c, z2];
+  };
+  const [ox, oy, oz] = toTod((obsXY * cl) / AU_KM, (obsXY * sl) / AU_KM, obsZ / AU_KM);
+  const [vx, vy, vz] = toTod(cp * cl, cp * sl, sp);
+  // Astronomical north: the horizontal direction towards the celestial pole (the CIP, the rotation axis). It equals the geodetic north when polar
+  // motion is zero and differs from it by the polar motion divided by cos(latitude) near a pole, which is what an observer measures (the meridian plane
+  // that holds the Sun at noon contains the rotation axis) and what JPL Horizons and the almanacs report. Within 1e-12 of a pole without polar motion
+  // the direction is undefined and the geodetic north is used.
+  const m = Math.hypot(vx, vy);
+  let nx: number;
+  let ny: number;
+  let nz: number;
+  if (m > 1e-12) {
+    nx = (-vz * vx) / m;
+    ny = (-vz * vy) / m;
+    nz = m;
+  } else {
+    [nx, ny, nz] = toTod(-sp * cl, -sp * sl, cp);
+  }
+  const ex = ny * vz - nz * vy;
+  const ey = nz * vx - nx * vz;
+  const ez = nx * vy - ny * vx;
   const cd = Math.cos(sun.declinationRad);
   const R = sun.distanceAu;
   const sx = R * cd * Math.cos(sun.rightAscensionRad) - ox;
@@ -219,9 +264,9 @@ export function sunTopocentricFromJd(jdUt1: number, jdTt: number, latitudeRad: n
   const ux = sx / dist;
   const uy = sy / dist;
   const uz = sz / dist;
-  const east = -st * ux + ct * uy;
-  const north = -sp * ct * ux - sp * st * uy + cp * uz;
-  const up = cp * ct * ux + cp * st * uy + sp * uz;
+  const east = ex * ux + ey * uy + ez * uz;
+  const north = nx * ux + ny * uy + nz * uz;
+  const up = vx * ux + vy * uy + vz * uz;
   const alt = Math.asin(Math.max(-1, Math.min(1, up)));
   const az = wrap2pi(Math.atan2(east, north));
   const refr = opts.refraction ? refractionRad(alt, opts.refraction) : 0;
@@ -231,7 +276,7 @@ export function sunTopocentricFromJd(jdUt1: number, jdTt: number, latitudeRad: n
     altitudeRad: alt,
     apparentAltitudeRad: alt + refr,
     directionEnu: [east, north, up],
-    hourAngleRad: wrapPiLocal(theta - Math.atan2(uy, ux)),
+    hourAngleRad: wrapPiLocal(Math.atan2(-east, up * nz - north * vz)),
     declinationRad: Math.asin(Math.max(-1, Math.min(1, uz))),
     parallaxRad: Math.acos(Math.max(-1, Math.min(1, geoDot))),
     distanceAu: dist,

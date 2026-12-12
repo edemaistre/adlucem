@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   sunApparent, sunTopocentric, sunDirectionEnu, sunHourAngleRad, equationOfTimeSeconds, sunRiseTransitSet, sunTwilights, sunSeasons, declinationAndEotForDate,
   deltaTSeconds, createIntlTimeZoneProvider, instantFromGregorian, wrapPi, greenwichSiderealTimeRad, ASTRO_VALIDATED_FROM_YEAR, ASTRO_VALIDATED_TO_YEAR,
-  instantToJdTt,
+  instantToJdTt, ut1MinusUtcSeconds,
 } from './index.ts';
 
 const D2R = Math.PI / 180;
@@ -106,9 +106,11 @@ describe('leap seconds', () => {
       }
     }
   });
-  it('delta T increases by one second at each leap second', () => {
+  it('TT - UTC increases by one second at each leap second while delta T = TT - UT1 stays continuous', () => {
+    // Replaces "delta T increases by one second": with UT1 - UTC from the Earth orientation data, UT1 - UTC steps by +1 s at the leap second and delta T does not.
     const end = instantFromGregorian(2016, 12, 31, 24);
-    expect(deltaTSeconds(end) - deltaTSeconds(end - 1)).toBe(1);
+    expect(Math.abs(deltaTSeconds(end) - deltaTSeconds(end - 1))).toBeLessThan(1e-6);
+    expect(ut1MinusUtcSeconds(end) - ut1MinusUtcSeconds(end - 1)).toBeCloseTo(1, 4);
     // TT advances by 1 s of POSIX time plus the 1 s step of TAI-UTC across the boundary.
     expect((instantToJdTt(end) - instantToJdTt(end - 1000)) * 86400).toBeCloseTo(2, 3);
   });

@@ -62,6 +62,7 @@ function distPoly(p: [number, number], pts: [number, number][]): number {
   return best;
 }
 
+const MIRROR_DEC_PAIR_DEG = 0.002;
 function mk(lat: number, An: number, tau: number, foot: [number, number], standOff: number, along: number, size = 600): DialDocument {
   const d = baseDoc({ lat, An, tau, caster: { kind: 'polarStyle', footMm: foot, standOffMm: standOff, nodusAlongStyleMm: along }, outline: { kind: 'rect', widthMm: size, heightMm: size, centerMm: [0, 0] } });
   d.lines.hours = { enabled: true, firstHour: 4, lastHour: 20, stepMinutes: 60, longitudeCorrected: false };
@@ -227,6 +228,10 @@ describe('mirror tests written from scratch', () => {
       }
     }
   });
+  // The zodiac lines now use the exact apparent declination at each ingress (astronomy kernel), which is not exactly
+  // antisymmetric about the equator (the two halves of the year differ by about 0.0004 degree), so the mirror line is the one
+  // within 0.002 degree of the opposite declination; the earlier pairing tolerance of 1e-6 degree relied on the old symmetric formula.
+  // The curve distance bound (0.05 mm) is unchanged and the number of mirrored pairs required is raised.
   it('hemisphere mirror through render(): lat -> -lat, An -> 180 - An, declination curves swap sign', () => {
     const lat = 43;
     for (const [An, tau] of [[180, 0], [200, 90], [150, 50]] as [number, number][]) {
@@ -237,7 +242,7 @@ describe('mirror tests written from scratch', () => {
       let n = 0;
       for (const e of i1.entities) {
         if (e.type !== 'polyline' || e.provenance.kind !== 'declination' || e.provenance.declinationDeg === undefined) continue;
-        const m = i2.entities.find((x) => x.type === 'polyline' && x.provenance.kind === 'declination' && x.provenance.declinationDeg !== undefined && Math.abs(x.provenance.declinationDeg + e.provenance.declinationDeg!) < 1e-6);
+        const m = i2.entities.find((x) => x.type === 'polyline' && x.provenance.kind === 'declination' && x.provenance.declinationDeg !== undefined && Math.abs(x.provenance.declinationDeg + e.provenance.declinationDeg!) < MIRROR_DEC_PAIR_DEG);
         if (!m || m.type !== 'polyline') continue;
         // mirrored curve (x -> -x) lies on the original curve, up to sampling tolerance
         let worst = 0;
@@ -245,7 +250,8 @@ describe('mirror tests written from scratch', () => {
         expect(worst).toBeLessThan(0.05);
         n++;
       }
-      expect(n).toBeGreaterThanOrEqual(2);
+      console.log(`hemisphere mirror: An ${An}, tilt ${tau}: ${n} mirrored declination pairs`);
+      expect(n).toBeGreaterThanOrEqual(7);
     }
   });
 });

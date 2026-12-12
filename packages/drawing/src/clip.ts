@@ -115,8 +115,10 @@ export function segmentIntervals(a: Pt, b: Pt, region: ClipRegion): [number, num
     const A = ux * ux + uy * uy;
     if (A === 0) return ax * ax + ay * ay <= 1 ? [[0, 1]] : [];
     const B = ax * ux + ay * uy;
-    const C = ax * ax + ay * ay - 1;
-    const disc = B * B - A * C;
+    // Discriminant B^2 - A (|a|^2 - 1) = A - (ax uy - ay ux)^2 by the Lagrange identity: the cross product form does not cancel
+    // catastrophically for a long segment whose far end is millions of times the radius away (nodus shadows near the horizon).
+    const cross = ax * uy - ay * ux;
+    const disc = A - cross * cross;
     if (disc < 0) return [];
     const sq = Math.sqrt(disc);
     const t0 = Math.max(0, (-B - sq) / A);

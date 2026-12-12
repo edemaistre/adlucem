@@ -122,7 +122,8 @@ function buildCaster(doc: DialDocument, a: V3): CasterGeom {
   const c = doc.caster;
   if (c.kind === 'polarStyle') {
     const base: V3 = [c.footMm[0], c.footMm[1], c.standOffMm];
-    const sgn = a[2] < 0 ? -1 : 1;
+    // Rises away from the surface; a style parallel to the plane keeps the polar-axis direction (no rounding-noise sign flip).
+    const sgn = a[2] < -PARALLEL_EPS ? -1 : 1;
     const dir: V3 = [a[0] * sgn, a[1] * sgn, a[2] * sgn];
     const nodus: V3 = [base[0] + c.nodusAlongStyleMm * dir[0], base[1] + c.nodusAlongStyleMm * dir[1], base[2] + c.nodusAlongStyleMm * dir[2]];
     const parallel = Math.abs(dir[2]) < PARALLEL_EPS;

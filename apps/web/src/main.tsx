@@ -1,9 +1,49 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { decodeShare } from '@gnomon/document';
 import { App } from './App.tsx';
+import { initI18n, setLocale, setRtl, registerCatalog } from './i18n/index.ts';
+import { StoreProvider } from './state/hooks.tsx';
+import { registerModuleCatalogs, registerOfflineIfAvailable } from './state/modules.ts';
+import { AppStore } from './state/store.ts';
+import { createLocalStorageAdapter } from './state/storage.ts';
+import './styles/app.css';
+
+initI18n();
+registerModuleCatalogs();
+
+const store = new AppStore();
+store.attachStorage(createLocalStorageAdapter());
+
+// A share link carries the document in the URL fragment; it is decoded here and never sent anywhere.
+const hash = location.hash;
+if (/^#g\d+\./.test(hash)) {
+  const res = decodeShare(hash);
+  if (res.ok) {
+    store.loadDocument(res.document, null);
+    store.setUi({ mode: 'expert', notice: { kind: 'info', key: 'notice.shareLoaded' } });
+  } else {
+    store.setUi({ notice: { kind: 'error', key: 'notice.shareFailed', detail: res.error.message } });
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+}
+
+window.addEventListener('pagehide', () => store.flushAutosave());
+
+if (new URLSearchParams(location.search).has('test')) {
+  (window as unknown as Record<string, unknown>)['__gnomon'] = { store, setLocale, setRtl, registerCatalog };
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <StoreProvider store={store}>
+      <App />
+    </StoreProvider>
   </StrictMode>,
 );
+
+if (import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    void registerOfflineIfAvailable();
+  });
+}

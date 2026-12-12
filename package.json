@@ -15,7 +15,8 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
     "e2e": "pnpm --filter @gnomon/web e2e",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "cov:kernel": "vitest run packages/astro --coverage --coverage.provider=v8 --coverage.include='packages/astro/src/**' --coverage.exclude='**/*.test.ts' --coverage.reporter=text-summary --coverage.reporter=text --coverage.thresholds.lines=95 --coverage.thresholds.branches=90"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

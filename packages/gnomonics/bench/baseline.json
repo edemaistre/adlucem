@@ -1,8 +1,9 @@
 {
-  "warmMedianMs": 3.795,
-  "warmOverReference": 2.7961,
-  "referenceMs": 1.357,
-  "coldMs": 36.46,
-  "entities": 240,
+  "warmMedianMs": 3.8,
+  "warmOverReference": 2.6877,
+  "referenceMs": 1.414,
+  "coldMs": 45.54,
+  "entities": 237,
+  "protocol": "100 warm-up renders, 9 batches of 40, median of all timings over the median of the reference loop runs",
   "note": "benchDoc() in src/perf.gate.test.ts; record with RECORD_BENCH=1"
 }

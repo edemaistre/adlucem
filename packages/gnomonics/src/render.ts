@@ -6,8 +6,8 @@ import type { DialDocument, OutlineSpec, DeclinationSet } from '@gnomon/document
 import type { TimeZoneProvider } from '@gnomon/astro';
 import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type DrawingIR, type Entity, type Layer, type Pt, type Provenance, type Style } from '@gnomon/drawing';
 import { buildContext, dateSun, defaultTimeZoneProvider, guardedTimeZone, type DialContext } from './context.ts';
-import { declinationSampler, generalHourLine, litHourAngles, nodusShadowAzAlt, sunsetHourAngle, type HourGeom } from './general.ts';
-import { rowAt, yearTable, DOY_DEC21, DOY_JUN21, type DateRow } from './tables.ts';
+import { declinationSampler, generalHourLine, generalHourLines, litHourAngles, nodusShadowAzAlt, sunsetHourAngle, type HourGeom } from './general.ts';
+import { rowAt, siderealAt, siderealRows, yearTable, zodiacDeclinations, DOY_DEC21, DOY_JUN21, type DateRow } from './tables.ts';
 import { D2R, R2D, norm2, type V2 } from './vec.ts';
 
 export interface RenderOptions {
@@ -133,15 +133,23 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
     for (let i = 0; i <= count; i++) {
       const t = lines.hours.firstHour + i * step;
       const hDeg = (t - 12) * 15 + longShift;
-      const geom = generalHourLine(ctx, hDeg * D2R);
-      if (!geom) continue;
+      const lines2 = generalHourLines(ctx, hDeg * D2R);
+      if (lines2.length === 0) continue;
       const whole = Math.abs(t - Math.round(t)) < 1e-9;
       const half = Math.abs(t * 2 - Math.round(t * 2)) < 1e-9;
       const label = `${hhmm(t)} ${longShift !== 0 ? 'longitude-corrected ' : ''}apparent solar time`;
-      const prov: Provenance = { kind: 'hour', family: 'hour', label, hourAngleDeg: hDeg, hours: t, timeBasis: 'apparent', reads };
-      const kept = em.polylines('hours', `hour-${hhmm(t)}`, prov, [hourGeomPoints(geom, bounds)], { strokeMm: whole ? 0.35 : half ? 0.25 : 0.15, tone: whole ? 'ink' : 'muted' });
-      if (whole && kept.length > 0) {
-        const anchor = numeralAnchor(kept, ctx.caster.centre ?? ctx.caster.foot, doc.layout.numerals.heightMm, t, doc.layout.numerals.style);
+      let firstKept: Pt[][] | null = null;
+      for (const [k, rl] of lines2.entries()) {
+        const prov: Provenance = {
+          kind: 'hour', family: 'hour', label: rl.edge !== 0 && lines2.length > 1 ? `${label} (${rl.edge > 0 ? 'plus' : 'minus'} reading edge)` : label,
+          hourAngleDeg: hDeg, hours: t, timeBasis: 'apparent', reads,
+          ...(rl.edge !== 0 ? { readingEdge: rl.edge > 0 ? ('plus' as const) : ('minus' as const) } : {}),
+        };
+        const kept = em.polylines('hours', k === 0 ? `hour-${hhmm(t)}` : `hour-${hhmm(t)}-b`, prov, [hourGeomPoints(rl.geom, bounds)], { strokeMm: whole ? 0.35 : half ? 0.25 : 0.15, tone: whole ? 'ink' : 'muted' });
+        if (k === 0) firstKept = kept;
+      }
+      if (whole && firstKept && firstKept.length > 0) {
+        const anchor = numeralAnchor(firstKept, ctx.caster.centre ?? ctx.caster.foot, doc.layout.numerals.heightMm, t, doc.layout.numerals.style);
         if (anchor) anchors.push(anchor);
       }
     }
@@ -149,7 +157,7 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
 
   // ---- declination lines (nodus)
   if (lines.declination.enabled) {
-    for (const d of declinationLines(doc, ctx)) {
+    for (const d of declinationLines(doc)) {
       const sampler = declinationSampler(ctx, d.dec, capMm);
       const runs: Pt[][] = [];
       for (const [lo, hi] of litHourAngles(ctx, d.dec)) runs.push(...sampleCurve(sampler, lo, hi, { toleranceMm: tol, initialSegments: 48, focus }));
@@ -159,7 +167,7 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
   }
 
   // ---- analemmas (mean or civil time), noon mark, noon of another place
-  const needTable = (lines.analemmas.enabled && lines.analemmas.hours.length > 0) || lines.noonMark.enabled || lines.babylonian.enabled || lines.italian.enabled || lines.unequal.enabled || lines.sidereal.enabled;
+  const needTable = (lines.analemmas.enabled && lines.analemmas.hours.length > 0) || lines.noonMark.enabled || lines.babylonian.enabled || lines.italian.enabled || lines.unequal.enabled;
   const dstTz = doc.time.basis === 'civil' && doc.time.daylightSaving ? tz : null;
   const rows = needTable ? yearTable(doc, dstTz) : [];
   const civil = doc.time.basis === 'civil' && zoneMeridianDeg !== null;
@@ -219,17 +227,16 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
       em.polylines('declination', `unequal-${k}`, { kind: 'unequal', family: 'unequal', label: `Unequal (temporal) hour ${k} of 12`, hours: k, reads: 'nodus' }, sampleCurve(f, -1, 1, { toleranceMm: tol, initialSegments: 48, focus }), { strokeMm: 0.2, tone: 'muted' });
     }
   }
-  if (lines.sidereal.enabled && rows.length > 0) {
-    const eps = dm;
+  if (lines.sidereal.enabled) {
+    // Local sidereal time k h: the Sun's hour angle is H = 15 k deg - alpha, alpha its apparent right ascension of date.
+    // (alpha, dec) come from the astronomy kernel through a daily table (docs/conventions.md section 7).
+    const sid = siderealRows(doc.time.epochYear, doc.time.leapCycleMean);
     for (let k = 0; k < 24; k++) {
       const f = (t: number): Pt | null => {
-        const r = rowAt(rows, t);
-        const sinL = Math.max(-1, Math.min(1, Math.sin(r.dec) / Math.sin(eps)));
-        const cosL = Math.sqrt(1 - sinL * sinL) * (r.doy > DOY_DEC21 || r.doy < DOY_JUN21 ? 1 : -1);
-        const alpha = Math.atan2(Math.cos(eps) * sinL, cosL);
-        return declinationSamplerCache(ctx, r.dec, k * 15 * D2R - alpha, capMm);
+        const r = siderealAt(sid, t);
+        return declinationSamplerCache(ctx, r.dec, k * 15 * D2R - r.ra, capMm);
       };
-      em.polylines('declination', `sidereal-${k}`, { kind: 'sidereal', family: 'sidereal', label: `Sidereal time ${k} h`, hours: k, reads: 'nodus' }, sampleCurve(f, 0, rows.length - 1, { toleranceMm: tol, initialSegments: rows.length, focus }), { strokeMm: 0.15, tone: 'muted' });
+      em.polylines('declination', `sidereal-${k}`, { kind: 'sidereal', family: 'sidereal', label: `Sidereal time ${k} h`, hours: k, reads: 'nodus' }, sampleCurve(f, 0, sid.length - 1, { toleranceMm: tol, initialSegments: 96, focus }), { strokeMm: 0.15, tone: 'muted' });
     }
   }
 
@@ -285,9 +292,35 @@ function declinationSamplerCache(ctx: DialContext, dec: number, H: number, capMm
   return declinationSampler(ctx, dec, capMm)(H);
 }
 
+/**
+ * Segment a to b cut to the disc that circumscribes the plate bounding box (plus 1 mm): a nodus shadow can lie millions of
+ * millimetres away near the horizon, where clipping loses precision, and nothing outside that disc can reach the plate.
+ * A segment that misses the disc is returned as two points on the line at the disc centre's foot, so it clips to nothing.
+ */
+function trimSegment(a: V2, b: V2, bounds: [number, number, number, number]): Pt[] {
+  const cx = (bounds[0] + bounds[2]) / 2;
+  const cy = (bounds[1] + bounds[3]) / 2;
+  const R = Math.hypot(bounds[2] - bounds[0], bounds[3] - bounds[1]) / 2 + 1;
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const A = dx * dx + dy * dy;
+  if (A === 0) return [a, b];
+  // Closest point of the line to the centre, then the half-chord, as in the clipping code (no cancellation).
+  const cross = (a[0] - cx) * dy - (a[1] - cy) * dx;
+  const disc = R * R * A - cross * cross;
+  const tc = ((cx - a[0]) * dx + (cy - a[1]) * dy) / A;
+  if (disc < 0) return [a, a];
+  const h = Math.sqrt(disc) / A;
+  const t0 = Math.max(0, tc - h);
+  const t1 = Math.min(1, tc + h);
+  if (!(t0 < t1)) return [a, a];
+  if (t0 === 0 && t1 === 1) return [a, b];
+  return [[a[0] + t0 * dx, a[1] + t0 * dy], [a[0] + t1 * dx, a[1] + t1 * dy]];
+}
+
 /** Polyline of an hour-line geometry long enough to cross the outline bounding box. */
 function hourGeomPoints(g: HourGeom, b: [number, number, number, number]): Pt[] {
-  if (g.kind === 'segment') return [g.a, g.b];
+  if (g.kind === 'segment') return trimSegment(g.a, g.b, b);
   const o = g.kind === 'ray' ? g.origin : g.point;
   const far = Math.max(Math.hypot(b[0] - o[0], b[1] - o[1]), Math.hypot(b[2] - o[0], b[1] - o[1]), Math.hypot(b[0] - o[0], b[3] - o[1]), Math.hypot(b[2] - o[0], b[3] - o[1])) + 1;
   if (g.kind === 'ray') return [g.origin, [g.origin[0] + g.dir[0] * far, g.origin[1] + g.dir[1] * far]];
@@ -313,7 +346,10 @@ function numeralAnchor(kept: Pt[][], ref: V2, heightMm: number, hours: number, s
   return { hours, text, positionMm: pos, angleDeg: 0 };
 }
 
-function declinationLines(doc: DialDocument, ctx: DialContext): { key: string; label: string; dec: number; dateIso?: string }[] {
+/** Zodiac ingresses whose declinations differ by less than this share one line (0.002 degree, under a stroke width on any dial). */
+const ZODIAC_MERGE_RAD = 0.002 * D2R;
+
+function declinationLines(doc: DialDocument): { key: string; label: string; dec: number; dateIso?: string }[] {
   const out: { key: string; label: string; dec: number; dateIso?: string }[] = [];
   const year = doc.time.epochYear;
   const leap = doc.time.leapCycleMean;
@@ -327,7 +363,6 @@ function declinationLines(doc: DialDocument, ctx: DialContext): { key: string; l
     const s = dateSun(year, m, d, leap);
     push(key, `${label} (declination ${(s.dec * R2D).toFixed(2)} deg)`, s.dec, `${year}-${pad2(m)}-${pad2(d)}`);
   };
-  const eps = ctx.deltaMaxRad;
   for (const set of doc.lines.declination.sets as DeclinationSet[]) {
     if (set === 'solstices') {
       date(6, 21, 'Summer solstice, 21 June', 'solstice-jun');
@@ -335,10 +370,20 @@ function declinationLines(doc: DialDocument, ctx: DialContext): { key: string; l
     } else if (set === 'equinoxes') {
       push('equinox', 'Equinoxes (declination 0)', 0);
     } else if (set === 'zodiac') {
+      // Exact apparent declination at each ingress (astronomy kernel). Signs symmetric about an equinox or solstice
+      // (lambda and 180 - lambda) differ by under 0.001 degree, far below a stroke width: they share one line, drawn
+      // at the mean of the group, which keeps the seven classical lines.
+      const decs = zodiacDeclinations(year, leap);
+      const groups: { first: number; members: number[] }[] = [];
       for (let k = 0; k < 12; k++) {
-        const lon = k * 30;
-        const dec = Math.asin(Math.sin(eps) * Math.sin(lon * D2R));
-        push(`zodiac-${Math.round(dec * 1e9)}`, `Sun enters ${ZODIAC_SIGNS[k]!} (ecliptic longitude ${lon} deg)`, dec);
+        const g = groups.find((x) => Math.abs(decs[x.first]! - decs[k]!) < ZODIAC_MERGE_RAD);
+        if (g) g.members.push(k);
+        else groups.push({ first: k, members: [k] });
+      }
+      for (const g of groups) {
+        const dec = g.members.reduce((s, k) => s + decs[k]!, 0) / g.members.length;
+        const k = g.first;
+        push(`zodiac-${Math.round(dec * 1e9)}`, `Sun enters ${ZODIAC_SIGNS[k]!} (ecliptic longitude ${k * 30} deg)`, dec);
       }
     } else if (set === 'months') {
       for (let m = 1; m <= 12; m++) date(m, 21, `21 ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]!}`, `month-${pad2(m)}`);

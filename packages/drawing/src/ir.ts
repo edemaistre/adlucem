@@ -27,6 +27,8 @@ export interface Provenance {
   altitudeDeg?: number;
   /** 'full', 'winter' (Dec 21 to Jun 21) or 'summer' (Jun 21 to Dec 21) for analemma branches. */
   branch?: string;
+  /** Hour lines of a style with thickness: side of the style's central plane (plus: along w = n x b, minus: opposite) of the reading edge that casts the line. */
+  readingEdge?: 'plus' | 'minus';
 }
 
 export interface Style {

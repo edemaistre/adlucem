@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   deltaTSeconds, deltaTUncertaintySeconds, deltaTEspenakMeeus, taiMinusUtcSeconds, decimalYear, instantToJdTt, instantToJdUt1, jdTtToInstant,
-  instantFromGregorian, LEAP_ERA_START_INSTANT, LEAP_TABLE_EXPIRY_INSTANT, TT_MINUS_TAI_SECONDS,
+  instantFromGregorian, LEAP_ERA_START_INSTANT, LEAP_TABLE_EXPIRY_INSTANT, TT_MINUS_TAI_SECONDS, ut1MinusUtcSeconds, ut1MinusUtcUncertaintySeconds,
 } from './index.ts';
 
 describe('TAI-UTC and delta T', () => {
@@ -13,11 +13,18 @@ describe('TAI-UTC and delta T', () => {
     expect(taiMinusUtcSeconds(instantFromGregorian(2017, 1, 1))).toBe(37);
     expect(taiMinusUtcSeconds(instantFromGregorian(2040, 1, 1))).toBe(37);
   });
-  it('delta T steps by exactly one second at a leap second and is 32.184 + TAI-UTC in the leap era', () => {
-    const before = deltaTSeconds(instantFromGregorian(2016, 12, 31, 23.999));
-    const after = deltaTSeconds(instantFromGregorian(2017, 1, 1, 0.001));
-    expect(after - before).toBe(1);
-    expect(after).toBeCloseTo(TT_MINUS_TAI_SECONDS + 37, 12);
+  it('TT - UTC steps by exactly one second at a leap second and is 32.184 + TAI-UTC in the leap era; delta T = TT - UT1 does not step', () => {
+    // Replaces the test "delta T steps by exactly one second": that held when the Instant was read as UT1 with TT - UTC = delta T. With UT1 - UTC from the
+    // IERS data the Instant is UTC, TT - UTC steps by 1 s, UT1 - UTC steps by +1 s in the opposite sense and delta T (TT - UT1) is continuous.
+    const t0 = instantFromGregorian(2016, 12, 31, 23.999);
+    const t1 = instantFromGregorian(2017, 1, 1, 0.001);
+    const ttMinusUtc = (t: number): number => (instantToJdTt(t) - 2440587.5) * 86400 - t / 1000;
+    expect(ttMinusUtc(t1) - ttMinusUtc(t0)).toBeCloseTo(1, 3); // a Julian Date near 2.46e6 resolves 40 microseconds
+    expect(ttMinusUtc(t1)).toBeCloseTo(TT_MINUS_TAI_SECONDS + 37, 3);
+    expect(ttMinusUtc(t0)).toBeCloseTo(TT_MINUS_TAI_SECONDS + 36, 3);
+    expect(ut1MinusUtcSeconds(t1) - ut1MinusUtcSeconds(t0)).toBeCloseTo(1, 3);
+    expect(Math.abs(deltaTSeconds(t1) - deltaTSeconds(t0))).toBeLessThan(1e-3);
+    expect(deltaTSeconds(t1)).toBeCloseTo(TT_MINUS_TAI_SECONDS + 37 - ut1MinusUtcSeconds(t1), 12);
   });
   it('after the table expiry delta T continues smoothly from the last tabulated value', () => {
     const a = deltaTSeconds(LEAP_TABLE_EXPIRY_INSTANT - 1000);
@@ -44,8 +51,12 @@ describe('TAI-UTC and delta T', () => {
     expect(decimalYear(instantFromGregorian(2000, 7, 1))).toBeCloseTo(2000 + 182 / 366, 9);
     expect(decimalYear(instantFromGregorian(2001, 7, 1))).toBeCloseTo(2001 + 181 / 365, 9);
   });
-  it('uncertainty is positive, 0.9 s in the leap era and grows toward the far past and future', () => {
-    expect(deltaTUncertaintySeconds(instantFromGregorian(2020, 1, 1))).toBe(0.9);
+  it('uncertainty is positive, equal to the UT1 - UTC uncertainty (5 ms inside the Earth orientation data) in the leap era and grows toward the far past and future', () => {
+    // Replaces the 0.9 s of the time when the kernel had no Earth orientation data: UT1 - UTC is now known, so the stated value is 180 times smaller and
+    // is checked against Horizons in tools/validation/src/deltat.gate.test.ts.
+    expect(deltaTUncertaintySeconds(instantFromGregorian(2020, 1, 1))).toBe(ut1MinusUtcUncertaintySeconds(instantFromGregorian(2020, 1, 1)));
+    expect(deltaTUncertaintySeconds(instantFromGregorian(2020, 1, 1))).toBeLessThanOrEqual(0.005);
+    expect(deltaTUncertaintySeconds(instantFromGregorian(2027, 3, 1))).toBeGreaterThan(0.1);
     const grid = [-1000, -500, 0, 500, 1000, 1500, 1650, 1750, 1850, 1925, 1960, 2030, 2100, 2200, 3000].map((y) => deltaTUncertaintySeconds(instantFromGregorian(y, 1, 1)));
     for (const u of grid) expect(u).toBeGreaterThan(0);
     expect(grid[0]).toBeGreaterThan(grid[4]!);

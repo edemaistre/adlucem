@@ -31,6 +31,19 @@ export {
   LEAP_ERA_START_INSTANT,
   LEAP_TABLE_EXPIRY_INSTANT,
 } from './deltat.ts';
+export {
+  ut1MinusUtcSeconds,
+  ut1MinusUtcUncertaintySeconds,
+  ut1MinusUtcExtrapolationUncertaintySeconds,
+  polarMotionArcsec,
+  polarMotionUncertaintyArcsec,
+  createEopModel,
+  EOP_UT1_FIRST_INSTANT,
+  EOP_POLAR_FIRST_INSTANT,
+  EOP_LAST_INSTANT,
+  UT1_UTC_BOUND_SECONDS,
+} from './eop.ts';
+export type { EopModel, EopModelData, EopSeries } from './eop.ts';
 export { nutation, meanObliquityRad, equationOfEquinoxesRad } from './nutation.ts';
 export type { Nutation } from './nutation.ts';
 export { earthHeliocentric } from './ephemeris-earth.ts';
