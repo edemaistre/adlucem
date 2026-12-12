@@ -1,1 +1,1 @@
-export type { Place } from './place.ts';
+export * from './types.ts';
