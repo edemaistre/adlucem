@@ -35,6 +35,8 @@ Resume rule: a new session given only the words `continue the overnight run` rea
 
 (updated at each commit, newest first)
 
+- 2026-12-13 00:35 Committed: kernel (Gates 1 and 2 self-certified, audits done, hardening done), web application Phase 3 (core and modules, 786 unit tests green, lint and typecheck clean). Running: Gate 3 workflow (UX review, five journeys on chromium, firefox, webkit, final run and audit). Next after it: extras in the order of the overnight order (analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring), each with an oracle test; feature cut-off 03:47.
+
 - 2026-12-12 23:30 Two workflows running in parallel: kernel (astro Gate 1, gnomonics+drawing Gate 2, document, exporters; then self-audits of Gates 1 and 2) and web (core app, feature modules). Skeleton, API contracts and Dial Document types committed. Agents do not commit; the orchestrator commits when typecheck, lint and tests are green.
 - 2026-12-12 23:10 Walking skeleton committed (horizontal dial in browser, Playwright installed for chromium, firefox, webkit).
 
