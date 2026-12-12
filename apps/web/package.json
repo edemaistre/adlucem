@@ -1,0 +1,23 @@
+{
+  "name": "@gnomon/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "serve": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@gnomon/astro": "workspace:*",
+    "@gnomon/document": "workspace:*",
+    "@gnomon/drawing": "workspace:*",
+    "@gnomon/exporters": "workspace:*",
+    "@gnomon/gnomonics": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  }
+}

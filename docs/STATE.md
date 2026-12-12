@@ -1,0 +1,50 @@
+# STATE (rolling handoff)
+
+Resume rule: a new session given only the words `continue the overnight run` reads `docs/OVERNIGHT_ORDER.md`, `docs/MASTER_PLAN.md`, this file and `docs/DECISIONS.md`, then continues from "Next" below.
+
+## Clock
+
+- Run started: 2026-12-12 22:59:06 CET (epoch 1797112746). Budget 8 h, so hard end 2026-12-13 06:59 CET.
+- 80% mark (stop adding features, make green, write final report): 2026-12-13 03:47 CET.
+
+## Restatement (one page)
+
+**Mission, in my words.** Build Gnomon (working codename), a local-first web application in which a person designs a correct plane sundial for any place and any wall, sees the shadow move, and exports a true-scale drawing. Tonight covers Phases 1 to 3 of the master plan: an astronomy kernel with a known error, a plane-dial kernel proven against classical formulas with one Drawing IR in millimetres, and the web application on top. Everything runs on localhost, nothing leaves the machine.
+
+**Three risks I consider most serious.**
+1. Sign and frame conventions (azimuth origin, wall declination, hemisphere, hour-angle direction). A single flipped sign yields a dial that looks plausible and is wrong. Mitigation: `docs/conventions.md` written first, oracles written independently of the implementation, physical ray-casting cross-checks, southern-hemisphere and mirror property tests.
+2. Reference data. The astronomy gates need independent references (JPL Horizons) and openly licensed series data, which must be fetched and not recalled. Mitigation: fixtures fetched with provenance; if a source is unreachable the criterion is marked PROVISIONAL.
+3. Scope against the clock. The Phase 3 feature list is long for one night. Mitigation: a running app on `main` from the first hour, vertical slices, a hard 80% cut-off, honest PASS / FAIL / PARTIAL marking in the reports.
+
+**Section 9 decisions (adopted defaults).** Name: keep codename Gnomon (not final). Licence: undecided, permissive dependencies only, nothing published. Cloud: none. Persona: beginner, experts never blocked. Languages: English and French. Kernel language: TypeScript. Paid services: none. Thresholds: stand as written.
+
+## Phase 0 and step plan (ten lines)
+
+1. Scaffold the monorepo (pnpm workspaces, strict TypeScript, Vitest, fast-check, Playwright, Vite and React). Done when `pnpm test` and `pnpm build` pass.
+2. Conventions and decision records. Written before kernel code.
+3. Walking skeleton: low-precision Sun, horizontal dial, SVG in the browser. Commit.
+4. Astronomy kernel to Gate 1 (parallel agent, own package and `tools/validation`).
+5. Plane-dial kernel, document schema and Drawing IR to Gate 2 (parallel agents, own packages).
+6. Exporters (SVG, DXF, tiled PDF, CSV) against the IR contract (parallel agent).
+7. Phase 3 application in the order of section 3 of the overnight order.
+8. Gate 3 journeys against the local production build, screenshots in `docs/screenshots/`.
+9. Extras only while green: analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring.
+10. Harden, final report `MORNING_REPORT.md`.
+
+## Current status
+
+(updated at each commit, newest first)
+
+- 2026-12-12 23:xx Docs saved (order, master plan). Scaffolding next.
+
+## Next
+
+Scaffold, conventions, skeleton.
+
+## Open questions
+
+None for the owner during the run. Owner items go to `docs/MORNING_REVIEW.md`.
+
+## Known issues
+
+None yet.

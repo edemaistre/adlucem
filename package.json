@@ -1,0 +1,37 @@
+{
+  "name": "gnomon",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.29.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @gnomon/web dev",
+    "build": "pnpm --filter @gnomon/web build",
+    "serve": "pnpm --filter @gnomon/web serve",
+    "test": "vitest run",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "e2e": "pnpm --filter @gnomon/web e2e",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "astronomy-engine": "2.1.19",
+    "eslint": "10.17.0",
+    "fast-check": "4.11.0",
+    "jsdom": "31.2.0",
+    "pdfjs-dist": "6.5.438",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
