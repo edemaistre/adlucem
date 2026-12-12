@@ -11,6 +11,7 @@ Copied from the `[owner]` items of the master plan gates, plus decisions to conf
 - [owner] Print one dial, check the calibration ruler (200 mm within ±0.5 mm), assemble it. On the first sunny day compare with true solar time (target ±2 minutes) and log the result. Must be logged before Gate 5.
 - [owner] One person who has never made a dial completes the first journey unaided in under two minutes.
 - [owner] Not run tonight: the desktop tracer bullet on macOS, Windows and Linux.
+- [owner] Gate 3 journey J2: `time.daylightSaving` is described in `packages/document/src/types.ts` as "number the hours with daylight saving applied", but in the kernel it changes only the civil analemmas; hour lines and numerals are identical with and without it. Decide whether numerals should follow it or the field description should change (`docs/gates/GATE-3.md`, deviation 1).
 
 ## Exporters (packages/exporters)
 - [owner] Print one tiled PDF from the exporters at 100% (A4 or Letter), measure the printed calibration ruler (the Gate 3 item covers 200 mm over two sheets: the ruler on each sheet is 100 mm between the outer ticks), and assemble two sheets with the registration crosses.

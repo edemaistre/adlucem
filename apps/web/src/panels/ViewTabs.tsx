@@ -1,6 +1,7 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Tabs } from '../components/Tabs.tsx';
-import { useT, useLocale } from '../i18n/index.ts';
+import { useT, useLocale, type TFunction } from '../i18n/index.ts';
+import { localiseVars } from '../state/format.ts';
 import { View3D, WatchPanel, hasView3d } from '../state/modules.ts';
 import { useDoc, useStore, useTime, useUi } from '../state/hooks.tsx';
 import { Dial2D } from '../view2d/Dial2D.tsx';
@@ -44,11 +45,13 @@ function ThreeD() {
 
 function Watch() {
   const t = useT();
-  useLocale();
+  const locale = useLocale();
   const doc = useDoc();
   const time = useTime();
   if (!WatchPanel) return <p className="placeholder" data-testid="watch-placeholder">{t('view.watchMissing')}</p>;
-  return <WatchPanel doc={doc} instantMs={time.instantMs} t={t} />;
+  // Module messages carry raw numbers; the shell formats them for the interface language (decimal comma in French).
+  const tl: TFunction = (key, vars) => t(key, localiseVars(locale, vars));
+  return <WatchPanel doc={doc} instantMs={time.instantMs} t={tl} />;
 }
 
 export function ViewTabs() {

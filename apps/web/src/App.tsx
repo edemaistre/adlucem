@@ -40,7 +40,10 @@ function Header() {
   const { canUndo, canRedo } = useCanUndoRedo();
   return (
     <header className="app-header">
-      <h1>{t('app.title')}</h1>
+      <div className="brand">
+        <h1>{t('app.title')}</h1>
+        <p className="tagline">{t('app.tagline')}</p>
+      </div>
       <div className="header-actions">
         <div className="mode" role="group" aria-label={t('mode.label')}>
           <button type="button" aria-pressed={ui.mode === 'guided'} onClick={() => store.setUi({ mode: 'guided' })} data-testid="mode-guided">
@@ -97,8 +100,8 @@ export function App() {
         </aside>
         <main id="main" tabIndex={-1} className="stage" aria-label={t('app.stage')}>
           <ViewTabs />
-          <TimeBar />
         </main>
+        <TimeBar />
       </div>
       <footer className="app-footer">
         <small>{t('app.footer')}</small>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useT, intlTag } from '../i18n/index.ts';
 import { useDocValue, useShadow, useStore, useTime } from '../state/hooks.tsx';
+import { fmtNum } from '../state/format.ts';
 import { formatClock, formatSignedMinutes } from '../state/parsers.ts';
 import { isoDateInZone, parseIsoDate, secondsOfDay, zonedToInstant } from '../state/time.ts';
 
@@ -16,6 +17,8 @@ export function TimeBar() {
   const dateIso = isoDateInZone(time.instantMs, zone);
   const secs = secondsOfDay(time.instantMs, zone);
   const minutes = Math.floor(secs / 60);
+  // The kernel's civil time is zone time without daylight saving. When the zone clock differs (summer time), show the watch time too.
+  const watchGap = sh ? ((((secs / 3600 - sh.civilTimeHours) % 24) + 36) % 24) - 12 : 0;
 
   const setLocal = (dateStr: string, minuteOfDay: number): void => {
     const d = parseIsoDate(dateStr);
@@ -31,7 +34,7 @@ export function TimeBar() {
     timer.current = setTimeout(() => {
       setAnnounce(
         sh.sunlit
-          ? t('time.announceLit', { apparent: formatClock(sh.apparentTimeHours), civil: formatClock(sh.civilTimeHours), alt: sh.sunAltitudeDeg.toFixed(0), az: sh.sunAzimuthDeg.toFixed(0) })
+          ? t('time.announceLit', { apparent: formatClock(sh.apparentTimeHours), civil: formatClock(Math.abs(watchGap) > 1 / 120 ? secs / 3600 : sh.civilTimeHours), alt: fmtNum(locale, sh.sunAltitudeDeg, 0), az: fmtNum(locale, sh.sunAzimuthDeg, 0) })
           : t('time.announceDark', { apparent: formatClock(sh.apparentTimeHours) }),
       );
     }, 700);
@@ -79,11 +82,12 @@ export function TimeBar() {
           <div><dt>{t('time.apparent')}</dt><dd data-testid="t-apparent">{formatClock(sh.apparentTimeHours, true)}</dd></div>
           <div><dt>{t('time.mean')}</dt><dd data-testid="t-mean">{formatClock(sh.meanTimeHours, true)}</dd></div>
           <div><dt>{t('time.civil')}</dt><dd data-testid="t-civil">{formatClock(sh.civilTimeHours, true)}</dd></div>
+          {Math.abs(watchGap) > 1 / 120 ? <div><dt>{t('time.watch')}</dt><dd data-testid="t-watch">{formatClock(secs / 3600, true)}</dd></div> : null}
           <div><dt>{t('time.eot')}</dt><dd>{formatSignedMinutes(sh.equationOfTimeMinutes)}</dd></div>
-          <div><dt>{t('time.altitude')}</dt><dd>{sh.sunAltitudeDeg.toFixed(1)}°</dd></div>
-          <div><dt>{t('time.azimuth')}</dt><dd>{sh.sunAzimuthDeg.toFixed(1)}°</dd></div>
-          <div><dt>{t('time.declination')}</dt><dd>{sh.declinationDeg.toFixed(2)}°</dd></div>
-          <div><dt>{t('time.shadow')}</dt><dd>{sh.sunlit ? t('time.shadowOn') : t('time.shadowOff')}</dd></div>
+          <div><dt>{t('time.altitude')}</dt><dd>{fmtNum(locale, sh.sunAltitudeDeg, 1)}°</dd></div>
+          <div><dt>{t('time.azimuth')}</dt><dd>{fmtNum(locale, sh.sunAzimuthDeg, 1)}°</dd></div>
+          <div><dt>{t('time.declination')}</dt><dd>{fmtNum(locale, sh.declinationDeg, 2)}°</dd></div>
+          <div><dt>{t('time.shadow')}</dt><dd>{sh.sunlit ? t('time.shadowOn') : t(sh.sunAltitudeDeg <= 0 ? 'time.shadowNight' : 'time.shadowOff')}</dd></div>
         </dl>
       ) : null}
       <p className="sr-only" role="status" aria-live="polite" data-testid="shadow-live">{announce}</p>

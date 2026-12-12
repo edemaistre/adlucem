@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useT } from '../i18n/index.ts';
+import { useLocale, useT } from '../i18n/index.ts';
 import { FieldShell, NumberField, TextField } from '../components/fields.tsx';
 import { setPlaceCoordinate } from '../state/actions.ts';
 import { useDocValue, useStore } from '../state/hooks.tsx';
@@ -9,6 +9,7 @@ import { detectTimeZone, isValidTimeZone, listTimeZones, nominalZoneForLongitude
 /** Latitude or longitude typed as people write it: decimal, comma, N/S/E/W, degrees minutes seconds. */
 export function CoordField({ axis, adapt = false }: { axis: CoordAxis; adapt?: boolean }) {
   const t = useT();
+  const locale = useLocale();
   const store = useStore();
   const field = axis === 'lat' ? 'latitudeDeg' : 'longitudeDeg';
   const value = useDocValue<number>(`place.${field}`) ?? 0;
@@ -36,7 +37,7 @@ export function CoordField({ axis, adapt = false }: { axis: CoordAxis; adapt?: b
   };
   const p = parseCoordinate(draft, axis);
   return (
-    <FieldShell id={id} label={t(`f.place.${field}`)} error={error} help={t(`help.coord.${axis}`) + (p.ok ? ` ${formatCoordinate(p.value, axis)}` : '')}>
+    <FieldShell id={id} label={t(`f.place.${field}`)} error={error} help={t(`help.coord.${axis}`) + (p.ok ? ` ${formatCoordinate(p.value, axis, 4, locale === 'fr' ? 'fr' : 'en')}` : '')}>
       <input
         id={id}
         type="text"

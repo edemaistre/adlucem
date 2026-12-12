@@ -186,21 +186,23 @@ function LinesTab() {
         <Check path="lines.hours.longitudeCorrected" help="help.lines.hours.longitudeCorrected" />
       </Group>
       <Group title={t('lines.declination')}>
+        <p className="field-help">{t('help.lines.declinationGroup')}</p>
         <Check path="lines.declination.enabled" />
         <DeclinationSets />
       </Group>
       <Group title={t('lines.analemmas')}>
+        <p className="field-help">{t('help.lines.analemmaGroup')}</p>
         <Check path="lines.analemmas.enabled" />
         <NumberListField path="lines.analemmas.hours" label={t('f.lines.analemmas.hours')} min={0} max={24} />
         <SelectField path="lines.analemmas.branches" label={t('f.lines.analemmas.branches')} options={(['full', 'halfYear'] as const).map((k) => ({ value: k, label: t(`branches.${k}`) }))} />
       </Group>
       <Group title={t('lines.other')}>
-        <Check path="lines.babylonian.enabled" />
-        <Check path="lines.italian.enabled" />
-        <Check path="lines.unequal.enabled" />
-        <Check path="lines.sidereal.enabled" />
+        <Check path="lines.babylonian.enabled" help="help.lines.babylonian" />
+        <Check path="lines.italian.enabled" help="help.lines.italian" />
+        <Check path="lines.unequal.enabled" help="help.lines.unequal" />
+        <Check path="lines.sidereal.enabled" help="help.lines.sidereal" />
         <Check path="lines.horizon.enabled" />
-        <Check path="lines.noonMark.enabled" />
+        <Check path="lines.noonMark.enabled" help="help.lines.noonMark" />
         <Check path="lines.azimuth.enabled" />
         <NumberListField path="lines.azimuth.valuesDeg" label={t('f.lines.azimuth.valuesDeg')} unit="°" min={-360} max={360} />
         <Check path="lines.altitude.enabled" />
@@ -210,9 +212,9 @@ function LinesTab() {
       </Group>
       <Group title={t('lines.furniture')}>
         <Check path="lines.furniture.centreMark" />
-        <Check path="lines.furniture.substyleLine" />
-        <Check path="lines.furniture.nodusFoot" />
-        <Check path="lines.furniture.styleOutline" />
+        <Check path="lines.furniture.substyleLine" help="help.lines.substyleLine" />
+        <Check path="lines.furniture.nodusFoot" help="help.lines.nodusFoot" />
+        <Check path="lines.furniture.styleOutline" help="help.lines.styleOutline" />
       </Group>
     </div>
   );

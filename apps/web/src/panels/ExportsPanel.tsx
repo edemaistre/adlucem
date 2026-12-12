@@ -14,6 +14,7 @@ import {
 import { translatePlural, useLocale, useT, type TFunction } from '../i18n/index.ts';
 import { buildInstallInfo } from '../state/modules.ts';
 import { useDoc, useRenderNow, useStore, useTime } from '../state/hooks.tsx';
+import { fmtNum } from '../state/format.ts';
 import { slugify } from '../state/parsers.ts';
 import { byteSize, downloadFile } from './download.ts';
 
@@ -103,7 +104,7 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
     <div className="panel-section exports" data-testid="exports">
       <p className="scale-statement" data-testid="scale-statement" role="note">
         {t('export.scaleStatement')}
-        {plan ? ` ${t('export.planStatement', { sheets: plan.count, columns: plan.columns, rows: plan.rows, paper: plan.paper.name === 'custom' ? t('export.customPaper') : plan.paper.name, orientation: t(`export.${plan.orientation}`) })}` : ` ${t('export.planFailed')}`}
+        {plan ? ` ${translatePlural(locale, 'export.planStatement', plan.count, { sheets: plan.count, columns: plan.columns, rows: plan.rows, paper: plan.paper.name === 'custom' ? t('export.customPaperName') : plan.paper.name, orientation: t(`export.${plan.orientation}`) })}` : ` ${t('export.planFailed')}`}
       </p>
       <fieldset className="group">
         <legend>{t('export.paperGroup')}</legend>
@@ -142,7 +143,7 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
       </div>
       <fieldset className="group">
         <legend>{t('export.extras')}</legend>
-        <p className="field-help">{tpl ? t('export.templateHelp', { base: tpl.baseMm.toFixed(1), angle: tpl.styleAngleDeg.toFixed(1) }) : t('export.templateNa')}</p>
+        <p className="field-help">{tpl ? t('export.templateHelp', { base: fmtNum(locale, tpl.baseMm, 1), angle: fmtNum(locale, tpl.styleAngleDeg, 1) }) : t('export.templateNa')}</p>
         <div className="buttons">
           <button
             type="button"

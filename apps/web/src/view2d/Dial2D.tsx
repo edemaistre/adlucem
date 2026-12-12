@@ -7,12 +7,16 @@ import { ProvenanceCard } from './ProvenanceCard.tsx';
 
 const TONE: Record<string, string> = { ink: '#141414', accent: '#a31515', muted: '#6b6b6b' };
 const LAYER_COLOUR: Record<string, string> = { cut: '#141414', engrave: '#141414', construction: '#6b6b6b', furniture: '#141414' };
+/** Analemmas share the kernel's accent tone with the declination lines; the screen gives them their own colour so the two families can be told apart. */
+const ANALEMMA_COLOUR = '#00695c';
+/** Colour shown next to each layer name in the toolbar, which doubles as the legend of the drawing. */
+const LAYER_SWATCH: Record<string, string> = { hours: '#141414', declination: '#a31515', analemma: ANALEMMA_COLOUR, furniture: '#141414', construction: '#6b6b6b', text: '#141414', cut: '#141414', engrave: '#141414' };
 const pts = (e: { points: [number, number][] }): string => {
   let s = '';
   for (const [x, y] of e.points) s += `${+x.toFixed(3)},${+(-y).toFixed(3)} `;
   return s;
 };
-const colourOf = (e: Entity): string => TONE[e.style?.tone ?? ''] ?? LAYER_COLOUR[e.layer] ?? TONE['ink']!;
+const colourOf = (e: Entity): string => (e.layer === 'analemma' && e.style?.tone === 'accent' ? ANALEMMA_COLOUR : (TONE[e.style?.tone ?? ''] ?? LAYER_COLOUR[e.layer] ?? TONE['ink']!));
 const widthOf = (e: Entity): string => `max(${e.style?.strokeMm ?? (e.layer === 'cut' ? 0.35 : 0.25)}px, var(--minw))`;
 
 const EntityView = memo(function EntityView({ e }: { e: Entity }) {
@@ -29,7 +33,10 @@ const EntityView = memo(function EntityView({ e }: { e: Entity }) {
       fontSize={e.heightMm}
       textAnchor={anchor}
       fill={colourOf(e)}
-      stroke="none"
+      stroke="#fff"
+      strokeWidth={e.heightMm * 0.24}
+      strokeLinejoin="round"
+      paintOrder="stroke"
       fontFamily="Helvetica, Arial, sans-serif"
     >
       {e.text}
@@ -77,7 +84,7 @@ export function Dial2D() {
   const t = useT();
   const store = useStore();
   const ui = useUi();
-  const { ir, error } = useRender();
+  const { ir, info, error } = useRender();
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 640, h: 560 });
@@ -209,6 +216,7 @@ export function Dial2D() {
           {layersPresent.map((l) => (
             <label key={l} className="inline">
               <input type="checkbox" checked={!ui.hiddenLayers.includes(l)} onChange={() => store.toggleLayer(l)} />
+              <span className="swatch" style={{ background: LAYER_SWATCH[l] ?? '#141414' }} aria-hidden="true" />
               {t(`layer.${l}`)}
             </label>
           ))}
@@ -239,6 +247,11 @@ export function Dial2D() {
         </svg>
         {shown ? <ProvenanceCard entity={shown} /> : null}
       </div>
+      {info && info.centreMm === null ? (
+        <p className="field-help" role="status" data-testid="no-centre-note">
+          {t('view.noCentre')}
+        </p>
+      ) : null}
     </section>
   );
 }

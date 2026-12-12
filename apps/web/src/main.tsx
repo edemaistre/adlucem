@@ -23,7 +23,8 @@ if (/^#g\d+\./.test(hash)) {
     store.loadDocument(res.document, null);
     store.setUi({ mode: 'expert', notice: { kind: 'info', key: 'notice.shareLoaded' } });
   } else {
-    store.setUi({ notice: { kind: 'error', key: 'notice.shareFailed', detail: res.error.message } });
+    // The kernel's message is English and technical; the notice says what to do instead.
+    store.setUi({ notice: { kind: 'error', key: 'notice.shareFailed' } });
   }
   history.replaceState(null, '', location.pathname + location.search);
 }

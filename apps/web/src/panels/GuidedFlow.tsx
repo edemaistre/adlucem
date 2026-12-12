@@ -3,8 +3,10 @@ import { PRESET_IDS, PRESET_LABELS, type PresetId } from '@gnomon/document';
 import { CheckField, NumberField, SelectField, TextField } from '../components/fields.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
 import { applyPreset, setCasterKind, setOutlineKind } from '../state/actions.ts';
-import { useDoc, useDocValue, useRenderNow, useShadow, useStore, useUi } from '../state/hooks.tsx';
+import { useDoc, useDocValue, useRenderNow, useShadow, useStore, useTime, useUi } from '../state/hooks.tsx';
+import { fmtNum } from '../state/format.ts';
 import { formatClock } from '../state/parsers.ts';
+import { secondsOfDay } from '../state/time.ts';
 import { ExportsPanel } from './ExportsPanel.tsx';
 import { OrientationPanel } from './OrientationPanel.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
@@ -95,6 +97,7 @@ function LinesStep() {
 
 function GnomonStep() {
   const t = useT();
+  const locale = useLocale();
   const store = useStore();
   const doc = useDoc();
   const { info } = useRenderNow();
@@ -113,22 +116,26 @@ function GnomonStep() {
       {c.kind === 'polarStyle' ? <NumberField path="caster.nodusAlongStyleMm" label={t('f.caster.nodusAlongStyleMm')} unit="mm" min={0} step={1} slider={slide} help={t('help.caster.nodusAlongStyleMm')} /> : null}
       {c.kind === 'perpendicular' ? <NumberField path="caster.heightMm" label={t('f.caster.heightMm')} unit="mm" min={0} step={1} slider={slide} /> : null}
       {c.kind === 'nodus' ? <NumberField path="caster.positionMm[2]" label={t('f.caster.positionMm[2]')} unit="mm" min={0} step={1} slider={slide} /> : null}
-      {info ? <p className="field-help" data-testid="style-angle">{t('guided.gnomon.angle', { angle: info.styleHeightDeg.toFixed(1) })}</p> : null}
+      {info ? <p className="field-help" data-testid="style-angle">{t('guided.gnomon.angle', { angle: fmtNum(locale, info.styleHeightDeg, 1) })}</p> : null}
     </div>
   );
 }
 
 function PreviewStep() {
   const t = useT();
+  const locale = useLocale();
   const sh = useShadow();
   const doc = useDoc();
+  const time = useTime();
+  // What a watch on the spot shows, daylight saving included (the kernel's civil time is zone time without it).
+  const watch = formatClock(secondsOfDay(time.instantMs, doc.place.timeZone) / 3600);
   return (
     <div className="panel-section">
       <p>{t('guided.preview.text')}</p>
       <ul className="summary">
-        <li>{t('guided.preview.place', { name: doc.place.name || t('guided.preview.unnamed'), lat: doc.place.latitudeDeg, lon: doc.place.longitudeDeg, zone: doc.place.timeZone })}</li>
-        <li>{t('guided.preview.plane', { bearing: Math.round(doc.plane.normalAzimuthDeg * 10) / 10, tilt: Math.round(doc.plane.tiltDeg * 10) / 10 })}</li>
-        {sh ? <li>{sh.sunlit ? t('guided.preview.reading', { apparent: formatClock(sh.apparentTimeHours), civil: formatClock(sh.civilTimeHours) }) : t('guided.preview.dark')}</li> : null}
+        <li>{t('guided.preview.place', { name: doc.place.name || t('guided.preview.unnamed'), lat: fmtNum(locale, doc.place.latitudeDeg, 4, 0), lon: fmtNum(locale, doc.place.longitudeDeg, 4, 0), zone: doc.place.timeZone })}</li>
+        <li>{t('guided.preview.plane', { bearing: fmtNum(locale, doc.plane.normalAzimuthDeg, 1, 0), tilt: fmtNum(locale, doc.plane.tiltDeg, 1, 0) })}</li>
+        {sh ? <li>{sh.sunlit ? t('guided.preview.reading', { apparent: formatClock(sh.apparentTimeHours), civil: watch }) : t('guided.preview.dark')}</li> : null}
       </ul>
       <p className="field-help">{t('guided.preview.tip')}</p>
     </div>
@@ -153,6 +160,15 @@ export function GuidedFlow() {
   const go = (n: number): void => store.setUi({ step: Math.min(GUIDED_STEPS.length - 1, Math.max(0, n)) });
   return (
     <div className="guided" data-testid="guided">
+      {step === 0 ? (
+        <div className="welcome" data-testid="welcome">
+          <p className="welcome-title">{t('guided.welcomeTitle')}</p>
+          <p>{t('guided.welcomeText')}</p>
+          <button type="button" onClick={() => go(GUIDED_STEPS.length - 1)} data-testid="skip-to-export">
+            {t('guided.skipToExport')}
+          </button>
+        </div>
+      ) : null}
       <nav aria-label={t('guided.stepsNav')}>
         <ol className="stepper">
           {GUIDED_STEPS.map((s, i) => (
