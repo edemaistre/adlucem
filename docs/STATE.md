@@ -35,11 +35,12 @@ Resume rule: a new session given only the words `continue the overnight run` rea
 
 (updated at each commit, newest first)
 
-- 2026-12-12 23:xx Docs saved (order, master plan). Scaffolding next.
+- 2026-12-12 23:30 Two workflows running in parallel: kernel (astro Gate 1, gnomonics+drawing Gate 2, document, exporters; then self-audits of Gates 1 and 2) and web (core app, feature modules). Skeleton, API contracts and Dial Document types committed. Agents do not commit; the orchestrator commits when typecheck, lint and tests are green.
+- 2026-12-12 23:10 Walking skeleton committed (horizontal dial in browser, Playwright installed for chromium, firefox, webkit).
 
 ## Next
 
-Scaffold, conventions, skeleton.
+Wait for both workflows, commit when green, then: journeys (Gate 3), Gate 3 report, extras (analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring), hardening, MORNING_REPORT.md. Hard stop for features 03:47.
 
 ## Open questions
 
