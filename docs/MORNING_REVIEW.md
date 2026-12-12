@@ -11,3 +11,21 @@ Copied from the `[owner]` items of the master plan gates, plus decisions to conf
 - [owner] Print one dial, check the calibration ruler (200 mm within ±0.5 mm), assemble it. On the first sunny day compare with true solar time (target ±2 minutes) and log the result. Must be logged before Gate 5.
 - [owner] One person who has never made a dial completes the first journey unaided in under two minutes.
 - [owner] Not run tonight: the desktop tracer bullet on macOS, Windows and Linux.
+
+## Exporters (packages/exporters)
+- [owner] Print one tiled PDF from the exporters at 100% (A4 or Letter), measure the printed calibration ruler (the Gate 3 item covers 200 mm over two sheets: the ruler on each sheet is 100 mm between the outer ticks), and assemble two sheets with the registration crosses.
+- [owner] Open one DXF export in the CAD or laser software you use and check layers, units (millimetres) and that text with a degree sign displays. R12 has no unit variable and no line weight, and text outside ASCII is written as `\U+XXXX`.
+- [owner] Open one SVG export in Inkscape or Illustrator and confirm the layers show as layers. Not run tonight: neither program is installed here (checked: well-formed XML, headless Chromium size, own parser).
+- [owner] Read the wording the app passes to the build-and-install sheet in English and French; the exporter holds no wording of its own.
+- [owner] Gate 2: the gallery document `equatorial-rome` (perpendicular gnomon 90 mm high on a 300 mm circle) renders no hour or declination lines: the declination circles have radius z cot(dec) of at least 208 mm and fall outside the plate. The preset gnomon height for the equatorial dial should be at most about 0.2 x size. Owner of packages/document to adjust.
+
+## Gate 1 (astronomy and time kernel)
+- [owner] G1.3 is PARTIAL: the 0.005 degree limit holds for latitudes below 88 degrees (max 0.0015 degree over 4,000 samples) and is exceeded between 88 and 90 degrees (max 0.075 degree at 89.9), probably from polar motion that the kernel does not model. Decide whether polar caps need IERS polar-motion data (a fetched table with a stated end date) or an accepted exclusion. See `docs/error-budget.md` section 4.
+- [owner] UT1 is taken as UTC (up to 0.9 s). Decide whether to carry an IERS UT1-UTC table for 1972 to now for users who need better than 1 s. See `docs/error-budget.md` section 3.
+- [owner] Delta T after 2027-06-28 is an extrapolation; its stated uncertainty (4.9 s in 2050, 61 s in 2200) is an engineering estimate, not a validated figure.
+- [owner] NREL SPA worked example not used (server unreachable from the run environment): fetch NREL/TP-560-34302 and add its published example as a secondary check.
+- [owner] `standardOffsetMinutes` is wrong inside a year of a permanent change of standard time, and for negative or double daylight saving (19 listed zones). Decide whether a better rule (an extra data source for isDST) is worth a dependency.
+- [owner] `docs/licences-data.md`: confirm the redistribution terms of the IMCCE VSOP87 files and keep the ERFA BSD-3 licence text with `nut00b-data.ts` before any public release.
+- [owner] Modules: look at the 3D view on a real GPU (the checks ran in headless Chromium with software WebGL) and try the offline reload once in your own browser after the shell wires vite.offline-plugin.ts (see DECISIONS.md, offline entry).
+- [owner] Modules install sheet: read the alignment steps and the "how to read the dial" text for a vertical declining wall and a horizontal dial; the French wording was written for this run and not reviewed by a native reader other than the author.
+- 2026-12-12 Gate 2 audit: repository-wide pnpm lint fails only in apps/web (dist-offline-e2e bundles and a few src files); the owner may want dist-offline-e2e added to the ESLint ignores.

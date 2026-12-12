@@ -1,0 +1,762 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gnomon.invalid/schema/dial.schema.json",
+  "title": "Gnomon Dial Document",
+  "description": "Dial Document version 1. Degrees and millimetres. Frames and signs follow docs/conventions.md. Constraints that compare two fields (firstHour < lastHour, unique text frame ids, non-zero polygon area, days per month of a date declination set) are checked by validateDocument and are not part of this schema. Unknown extra properties are allowed.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "gnomon.dial"
+    },
+    "version": {
+      "const": 1
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "place": {
+      "$ref": "#/$defs/place"
+    },
+    "plane": {
+      "$ref": "#/$defs/plane"
+    },
+    "outline": {
+      "$ref": "#/$defs/outline"
+    },
+    "caster": {
+      "$ref": "#/$defs/caster"
+    },
+    "time": {
+      "$ref": "#/$defs/time"
+    },
+    "lines": {
+      "$ref": "#/$defs/lines"
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "meta",
+    "place",
+    "plane",
+    "outline",
+    "caster",
+    "time",
+    "lines",
+    "layout"
+  ],
+  "$defs": {
+    "vec2": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -1000000,
+        "maximum": 1000000
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "place": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "latitudeDeg": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitudeDeg": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "elevationM": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 9000
+        },
+        "timeZone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$"
+        }
+      },
+      "required": [
+        "latitudeDeg",
+        "longitudeDeg",
+        "timeZone"
+      ]
+    },
+    "plane": {
+      "type": "object",
+      "properties": {
+        "normalAzimuthDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "tiltDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 180
+        },
+        "rotationDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        }
+      },
+      "required": [
+        "normalAzimuthDeg",
+        "tiltDeg",
+        "rotationDeg"
+      ]
+    },
+    "outline": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "rect"
+            },
+            "widthMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "heightMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "centerMm": {
+              "$ref": "#/$defs/vec2"
+            }
+          },
+          "required": [
+            "kind",
+            "widthMm",
+            "heightMm",
+            "centerMm"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "circle"
+            },
+            "diameterMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "centerMm": {
+              "$ref": "#/$defs/vec2"
+            }
+          },
+          "required": [
+            "kind",
+            "diameterMm",
+            "centerMm"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ellipse"
+            },
+            "widthMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "heightMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "centerMm": {
+              "$ref": "#/$defs/vec2"
+            }
+          },
+          "required": [
+            "kind",
+            "widthMm",
+            "heightMm",
+            "centerMm"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "polygon"
+            },
+            "pointsMm": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/vec2"
+              },
+              "minItems": 3,
+              "maxItems": 10000
+            }
+          },
+          "required": [
+            "kind",
+            "pointsMm"
+          ]
+        }
+      ]
+    },
+    "caster": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "polarStyle"
+            },
+            "footMm": {
+              "$ref": "#/$defs/vec2"
+            },
+            "standOffMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "nodusAlongStyleMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "lengthMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            },
+            "thicknessMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "kind",
+            "footMm",
+            "standOffMm",
+            "nodusAlongStyleMm"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "perpendicular"
+            },
+            "footMm": {
+              "$ref": "#/$defs/vec2"
+            },
+            "heightMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "kind",
+            "footMm",
+            "heightMm"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "nodus"
+            },
+            "positionMm": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                },
+                {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000
+                }
+              ],
+              "items": false,
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "kind",
+            "positionMm"
+          ]
+        }
+      ]
+    },
+    "time": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "enum": [
+            "apparent",
+            "mean",
+            "civil"
+          ]
+        },
+        "daylightSaving": {
+          "type": "boolean"
+        },
+        "zoneMeridianDeg": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "epochYear": {
+          "type": "integer",
+          "minimum": 1600,
+          "maximum": 2600
+        },
+        "leapCycleMean": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "basis",
+        "daylightSaving",
+        "epochYear",
+        "leapCycleMean"
+      ]
+    },
+    "declinationSet": {
+      "oneOf": [
+        {
+          "enum": [
+            "solstices",
+            "equinoxes",
+            "zodiac",
+            "months"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "date"
+            },
+            "month": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "day": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 31
+            }
+          },
+          "required": [
+            "kind",
+            "month",
+            "day"
+          ]
+        }
+      ]
+    },
+    "lines": {
+      "type": "object",
+      "properties": {
+        "hours": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "firstHour": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "lastHour": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "stepMinutes": {
+              "enum": [
+                1,
+                5,
+                10,
+                15,
+                20,
+                30,
+                60
+              ]
+            },
+            "longitudeCorrected": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled",
+            "firstHour",
+            "lastHour",
+            "stepMinutes",
+            "longitudeCorrected"
+          ]
+        },
+        "declination": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "sets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/declinationSet"
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "enabled",
+            "sets"
+          ]
+        },
+        "analemmas": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "hours": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 24
+              },
+              "maxItems": 1000
+            },
+            "branches": {
+              "enum": [
+                "full",
+                "halfYear"
+              ]
+            }
+          },
+          "required": [
+            "enabled",
+            "hours",
+            "branches"
+          ]
+        },
+        "babylonian": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "italian": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "unequal": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "sidereal": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "azimuth": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "valuesDeg": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "enabled",
+            "valuesDeg"
+          ]
+        },
+        "altitude": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "valuesDeg": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "maxItems": 1000
+            }
+          },
+          "required": [
+            "enabled",
+            "valuesDeg"
+          ]
+        },
+        "horizon": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "noonMark": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "noonOtherPlace": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "longitudeDeg": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "required": [
+            "enabled",
+            "longitudeDeg"
+          ]
+        },
+        "furniture": {
+          "type": "object",
+          "properties": {
+            "centreMark": {
+              "type": "boolean"
+            },
+            "substyleLine": {
+              "type": "boolean"
+            },
+            "nodusFoot": {
+              "type": "boolean"
+            },
+            "styleOutline": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "centreMark",
+            "substyleLine",
+            "nodusFoot",
+            "styleOutline"
+          ]
+        }
+      },
+      "required": [
+        "hours",
+        "declination",
+        "analemmas",
+        "babylonian",
+        "italian",
+        "unequal",
+        "sidereal",
+        "azimuth",
+        "altitude",
+        "horizon",
+        "noonMark",
+        "noonOtherPlace",
+        "furniture"
+      ]
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "enum": [
+            "en",
+            "fr"
+          ]
+        },
+        "numerals": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "style": {
+              "enum": [
+                "arabic",
+                "roman"
+              ]
+            },
+            "heightMm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "enabled",
+            "style",
+            "heightMm"
+          ]
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textFrame"
+          },
+          "maxItems": 1000
+        },
+        "border": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "offsetMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "enabled",
+            "offsetMm"
+          ]
+        }
+      },
+      "required": [
+        "language",
+        "numerals",
+        "frames",
+        "border"
+      ]
+    },
+    "textFrame": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "positionMm": {
+          "$ref": "#/$defs/vec2"
+        },
+        "heightMm": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        },
+        "angleDeg": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "anchor": {
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "positionMm",
+        "heightMm",
+        "angleDeg",
+        "anchor"
+      ]
+    }
+  }
+}

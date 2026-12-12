@@ -1,15 +1,14 @@
 /**
  * Public contract of @gnomon/astro used by the other packages (conventions.md sections 1 to 4).
- * The signatures are frozen for the overnight run; accuracy improves behind them (Gate 1).
- * Current bodies are low-precision (about 0.01 degree) and are replaced by the Phase 1 kernel.
+ * Signatures and units are frozen: radians, Instant = ms since the Unix epoch on the UTC scale, equation of time in seconds (apparent minus mean).
+ * Bodies run on the Phase 1 kernel: VSOP87D Sun, IAU 2000B nutation, delta T model (see deltat.ts and docs/error-budget.md).
  */
 import type { Instant } from './types.ts';
-import { julianDayUtc, julianCenturiesFromInstant } from './time.ts';
-import { sunLowPrecision } from './sun-low.ts';
+import { greenwichMeanSiderealTimeRad, greenwichApparentSiderealTimeRad, sunApparent, equationOfTimeAt, sunApparentTt } from './sun.ts';
+import { instantToJdUt1, instantToJdTt } from './deltat.ts';
+import { calendarToJd, daysInMonth } from './calendar.ts';
 
 const TWO_PI = 2 * Math.PI;
-const D2R = Math.PI / 180;
-const MS_PER_DAY = 86_400_000;
 
 /** Wrap an angle to (-pi, pi]. */
 export function wrapPi(x: number): number {
@@ -17,34 +16,26 @@ export function wrapPi(x: number): number {
   return y === -Math.PI ? Math.PI : y;
 }
 
-/** Greenwich mean sidereal time, radians in [0, 2pi). Meeus 12.4, UT taken as UTC (skeleton level). */
+/** Greenwich mean sidereal time, radians in [0, 2pi). UT1 is the Instant (Meeus 12.4). The apparent value is `greenwichApparentSiderealTimeRad`. */
 export function greenwichSiderealTimeRad(t: Instant): number {
-  const d = julianDayUtc(t) - 2451545.0;
-  const T = julianCenturiesFromInstant(t);
-  const deg = 280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - (T * T * T) / 38710000;
-  const r = (deg * D2R) % TWO_PI;
-  return r < 0 ? r + TWO_PI : r;
+  return greenwichMeanSiderealTimeRad(instantToJdUt1(t));
 }
 
-/** Local apparent hour angle of the Sun, radians in (-pi, pi]; zero at upper culmination, positive westward. */
+/** Local apparent hour angle of the Sun, radians in (-pi, pi]; zero at upper culmination, positive westward. Geocentric apparent Sun. */
 export function sunHourAngleRad(t: Instant, longitudeRad: number): number {
-  const sun = sunLowPrecision(t);
-  return wrapPi(greenwichSiderealTimeRad(t) + longitudeRad - sun.rightAscensionRad);
+  const ut1 = instantToJdUt1(t);
+  const sun = sunApparentTt(instantToJdTt(t));
+  return wrapPi(greenwichApparentSiderealTimeRad(ut1, instantToJdTt(t)) + longitudeRad - sun.rightAscensionRad);
 }
 
 /** Equation of time in seconds, apparent minus mean solar time (conventions.md section 3). */
 export function equationOfTimeSeconds(t: Instant): number {
-  // apparent solar time = 12 h + H/15 (hours), mean solar time = UT + lon/15; longitude cancels.
-  const H0 = sunHourAngleRad(t, 0);
-  const utHours = (((t % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY) / 3_600_000;
-  let diffHours = 12 + (H0 * 12) / Math.PI - utHours;
-  diffHours -= 24 * Math.round(diffHours / 24);
-  return diffHours * 3600;
+  return equationOfTimeAt(t);
 }
 
-/** Unit vector from the observer to the Sun in ENU (x east, y north, z up), no refraction. */
+/** Unit vector from the observer to the Sun in ENU (x east, y north, z up): geocentric apparent Sun, no parallax, no refraction. Use `sunTopocentric` for the topocentric direction. */
 export function sunDirectionEnu(t: Instant, latitudeRad: number, longitudeRad: number): [number, number, number] {
-  const dec = sunLowPrecision(t).declinationRad;
+  const dec = sunApparent(t).declinationRad;
   const H = sunHourAngleRad(t, longitudeRad);
   return sunDirectionFromHourAngle(latitudeRad, dec, H);
 }
@@ -64,23 +55,55 @@ export interface DeclinationAndEot {
   equationOfTimeSeconds: number;
 }
 
+/** Instant at 12:00 UTC of a Gregorian calendar date. A day beyond the end of the month is clamped to the last day (29 February becomes 28 February in common years). */
+function noonUtcInstant(year: number, month: number, day: number): Instant {
+  const d = Math.min(day, daysInMonth(year, month));
+  return (calendarToJd(year, month, d, 'gregorian') + 0.5 - 2440587.5) * 86_400_000;
+}
+
 /**
  * Declination and equation of time for a calendar date (proleptic Gregorian) at 12:00 UTC.
  * With `leapCycleMean`, the average over the four consecutive years starting at `year` (drift-free dial lines).
+ * 29 February is read as 28 February in common years. See `leapCycleDrift` for the spread inside the cycle.
  */
 export function declinationAndEotForDate(year: number, month: number, day: number, mode: 'noonUtc' | 'leapCycleMean' = 'noonUtc'): DeclinationAndEot {
   const at = (y: number): DeclinationAndEot => {
-    const t = Date.UTC(2000, month - 1, day, 12);
-    const d = new Date(t);
-    d.setUTCFullYear(y);
-    const inst = d.getTime();
-    return { declinationRad: sunLowPrecision(inst).declinationRad, equationOfTimeSeconds: equationOfTimeSeconds(inst) };
+    const inst = noonUtcInstant(y, month, day);
+    return { declinationRad: sunApparent(inst).declinationRad, equationOfTimeSeconds: equationOfTimeAt(inst) };
   };
   if (mode === 'noonUtc') return at(year);
   const items = [0, 1, 2, 3].map((k) => at(year + k));
   return {
     declinationRad: items.reduce((s, x) => s + x.declinationRad, 0) / 4,
     equationOfTimeSeconds: items.reduce((s, x) => s + x.equationOfTimeSeconds, 0) / 4,
+  };
+}
+
+export interface LeapCycleDriftReport {
+  /** The four single-year values, in order year, year+1, year+2, year+3 */
+  years: DeclinationAndEot[];
+  /** The leap-cycle mean (what a dial drawn for the cycle uses) */
+  mean: DeclinationAndEot;
+  /** Largest absolute deviation of a single year from the mean, declination in radians and EoT in seconds */
+  maxDeviation: DeclinationAndEot;
+  /** Peak-to-peak spread inside the cycle */
+  spread: DeclinationAndEot;
+}
+
+/** Drift of declination and equation of time across the four years of a leap cycle for one calendar date (a dial is read in every year of the cycle). */
+export function leapCycleDrift(year: number, month: number, day: number): LeapCycleDriftReport {
+  const years = [0, 1, 2, 3].map((k) => declinationAndEotForDate(year + k, month, day, 'noonUtc'));
+  const mean = declinationAndEotForDate(year, month, day, 'leapCycleMean');
+  const dec = years.map((y) => y.declinationRad);
+  const eot = years.map((y) => y.equationOfTimeSeconds);
+  return {
+    years,
+    mean,
+    maxDeviation: {
+      declinationRad: Math.max(...dec.map((d) => Math.abs(d - mean.declinationRad))),
+      equationOfTimeSeconds: Math.max(...eot.map((e) => Math.abs(e - mean.equationOfTimeSeconds))),
+    },
+    spread: { declinationRad: Math.max(...dec) - Math.min(...dec), equationOfTimeSeconds: Math.max(...eot) - Math.min(...eot) },
   };
 }
 
@@ -92,23 +115,44 @@ export interface TimeZoneProvider {
   standardOffsetMinutes(timeZone: string, t: Instant): number;
 }
 
-/** Zone provider backed by ECMA-402 Intl (platform tzdata). */
+/** Earliest instant the zone provider evaluates (1800-01-01 UTC); earlier instants return the offset at that instant (the zone's local mean time). */
+const ZONE_MIN_INSTANT = -5_364_662_400_000;
+
+/**
+ * Zone provider backed by ECMA-402 Intl (platform tzdata).
+ * Validated against Python zoneinfo for 1970-2037 (tools/validation, timezone.gate.test.ts). Offsets are whole minutes (seconds of
+ * historical local mean times are rounded). Instants before 1800 use the offset of 1800-01-01. Non-finite instants throw a RangeError.
+ * `standardOffsetMinutes` is the smaller of the January and July offsets of the year: exact for zones with regular daylight saving, not for
+ * zones with permanent changes of standard time, negative DST (Ireland) or double summer time (documented in docs/error-budget.md).
+ */
 export function createIntlTimeZoneProvider(): TimeZoneProvider {
+  const formatters = new Map<string, Intl.DateTimeFormat>();
   const offset = (timeZone: string, t: Instant): number => {
-    const fmt = new Intl.DateTimeFormat('en-US', {
-      timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-    });
+    if (!Number.isFinite(t)) throw new RangeError('Instant must be a finite number');
+    const tc = Math.max(t, ZONE_MIN_INSTANT);
+    let fmt = formatters.get(timeZone);
+    if (!fmt) {
+      fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone, calendar: 'iso8601', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+      });
+      formatters.set(timeZone, fmt);
+    }
     const parts: Record<string, number> = {};
-    for (const p of fmt.formatToParts(new Date(t))) if (p.type !== 'literal') parts[p.type] = Number(p.value);
-    const asUtc = Date.UTC(parts['year']!, parts['month']! - 1, parts['day']!, parts['hour']!, parts['minute']!, parts['second']!);
-    return Math.round((asUtc - Math.floor(t / 1000) * 1000) / 60000);
+    for (const p of fmt.formatToParts(new Date(tc))) if (p.type !== 'literal') parts[p.type] = Number(p.value);
+    const asUtc = Date.UTC(2000, parts['month']! - 1, parts['day']!, parts['hour']!, parts['minute']!, parts['second']!);
+    const d = new Date(asUtc);
+    d.setUTCFullYear(parts['year']!);
+    return Math.round((d.getTime() - Math.floor(tc / 1000) * 1000) / 60000);
   };
   return {
     utcOffsetMinutes: offset,
     standardOffsetMinutes(timeZone, t) {
-      // Standard offset = the smaller of the January and July offsets of the same year (southern hemisphere safe).
-      const y = new Date(t).getUTCFullYear();
-      return Math.min(offset(timeZone, Date.UTC(y, 0, 1)), offset(timeZone, Date.UTC(y, 6, 1)));
+      const y = new Date(Math.max(t, ZONE_MIN_INSTANT)).getUTCFullYear();
+      const jan = new Date(Date.UTC(2000, 0, 1));
+      jan.setUTCFullYear(y);
+      const jul = new Date(Date.UTC(2000, 6, 1));
+      jul.setUTCFullYear(y);
+      return Math.min(offset(timeZone, jan.getTime()), offset(timeZone, jul.getTime()));
     },
   };
 }

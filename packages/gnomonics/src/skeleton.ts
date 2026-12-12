@@ -12,6 +12,8 @@ export interface SkeletonDial {
  * Walking skeleton: horizontal dial (conventions.md section 5, A_n = 180 deg in the north), polar style.
  * Hour line for hour angle H: tan(theta) = sin(phi) tan(H), theta from the noon line (north) towards east.
  * Replaced by the Phase 2 kernel.
+ *
+ * @deprecated Use `render(doc)` and `simulate(doc, instant)`. Kept because apps/web still imports it.
  */
 export function horizontalDialSkeleton(opts: {
   latitudeDeg: number;

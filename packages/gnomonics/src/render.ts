@@ -1,0 +1,530 @@
+/**
+ * render(doc): Dial Document -> Drawing IR (pure). Every line family is computed by the general path
+ * (general.ts), clipped to the outline, and tagged with provenance.
+ */
+import type { DialDocument, OutlineSpec, DeclinationSet } from '@gnomon/document';
+import type { TimeZoneProvider } from '@gnomon/astro';
+import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type DrawingIR, type Entity, type Layer, type Pt, type Provenance, type Style } from '@gnomon/drawing';
+import { buildContext, dateSun, defaultTimeZoneProvider, guardedTimeZone, type DialContext } from './context.ts';
+import { declinationSampler, generalHourLine, litHourAngles, nodusShadowAzAlt, sunsetHourAngle, type HourGeom } from './general.ts';
+import { rowAt, yearTable, DOY_DEC21, DOY_JUN21, type DateRow } from './tables.ts';
+import { D2R, R2D, norm2, type V2 } from './vec.ts';
+
+export interface RenderOptions {
+  /** Source of time zone offsets (only read for civil time and longitude correction). Default: Intl. */
+  timeZone?: TimeZoneProvider;
+  /** Curve sampling tolerance in mm (distance between the curve and its polyline). Default 0.02. */
+  toleranceMm?: number;
+  /** Horizon mask: obstruction altitude in radians at a Sun azimuth in radians (from North clockwise). See DialContext.horizonMask. */
+  horizonMask?: (azimuthRad: number) => number;
+}
+
+export interface NumeralAnchor {
+  hours: number;
+  text: string;
+  positionMm: V2;
+  angleDeg: number;
+}
+
+export interface RenderInfo {
+  region: ClipRegion;
+  /** Larger side of the outline bounding box, mm: the "dial size" of the gate tolerances. */
+  sizeMm: number;
+  centreMm: V2 | null;
+  /** Style height: angle between the style (or the axis through the nodus) and the plane, degrees. */
+  styleHeightDeg: number;
+  /** Unit direction from the centre towards the foot of the style (substyle line) on the drawing axes. */
+  substyleDir: V2 | null;
+  styleLengthMm: number;
+  nodusFootMm: V2;
+  zoneMeridianDeg: number | null;
+  anchors: NumeralAnchor[];
+}
+
+export interface RenderResult {
+  ir: DrawingIR;
+  info: RenderInfo;
+}
+
+export function outlineRegion(o: OutlineSpec): ClipRegion {
+  switch (o.kind) {
+    case 'rect':
+      return { kind: 'rect', minX: o.centerMm[0] - o.widthMm / 2, minY: o.centerMm[1] - o.heightMm / 2, maxX: o.centerMm[0] + o.widthMm / 2, maxY: o.centerMm[1] + o.heightMm / 2 };
+    case 'circle':
+      return { kind: 'circle', cx: o.centerMm[0], cy: o.centerMm[1], r: o.diameterMm / 2 };
+    case 'ellipse':
+      return { kind: 'ellipse', cx: o.centerMm[0], cy: o.centerMm[1], rx: o.widthMm / 2, ry: o.heightMm / 2 };
+    case 'polygon':
+      return { kind: 'polygon', points: o.pointsMm.map((p) => [p[0], p[1]] as Pt) };
+  }
+}
+
+const ROMAN: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+function roman(n: number): string {
+  let out = '';
+  let r = n;
+  for (const [v, s] of ROMAN) while (r >= v) { out += s; r -= v; }
+  return out;
+}
+
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+function hhmm(t: number): string {
+  const total = Math.round(t * 60);
+  return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
+}
+
+const ZODIAC_SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+
+class Emitter {
+  readonly entities: Entity[] = [];
+  private readonly ids = new Set<string>();
+  constructor(readonly region: ClipRegion) {}
+  uid(base: string): string {
+    let id = base;
+    let k = 1;
+    while (this.ids.has(id)) id = `${base}~${k++}`;
+    this.ids.add(id);
+    return id;
+  }
+  /** Clip the runs to the outline and add them as polylines. */
+  polylines(layer: Layer, base: string, provenance: Provenance, runs: Pt[][], style?: Style): Pt[][] {
+    const kept: Pt[][] = [];
+    for (const run of runs) for (const piece of clipPolyline(run, this.region)) kept.push(piece);
+    kept.forEach((points, i) => {
+      const id = this.uid(kept.length > 1 ? `${base}.${i}` : base);
+      this.entities.push({ id, type: 'polyline', layer, provenance, points, ...(style ? { style } : {}) });
+    });
+    return kept;
+  }
+}
+
+export function render(doc: DialDocument, opts: RenderOptions = {}): DrawingIR {
+  return renderDetailed(doc, opts).ir;
+}
+
+export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): RenderResult {
+  const ctx = buildContext(doc, opts.horizonMask ? { horizonMask: opts.horizonMask } : {});
+  const region = outlineRegion(doc.outline);
+  const bounds = regionBounds(region);
+  const sizeMm = Math.max(bounds[2] - bounds[0], bounds[3] - bounds[1]);
+  const diag = Math.hypot(bounds[2] - bounds[0], bounds[3] - bounds[1]);
+  const tol = opts.toleranceMm ?? 0.02;
+  const focus: [number, number, number, number] = [bounds[0] - 1, bounds[1] - 1, bounds[2] + 1, bounds[3] + 1];
+  const capMm = 1e3 * Math.max(diag, 1);
+  const em = new Emitter(region);
+  const lines = doc.lines;
+  const reads: 'styleEdge' | 'nodus' = ctx.caster.kind === 'polarStyle' ? 'styleEdge' : 'nodus';
+  const tzNeeded = doc.time.basis === 'civil' || lines.hours.longitudeCorrected;
+  const tzRaw = opts.timeZone ?? (tzNeeded || (lines.analemmas.enabled && doc.time.daylightSaving) ? defaultTimeZoneProvider() : null);
+  const tz = tzRaw ? guardedTimeZone(tzRaw, doc.place.longitudeDeg) : null;
+  const zoneMeridianDeg = doc.time.zoneMeridianDeg ?? (tz ? (15 * tz.standardOffsetMinutes(doc.place.timeZone, Date.UTC(doc.time.epochYear, 0, 1))) / 60 : null);
+  const lonDeg = doc.place.longitudeDeg;
+  const anchors: NumeralAnchor[] = [];
+
+  // ---- outline (cut layer) and border (engrave layer)
+  emitOutline(em, doc.outline, tol);
+  if (doc.layout.border.enabled) emitBorder(em, doc.outline, doc.layout.border.offsetMm, tol);
+
+  // ---- hour lines of apparent time (style edge on polar-style dials), optionally shifted by the longitude difference
+  const longShift = lines.hours.longitudeCorrected && zoneMeridianDeg !== null ? lonDeg - zoneMeridianDeg : 0;
+  if (lines.hours.enabled && lines.hours.stepMinutes >= 1) {
+    const step = lines.hours.stepMinutes / 60;
+    const count = Math.min(2000, Math.round((lines.hours.lastHour - lines.hours.firstHour) / step));
+    for (let i = 0; i <= count; i++) {
+      const t = lines.hours.firstHour + i * step;
+      const hDeg = (t - 12) * 15 + longShift;
+      const geom = generalHourLine(ctx, hDeg * D2R);
+      if (!geom) continue;
+      const whole = Math.abs(t - Math.round(t)) < 1e-9;
+      const half = Math.abs(t * 2 - Math.round(t * 2)) < 1e-9;
+      const label = `${hhmm(t)} ${longShift !== 0 ? 'longitude-corrected ' : ''}apparent solar time`;
+      const prov: Provenance = { kind: 'hour', family: 'hour', label, hourAngleDeg: hDeg, hours: t, timeBasis: 'apparent', reads };
+      const kept = em.polylines('hours', `hour-${hhmm(t)}`, prov, [hourGeomPoints(geom, bounds)], { strokeMm: whole ? 0.35 : half ? 0.25 : 0.15, tone: whole ? 'ink' : 'muted' });
+      if (whole && kept.length > 0) {
+        const anchor = numeralAnchor(kept, ctx.caster.centre ?? ctx.caster.foot, doc.layout.numerals.heightMm, t, doc.layout.numerals.style);
+        if (anchor) anchors.push(anchor);
+      }
+    }
+  }
+
+  // ---- declination lines (nodus)
+  if (lines.declination.enabled) {
+    for (const d of declinationLines(doc, ctx)) {
+      const sampler = declinationSampler(ctx, d.dec, capMm);
+      const runs: Pt[][] = [];
+      for (const [lo, hi] of litHourAngles(ctx, d.dec)) runs.push(...sampleCurve(sampler, lo, hi, { toleranceMm: tol, initialSegments: 48, focus }));
+      const prov: Provenance = { kind: 'declination', family: 'declination', label: d.label, declinationDeg: d.dec * R2D, reads: 'nodus', ...(d.dateIso ? { dateIso: d.dateIso } : {}) };
+      em.polylines('declination', `decl-${d.key}`, prov, runs, { strokeMm: 0.25, tone: 'accent' });
+    }
+  }
+
+  // ---- analemmas (mean or civil time), noon mark, noon of another place
+  const needTable = (lines.analemmas.enabled && lines.analemmas.hours.length > 0) || lines.noonMark.enabled || lines.babylonian.enabled || lines.italian.enabled || lines.unequal.enabled || lines.sidereal.enabled;
+  const dstTz = doc.time.basis === 'civil' && doc.time.daylightSaving ? tz : null;
+  const rows = needTable ? yearTable(doc, dstTz) : [];
+  const civil = doc.time.basis === 'civil' && zoneMeridianDeg !== null;
+  if (lines.analemmas.enabled) {
+    for (const N of lines.analemmas.hours) {
+      emitAnalemma(em, ctx, rows, {
+        base: `analemma-${hhmm(N)}`, kind: 'analemma', hourBasis: N, civil, longDiffDeg: civil ? lonDeg - zoneMeridianDeg! : 0,
+        branches: lines.analemmas.branches, basis: civil ? 'civil' : 'mean', tol, focus, capMm, layer: 'analemma',
+      });
+    }
+  }
+  if (lines.noonMark.enabled) {
+    emitAnalemma(em, ctx, rows, { base: 'noon-mark', kind: 'noon', hourBasis: 12, civil: false, longDiffDeg: 0, branches: 'full', basis: 'mean', tol, focus, capMm, layer: 'analemma' });
+  }
+  if (lines.noonOtherPlace.enabled) {
+    const hDeg = lonDeg - lines.noonOtherPlace.longitudeDeg;
+    const geom = generalHourLine(ctx, hDeg * D2R);
+    if (geom) {
+      const prov: Provenance = { kind: 'noonOtherPlace', family: 'noonOtherPlace', label: `Apparent noon at longitude ${lines.noonOtherPlace.longitudeDeg} deg`, hourAngleDeg: hDeg, reads, timeBasis: 'apparent' };
+      em.polylines('hours', 'noon-other-place', prov, [hourGeomPoints(geom, bounds)], { strokeMm: 0.2, dash: [2, 1], tone: 'muted' });
+    }
+  }
+
+  // ---- hours counted from sunrise or sunset, and sidereal hours
+  const dm = ctx.deltaMaxRad;
+  const curveByDelta = (hOf: (dec: number) => number | null): ((t: number) => Pt | null) => (t) => {
+    const dec = dm * t;
+    const H = hOf(dec);
+    if (H === null) return null;
+    const p = declinationSamplerCache(ctx, dec, H, capMm);
+    return p;
+  };
+  if (lines.babylonian.enabled) {
+    for (let k = 1; k <= 24; k++) {
+      const f = curveByDelta((dec) => {
+        const hs = sunsetHourAngle(ctx, dec);
+        return hs === null ? null : -hs + k * 15 * D2R;
+      });
+      em.polylines('declination', `babylonian-${k}`, { kind: 'babylonian', family: 'babylonian', label: `Babylonian hour ${k} (from sunrise)`, hours: k, reads: 'nodus' }, sampleCurve(f, -1, 1, { toleranceMm: tol, initialSegments: 48, focus }), { strokeMm: 0.2, tone: 'muted' });
+    }
+  }
+  if (lines.italian.enabled) {
+    for (let k = 1; k <= 24; k++) {
+      const f = curveByDelta((dec) => {
+        const hs = sunsetHourAngle(ctx, dec);
+        return hs === null ? null : hs - (24 - k) * 15 * D2R;
+      });
+      em.polylines('declination', `italian-${k}`, { kind: 'italian', family: 'italian', label: `Italian hour ${k} (from sunset)`, hours: k, reads: 'nodus' }, sampleCurve(f, -1, 1, { toleranceMm: tol, initialSegments: 48, focus }), { strokeMm: 0.2, tone: 'muted' });
+    }
+  }
+  if (lines.unequal.enabled) {
+    for (let k = 1; k <= 11; k++) {
+      const f = curveByDelta((dec) => {
+        const hs = sunsetHourAngle(ctx, dec);
+        return hs === null ? null : hs * (k / 6 - 1);
+      });
+      em.polylines('declination', `unequal-${k}`, { kind: 'unequal', family: 'unequal', label: `Unequal (temporal) hour ${k} of 12`, hours: k, reads: 'nodus' }, sampleCurve(f, -1, 1, { toleranceMm: tol, initialSegments: 48, focus }), { strokeMm: 0.2, tone: 'muted' });
+    }
+  }
+  if (lines.sidereal.enabled && rows.length > 0) {
+    const eps = dm;
+    for (let k = 0; k < 24; k++) {
+      const f = (t: number): Pt | null => {
+        const r = rowAt(rows, t);
+        const sinL = Math.max(-1, Math.min(1, Math.sin(r.dec) / Math.sin(eps)));
+        const cosL = Math.sqrt(1 - sinL * sinL) * (r.doy > DOY_DEC21 || r.doy < DOY_JUN21 ? 1 : -1);
+        const alpha = Math.atan2(Math.cos(eps) * sinL, cosL);
+        return declinationSamplerCache(ctx, r.dec, k * 15 * D2R - alpha, capMm);
+      };
+      em.polylines('declination', `sidereal-${k}`, { kind: 'sidereal', family: 'sidereal', label: `Sidereal time ${k} h`, hours: k, reads: 'nodus' }, sampleCurve(f, 0, rows.length - 1, { toleranceMm: tol, initialSegments: rows.length, focus }), { strokeMm: 0.15, tone: 'muted' });
+    }
+  }
+
+  // ---- azimuth lines, altitude curves, horizon line (trimmed to the band of declinations the Sun reaches)
+  const band = (az: number, alt: number): Pt | null => {
+    const sinDec = ctx.cosLat * Math.cos(alt) * Math.cos(az) + ctx.sinLat * Math.sin(alt);
+    if (Math.abs(sinDec) > Math.sin(dm)) return null;
+    if (ctx.horizonMask && alt <= ctx.horizonMask(az)) return null;
+    const p = nodusShadowAzAlt(ctx, az, alt);
+    return p && Math.abs(p[0]) <= capMm && Math.abs(p[1]) <= capMm ? p : null;
+  };
+  if (lines.azimuth.enabled) {
+    for (const a of lines.azimuth.valuesDeg) {
+      em.polylines('construction', `azimuth-${a}`, { kind: 'azimuth', family: 'azimuth', label: `Sun azimuth ${a} deg`, azimuthDeg: a, reads: 'nodus' }, sampleCurve((h) => band(a * D2R, h), 0, Math.PI / 2, { toleranceMm: tol, initialSegments: 64, focus }), { strokeMm: 0.15, dash: [1, 1], tone: 'muted' });
+    }
+  }
+  if (lines.altitude.enabled) {
+    for (const h of lines.altitude.valuesDeg) {
+      em.polylines('construction', `altitude-${h}`, { kind: 'altitude', family: 'altitude', label: `Sun altitude ${h} deg`, altitudeDeg: h, reads: 'nodus' }, sampleCurve((a) => band(a, h * D2R), 0, 2 * Math.PI, { toleranceMm: tol, initialSegments: 96, focus }), { strokeMm: 0.15, dash: [1, 1], tone: 'muted' });
+    }
+  }
+  if (lines.horizon.enabled) {
+    em.polylines('construction', 'horizon', { kind: 'horizon', family: 'horizon', label: 'Horizon line (Sun altitude 0)', altitudeDeg: 0, reads: 'nodus' }, sampleCurve((a) => band(a, 0), 0, 2 * Math.PI, { toleranceMm: tol, initialSegments: 96, focus }), { strokeMm: 0.2, tone: 'muted' });
+  }
+
+  // ---- furniture
+  const info = emitFurniture(em, ctx, doc, bounds);
+
+  // ---- numerals and user text
+  if (doc.layout.numerals.enabled) {
+    for (const a of anchors) {
+      em.entities.push({
+        id: em.uid(`numeral-${hhmm(a.hours)}`), type: 'text', layer: 'text',
+        provenance: { kind: 'numeral', family: 'hour', label: `Numeral ${a.text}`, hours: a.hours, hourAngleDeg: (a.hours - 12) * 15 + longShift },
+        position: a.positionMm, text: a.text, heightMm: doc.layout.numerals.heightMm, angleDeg: a.angleDeg, anchor: 'middle',
+      });
+    }
+  }
+  for (const fr of doc.layout.frames) {
+    if (!pointInRegion(fr.positionMm as Pt, region, 1e-9) || fr.text.length === 0) continue;
+    em.entities.push({ id: em.uid(`text-${fr.id}`), type: 'text', layer: 'text', provenance: { kind: 'text', label: `Text frame ${fr.id}` }, position: [fr.positionMm[0], fr.positionMm[1]], text: fr.text, heightMm: fr.heightMm, angleDeg: fr.angleDeg, anchor: fr.anchor });
+  }
+
+  return {
+    ir: { version: 1, bounds, entities: em.entities },
+    info: { region, sizeMm, ...info, zoneMeridianDeg, anchors },
+  };
+}
+
+// ---------------------------------------------------------------- helpers
+
+function declinationSamplerCache(ctx: DialContext, dec: number, H: number, capMm: number): Pt | null {
+  return declinationSampler(ctx, dec, capMm)(H);
+}
+
+/** Polyline of an hour-line geometry long enough to cross the outline bounding box. */
+function hourGeomPoints(g: HourGeom, b: [number, number, number, number]): Pt[] {
+  if (g.kind === 'segment') return [g.a, g.b];
+  const o = g.kind === 'ray' ? g.origin : g.point;
+  const far = Math.max(Math.hypot(b[0] - o[0], b[1] - o[1]), Math.hypot(b[2] - o[0], b[1] - o[1]), Math.hypot(b[0] - o[0], b[3] - o[1]), Math.hypot(b[2] - o[0], b[3] - o[1])) + 1;
+  if (g.kind === 'ray') return [g.origin, [g.origin[0] + g.dir[0] * far, g.origin[1] + g.dir[1] * far]];
+  return [[o[0] - g.dir[0] * far, o[1] - g.dir[1] * far], [o[0] + g.dir[0] * far, o[1] + g.dir[1] * far]];
+}
+
+function numeralAnchor(kept: Pt[][], ref: V2, heightMm: number, hours: number, style: 'arabic' | 'roman'): NumeralAnchor | null {
+  let best: { p: Pt; q: Pt; d: number } | null = null;
+  for (const piece of kept) {
+    const ends: [Pt, Pt][] = [[piece[0]!, piece[1]!], [piece[piece.length - 1]!, piece[piece.length - 2]!]];
+    for (const [p, q] of ends) {
+      const d = Math.hypot(p[0] - ref[0], p[1] - ref[1]);
+      if (!best || d > best.d) best = { p, q, d };
+    }
+  }
+  if (!best) return null;
+  const dir = norm2([best.q[0] - best.p[0], best.q[1] - best.p[1]]);
+  const len = Math.hypot(best.q[0] - best.p[0], best.q[1] - best.p[1]);
+  const inset = Math.min(heightMm * 1.2, len / 2);
+  const pos: V2 = [best.p[0] + dir[0] * inset, best.p[1] + dir[1] * inset];
+  const h = Math.round(hours);
+  const text = style === 'roman' && h >= 1 && h <= 39 ? roman(h) : String(h);
+  return { hours, text, positionMm: pos, angleDeg: 0 };
+}
+
+function declinationLines(doc: DialDocument, ctx: DialContext): { key: string; label: string; dec: number; dateIso?: string }[] {
+  const out: { key: string; label: string; dec: number; dateIso?: string }[] = [];
+  const year = doc.time.epochYear;
+  const leap = doc.time.leapCycleMean;
+  const seen = new Set<string>();
+  const push = (key: string, label: string, dec: number, dateIso?: string): void => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ key, label, dec, ...(dateIso ? { dateIso } : {}) });
+  };
+  const date = (m: number, d: number, label: string, key: string): void => {
+    const s = dateSun(year, m, d, leap);
+    push(key, `${label} (declination ${(s.dec * R2D).toFixed(2)} deg)`, s.dec, `${year}-${pad2(m)}-${pad2(d)}`);
+  };
+  const eps = ctx.deltaMaxRad;
+  for (const set of doc.lines.declination.sets as DeclinationSet[]) {
+    if (set === 'solstices') {
+      date(6, 21, 'Summer solstice, 21 June', 'solstice-jun');
+      date(12, 21, 'Winter solstice, 21 December', 'solstice-dec');
+    } else if (set === 'equinoxes') {
+      push('equinox', 'Equinoxes (declination 0)', 0);
+    } else if (set === 'zodiac') {
+      for (let k = 0; k < 12; k++) {
+        const lon = k * 30;
+        const dec = Math.asin(Math.sin(eps) * Math.sin(lon * D2R));
+        push(`zodiac-${Math.round(dec * 1e9)}`, `Sun enters ${ZODIAC_SIGNS[k]!} (ecliptic longitude ${lon} deg)`, dec);
+      }
+    } else if (set === 'months') {
+      for (let m = 1; m <= 12; m++) date(m, 21, `21 ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]!}`, `month-${pad2(m)}`);
+    } else {
+      date(set.month, set.day, `${pad2(set.day)}/${pad2(set.month)}`, `date-${pad2(set.month)}-${pad2(set.day)}`);
+    }
+  }
+  return out;
+}
+
+interface AnalemmaSpec {
+  base: string;
+  kind: 'analemma' | 'noon';
+  hourBasis: number;
+  civil: boolean;
+  longDiffDeg: number;
+  branches: 'full' | 'halfYear';
+  basis: 'mean' | 'civil';
+  tol: number;
+  focus: [number, number, number, number];
+  capMm: number;
+  layer: Layer;
+}
+
+/**
+ * Analemma of a mean-time (or civil-time) hour: nodus shadow at the Sun's (declination, hour angle) of that clock time through the year.
+ * H = 15 deg (N - dst - 12) + (lon - zoneMeridian) + EoT/240, EoT in seconds (conventions.md section 3).
+ */
+function emitAnalemma(em: Emitter, ctx: DialContext, rows: DateRow[], s: AnalemmaSpec): void {
+  const last = rows.length - 1;
+  const cuts = new Set<number>([0, last]);
+  for (let i = 0; i < last; i++) if (rows[i]!.dst !== rows[i + 1]!.dst) cuts.add(i + 1);
+  if (s.branches === 'halfYear') {
+    rows.forEach((r, i) => {
+      if (r.doy === DOY_JUN21 || r.doy === DOY_DEC21) cuts.add(i);
+    });
+  }
+  const idx = [...cuts].sort((a, b) => a - b);
+  for (let c = 0; c + 1 < idx.length; c++) {
+    const i0 = idx[c]!;
+    const i1 = idx[c + 1]!;
+    if (i1 <= i0) continue;
+    const mid = rows[Math.floor((i0 + i1) / 2)]!;
+    const branch = s.branches === 'halfYear' ? (mid.doy > DOY_JUN21 && mid.doy < DOY_DEC21 ? 'summer' : 'winter') : 'full';
+    const dst = rows[i0]!.dst;
+    const f = (t: number): Pt | null => {
+      const r = rowAt(rows, t);
+      const Hdeg = 15 * (s.hourBasis - (s.civil ? dst : 0) - 12) + s.longDiffDeg + r.eot / 240;
+      return declinationSamplerFn(ctx, r.dec, Hdeg * D2R, s.capMm);
+    };
+    const runs = sampleCurve(f, i0, i1, { toleranceMm: s.tol, initialSegments: Math.max(4, (i1 - i0) * 2), focus: s.focus });
+    const hours = s.hourBasis;
+    const label = s.kind === 'noon' ? `Noon mark: analemma of local mean noon` : `${hhmm(hours)} ${s.basis} time analemma${s.branches === 'halfYear' ? `, ${branch} branch` : ''}${dst ? ' (daylight saving)' : ''}`;
+    const prov: Provenance = { kind: s.kind, family: s.kind, label, hours, timeBasis: s.basis, branch, reads: 'nodus' };
+    em.polylines(s.layer, `${s.base}-${branch}${dst ? '-dst' : ''}${c}`, prov, runs, { strokeMm: 0.25, tone: 'accent' });
+  }
+}
+
+function declinationSamplerFn(ctx: DialContext, dec: number, H: number, capMm: number): Pt | null {
+  return declinationSampler(ctx, dec, capMm)(H);
+}
+
+function emitOutline(em: Emitter, o: OutlineSpec, tol: number): void {
+  const prov: Provenance = { kind: 'outline', label: 'Dial plate outline' };
+  const style: Style = { strokeMm: 0.5 };
+  if (o.kind === 'circle') {
+    em.entities.push({ id: em.uid('outline'), type: 'circle', layer: 'cut', provenance: prov, center: [o.centerMm[0], o.centerMm[1]], radiusMm: o.diameterMm / 2, style });
+    return;
+  }
+  let pts: Pt[];
+  if (o.kind === 'rect') {
+    const [cx, cy] = o.centerMm;
+    const w = o.widthMm / 2;
+    const h = o.heightMm / 2;
+    pts = [[cx - w, cy - h], [cx + w, cy - h], [cx + w, cy + h], [cx - w, cy + h]];
+  } else if (o.kind === 'ellipse') {
+    const rmax = Math.max(o.widthMm, o.heightMm) / 2;
+    const n = Math.max(24, Math.ceil(Math.PI / Math.acos(Math.max(0, 1 - tol / Math.max(rmax, tol)))));
+    pts = [];
+    for (let i = 0; i < n; i++) pts.push([o.centerMm[0] + (o.widthMm / 2) * Math.cos((2 * Math.PI * i) / n), o.centerMm[1] + (o.heightMm / 2) * Math.sin((2 * Math.PI * i) / n)]);
+  } else {
+    pts = o.pointsMm.map((p) => [p[0], p[1]] as Pt);
+  }
+  em.entities.push({ id: em.uid('outline'), type: 'polyline', layer: 'cut', provenance: prov, points: pts, closed: true, style });
+}
+
+function emitBorder(em: Emitter, o: OutlineSpec, off: number, tol: number): void {
+  const prov: Provenance = { kind: 'border', label: 'Border line' };
+  const style: Style = { strokeMm: 0.3 };
+  if (!(off > 0)) return;
+  if (o.kind === 'rect') {
+    const w = o.widthMm / 2 - off;
+    const h = o.heightMm / 2 - off;
+    if (w <= 0 || h <= 0) return;
+    const [cx, cy] = o.centerMm;
+    em.entities.push({ id: em.uid('border'), type: 'polyline', layer: 'engrave', provenance: prov, points: [[cx - w, cy - h], [cx + w, cy - h], [cx + w, cy + h], [cx - w, cy + h]], closed: true, style });
+  } else if (o.kind === 'circle') {
+    const r = o.diameterMm / 2 - off;
+    if (r <= 0) return;
+    em.entities.push({ id: em.uid('border'), type: 'circle', layer: 'engrave', provenance: prov, center: [o.centerMm[0], o.centerMm[1]], radiusMm: r, style });
+  } else if (o.kind === 'ellipse') {
+    const rx = o.widthMm / 2 - off;
+    const ry = o.heightMm / 2 - off;
+    if (rx <= 0 || ry <= 0) return;
+    const n = Math.max(24, Math.ceil(Math.PI / Math.acos(Math.max(0, 1 - tol / Math.max(rx, ry, tol)))));
+    const pts: Pt[] = [];
+    for (let i = 0; i < n; i++) pts.push([o.centerMm[0] + rx * Math.cos((2 * Math.PI * i) / n), o.centerMm[1] + ry * Math.sin((2 * Math.PI * i) / n)]);
+    em.entities.push({ id: em.uid('border'), type: 'polyline', layer: 'engrave', provenance: prov, points: pts, closed: true, style });
+  } else {
+    const inset = insetPolygon(o.pointsMm.map((p) => [p[0], p[1]] as Pt), off);
+    if (inset) em.entities.push({ id: em.uid('border'), type: 'polyline', layer: 'engrave', provenance: prov, points: inset, closed: true, style });
+  }
+}
+
+/** Mitre inset of a simple polygon by `d` mm; null when a vertex would leave the polygon. */
+function insetPolygon(pts: Pt[], d: number): Pt[] | null {
+  const n = pts.length;
+  if (n < 3) return null;
+  let area = 0;
+  for (let i = 0; i < n; i++) area += pts[i]![0] * pts[(i + 1) % n]![1] - pts[(i + 1) % n]![0] * pts[i]![1];
+  const sg = area >= 0 ? 1 : -1;
+  const out: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i + n - 1) % n]!;
+    const p1 = pts[i]!;
+    const p2 = pts[(i + 1) % n]!;
+    const e1 = norm2([p1[0] - p0[0], p1[1] - p0[1]]);
+    const e2 = norm2([p2[0] - p1[0], p2[1] - p1[1]]);
+    const n1: V2 = [-e1[1] * sg, e1[0] * sg];
+    const n2: V2 = [-e2[1] * sg, e2[0] * sg];
+    const bx = n1[0] + n2[0];
+    const by = n1[1] + n2[1];
+    const den = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+    if (den < 1e-9) return null;
+    out.push([p1[0] + (d * bx) / den, p1[1] + (d * by) / den]);
+  }
+  const region: ClipRegion = { kind: 'polygon', points: pts };
+  return out.every((p) => pointInRegion(p, region, 0)) ? out : null;
+}
+
+function emitFurniture(em: Emitter, ctx: DialContext, doc: DialDocument, bounds: [number, number, number, number]): Omit<RenderInfo, 'region' | 'sizeMm' | 'zoneMeridianDeg' | 'anchors'> {
+  const c = ctx.caster;
+  const f = doc.lines.furniture;
+  const a = ctx.axisPlane;
+  const styleHeightDeg = Math.asin(Math.min(1, Math.abs(a[2]))) * R2D;
+  let substyleDir: V2 | null = null;
+  if (c.centre && c.styleBase) {
+    const dx = c.styleBase[0] - c.centre[0];
+    const dy = c.styleBase[1] - c.centre[1];
+    substyleDir = Math.hypot(dx, dy) > 1e-12 ? norm2([dx, dy]) : norm2([a[0], a[1]]);
+  } else if (c.kind === 'polarStyle') {
+    substyleDir = norm2([a[0], a[1]]);
+  }
+  const showCentre = c.kind === 'polarStyle' && c.centre;
+  if (f.centreMark && showCentre) {
+    const [x, y] = c.centre!;
+    const prov: Provenance = { kind: 'centre', family: 'furniture', label: 'Dial centre' };
+    em.polylines('furniture', 'centre-h', prov, [[[x - 2, y], [x + 2, y]]], { strokeMm: 0.3 });
+    em.polylines('furniture', 'centre-v', prov, [[[x, y - 2], [x, y + 2]]], { strokeMm: 0.3 });
+  }
+  if (f.substyleLine && substyleDir && c.kind === 'polarStyle') {
+    const o: V2 = c.centre ?? [c.styleBase![0], c.styleBase![1]];
+    const far = Math.hypot(bounds[2] - bounds[0], bounds[3] - bounds[1]) + Math.hypot(o[0] - bounds[0], o[1] - bounds[1]) + 1;
+    const run: Pt[] = c.centre ? [o, [o[0] + substyleDir[0] * far, o[1] + substyleDir[1] * far]] : [[o[0] - substyleDir[0] * far, o[1] - substyleDir[1] * far], [o[0] + substyleDir[0] * far, o[1] + substyleDir[1] * far]];
+    em.polylines('furniture', 'substyle', { kind: 'substyle', family: 'furniture', label: 'Substyle line' }, [run], { strokeMm: 0.2, dash: [3, 1], tone: 'muted' });
+  }
+  if (f.nodusFoot) {
+    const [x, y] = c.foot;
+    const prov: Provenance = { kind: 'nodusFoot', family: 'furniture', label: 'Foot of the nodus' };
+    em.polylines('furniture', 'foot-h', prov, [[[x - 1.5, y], [x + 1.5, y]]], { strokeMm: 0.25 });
+    em.polylines('furniture', 'foot-v', prov, [[[x, y - 1.5], [x, y + 1.5]]], { strokeMm: 0.25 });
+  }
+  if (f.styleOutline && c.kind === 'polarStyle' && c.styleBase && c.styleDir) {
+    const tip: V2 = [c.styleBase[0] + c.styleLengthMm * c.styleDir[0], c.styleBase[1] + c.styleLengthMm * c.styleDir[1]];
+    const base: V2 = [c.styleBase[0], c.styleBase[1]];
+    const L = Math.hypot(tip[0] - base[0], tip[1] - base[1]);
+    const prov: Provenance = { kind: 'style', family: 'furniture', label: 'Style footprint (projection on the plane)' };
+    if (c.thicknessMm > 0 && L > 0) {
+      const d = norm2([tip[0] - base[0], tip[1] - base[1]]);
+      const w = c.thicknessMm / 2;
+      const nx = -d[1] * w;
+      const ny = d[0] * w;
+      em.polylines('furniture', 'style', prov, [[[base[0] + nx, base[1] + ny], [tip[0] + nx, tip[1] + ny], [tip[0] - nx, tip[1] - ny], [base[0] - nx, base[1] - ny], [base[0] + nx, base[1] + ny]]], { strokeMm: 0.3 });
+    } else {
+      em.polylines('furniture', 'style', prov, [[base, L > 0 ? tip : [base[0] + 1e-3, base[1]]]], { strokeMm: 0.6 });
+    }
+  }
+  return { centreMm: c.centre, styleHeightDeg, substyleDir, styleLengthMm: c.styleLengthMm, nodusFootMm: c.foot };
+}

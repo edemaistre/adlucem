@@ -1,0 +1,12 @@
+import { writeFileSync } from 'node:fs';
+import { exportPdfDetailed, exportSvg, exportDxf, exportCsv } from '../src/index.ts';
+import { syntheticIr } from '../test/helpers/synthetic.ts';
+const out = process.argv[2]!;
+const ir = syntheticIr(3);
+const r = exportPdfDetailed(ir, { paper: 'A4', title: 'Test', creationDate: '2026-12-12T10:00:00Z' });
+console.log(r.plan?.count, r.plan?.columns, r.plan?.rows, r.warnings);
+writeFileSync(out + '/tiled.pdf', r.data);
+writeFileSync(out + '/fit.pdf', exportPdfDetailed(ir, { mode: 'fit' }).data);
+writeFileSync(out + '/a.svg', exportSvg(ir));
+writeFileSync(out + '/a.dxf', exportDxf(ir));
+writeFileSync(out + '/a.csv', exportCsv(ir));

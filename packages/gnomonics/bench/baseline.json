@@ -1,0 +1,8 @@
+{
+  "warmMedianMs": 3.795,
+  "warmOverReference": 2.7961,
+  "referenceMs": 1.357,
+  "coldMs": 36.46,
+  "entities": 240,
+  "note": "benchDoc() in src/perf.gate.test.ts; record with RECORD_BENCH=1"
+}

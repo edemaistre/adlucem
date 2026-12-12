@@ -15,6 +15,18 @@ export interface Provenance {
   declinationDeg?: number;
   /** ISO date (UTC) when the entity represents a date. */
   dateIso?: string;
+  /** Which feature of the caster reads this line: the style edge or the nodus. */
+  reads?: 'styleEdge' | 'nodus';
+  /** Line family: 'hour', 'declination', 'analemma', 'babylonian', 'italian', 'unequal', 'sidereal', 'azimuth', 'altitude', 'horizon', 'noon', ... */
+  family?: string;
+  /** Time-basis hours the line is numbered with (e.g. 10.5 for 10:30). */
+  hours?: number;
+  /** Time basis of the numbering: 'apparent', 'mean' or 'civil'. */
+  timeBasis?: 'apparent' | 'mean' | 'civil';
+  azimuthDeg?: number;
+  altitudeDeg?: number;
+  /** 'full', 'winter' (Dec 21 to Jun 21) or 'summer' (Jun 21 to Dec 21) for analemma branches. */
+  branch?: string;
 }
 
 export interface Style {
