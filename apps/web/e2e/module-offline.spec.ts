@@ -32,7 +32,7 @@ test('the production build keeps working offline after one visit', async ({ page
   await page.waitForFunction(
     async () => {
       for (const name of await caches.keys()) {
-        if (!name.startsWith('gnomon-') || name === 'gnomon-meta') continue;
+        if (!name.startsWith('adlucem-') || name === 'adlucem-meta') continue;
         const cache = await caches.open(name);
         if ((await cache.match('/index.html')) && (await cache.keys()).length >= 3) return true;
       }
@@ -49,7 +49,7 @@ test('the production build keeps working offline after one visit', async ({ page
   try {
     await page.reload();
     await expect(page.locator('#root')).not.toBeEmpty();
-    await expect(page).toHaveTitle(/Gnomon/);
+    await expect(page).toHaveTitle(/AdLucem/);
     expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
     await page.screenshot({ path: `../../docs/screenshots/module-offline-reload-${test.info().project.name}.png` });
     expect(await page.evaluate(() => navigator.onLine)).toBe(false);

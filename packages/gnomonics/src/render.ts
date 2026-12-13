@@ -2,9 +2,9 @@
  * render(doc): Dial Document -> Drawing IR (pure). Every line family is computed by the general path
  * (general.ts), clipped to the outline, and tagged with provenance.
  */
-import type { DialDocument, OutlineSpec, DeclinationSet } from '@gnomon/document';
-import type { TimeZoneProvider } from '@gnomon/astro';
-import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type DrawingIR, type Entity, type Layer, type Pt, type Provenance, type Style } from '@gnomon/drawing';
+import type { DialDocument, OutlineSpec, DeclinationSet } from '@adlucem/document';
+import type { TimeZoneProvider } from '@adlucem/astro';
+import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type DrawingIR, type Entity, type Layer, type Pt, type Provenance, type Style } from '@adlucem/drawing';
 import { buildContext, dateSun, defaultTimeZoneProvider, guardedTimeZone, type DialContext } from './context.ts';
 import { declinationSampler, generalHourLine, generalHourLines, litHourAngles, nodusShadowAzAlt, sunsetHourAngle, type HourGeom } from './general.ts';
 import { rowAt, siderealAt, siderealRows, yearTable, zodiacDeclinations, DOY_DEC21, DOY_JUN21, type DateRow } from './tables.ts';

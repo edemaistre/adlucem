@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import { CSV_CORE_COLUMNS, csvField, exportCsv, hourLineAngles, hourLineAnglesCsv } from '../src/index.ts';
 import { syntheticIr } from './helpers/synthetic.ts';
 

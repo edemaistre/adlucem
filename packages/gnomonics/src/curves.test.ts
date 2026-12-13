@@ -1,10 +1,10 @@
 /** Curves against the independent ray cast: declination lines, analemmas, and the live shadow tip. */
 import { describe, expect, it } from 'vitest';
 import { buildContext, hourRayVector, litHourAngles, render, simulate } from './index.ts';
-import { declinationAndEotForDate } from '@gnomon/astro';
+import { declinationAndEotForDate } from '@adlucem/astro';
 import { baseDoc, mulberry32, rayCastTip } from '../test/helpers.ts';
-import type { Entity } from '@gnomon/drawing';
-import type { DialDocument } from '@gnomon/document';
+import type { Entity } from '@adlucem/drawing';
+import type { DialDocument } from '@adlucem/document';
 
 const D2R = Math.PI / 180;
 type Poly = Extract<Entity, { type: 'polyline' }>;

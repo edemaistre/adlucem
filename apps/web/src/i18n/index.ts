@@ -17,7 +17,9 @@ export interface CatalogFragment {
 export const LOCALES: readonly Locale[] = ['en', 'fr', 'en-XA'];
 /** Locales offered in the language switch; the pseudo-locale is reachable only by URL or test hook. */
 export const PUBLIC_LOCALES: readonly Locale[] = ['en', 'fr'];
-export const LOCALE_STORAGE_KEY = 'gnomon.locale';
+export const LOCALE_STORAGE_KEY = 'adlucem.locale';
+/** Key used before the rename to AdLucem; read when the new key is missing. */
+const LEGACY_LOCALE_STORAGE_KEY = 'gnomon.locale';
 
 const dictionaries: Record<'en' | 'fr', Record<string, string>> = { en: { ...en }, fr: { ...fr } };
 const pseudoCache = new Map<string, string>();
@@ -83,7 +85,7 @@ function detectInitial(): Locale {
   try {
     const q = new URLSearchParams(globalThis.location?.search ?? '').get('locale');
     if (q && (LOCALES as readonly string[]).includes(q)) return q as Locale;
-    const saved = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY);
+    const saved = globalThis.localStorage?.getItem(LOCALE_STORAGE_KEY) ?? globalThis.localStorage?.getItem(LEGACY_LOCALE_STORAGE_KEY);
     if (saved && (LOCALES as readonly string[]).includes(saved)) return saved as Locale;
     const nav = (globalThis.navigator?.language ?? 'en').toLowerCase();
     if (nav.startsWith('fr')) return 'fr';

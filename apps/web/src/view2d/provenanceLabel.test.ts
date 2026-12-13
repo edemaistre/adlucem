@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createDocument } from '@gnomon/document';
-import { renderDetailed } from '@gnomon/gnomonics';
+import { createDocument } from '@adlucem/document';
+import { renderDetailed } from '@adlucem/gnomonics';
 import { makeT } from '../i18n/index.ts';
 import { entityLabel, kindLabel } from './provenanceLabel.ts';
 

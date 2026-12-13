@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildContext, generalHourLine, nodusShadow, nodusShadowAzAlt, render, renderDetailed, simulate, outlineRegion, sunsetHourAngle, planeFrame, toPlane, fromPlane, isSunlit, hourRayTrig, hourRayVector, classicalHourDirection, closedFormCentre, classifyPlane, litHourAngles } from './index.ts';
-import { checkInvariants, type Entity, type DrawingIR } from '@gnomon/drawing';
-import type { DialDocument } from '@gnomon/document';
-import { createIntlTimeZoneProvider } from '@gnomon/astro';
+import { checkInvariants, type Entity, type DrawingIR } from '@adlucem/drawing';
+import type { DialDocument } from '@adlucem/document';
+import { createIntlTimeZoneProvider } from '@adlucem/astro';
 import { baseDoc, fullDoc } from '../test/helpers.ts';
 
 const D2R = Math.PI / 180;
@@ -282,7 +282,7 @@ describe('simulate', () => {
 
 describe('gallery', () => {
   it('renders every gallery document with the IR invariants intact', async () => {
-    const mod = (await import('@gnomon/document')) as unknown as { gallery?: { id: string; document: DialDocument }[] };
+    const mod = (await import('@adlucem/document')) as unknown as { gallery?: { id: string; document: DialDocument }[] };
     const entries = mod.gallery ?? [];
     expect(entries.length).toBeGreaterThan(5);
     const empty: string[] = [];
@@ -341,8 +341,8 @@ describe('unknown time zone names do not throw', () => {
     d.time = { basis: 'civil', daylightSaving: true, epochYear: 2026, leapCycleMean: false };
     d.lines.hours.enabled = false;
     d.lines.analemmas = { enabled: true, hours: [12], branches: 'full' };
-    const never: import('@gnomon/astro').TimeZoneProvider = { utcOffsetMinutes: () => 60, standardOffsetMinutes: () => 60 };
-    const always: import('@gnomon/astro').TimeZoneProvider = { utcOffsetMinutes: () => 120, standardOffsetMinutes: () => 60 };
+    const never: import('@adlucem/astro').TimeZoneProvider = { utcOffsetMinutes: () => 60, standardOffsetMinutes: () => 60 };
+    const always: import('@adlucem/astro').TimeZoneProvider = { utcOffsetMinutes: () => 120, standardOffsetMinutes: () => 60 };
     const a = render(d, { timeZone: never }).entities.filter((e) => e.provenance.kind === 'analemma');
     const b = render(d, { timeZone: always }).entities.filter((e) => e.provenance.kind === 'analemma');
     expect(a.length).toBeGreaterThan(0);

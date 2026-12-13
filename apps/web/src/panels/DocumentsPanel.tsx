@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { PRESET_IDS, PRESET_LABELS, createDocument, deserializeDocument, encodeShareDetailed, gallery, MAX_SHARE_CHARS, serializeDocument, type PresetId } from '@gnomon/document';
+import { PRESET_IDS, PRESET_LABELS, createDocument, deserializeDocument, encodeShareDetailed, gallery, MAX_SHARE_CHARS, serializeDocument, type PresetId } from '@adlucem/document';
 import { useLocale, useT } from '../i18n/index.ts';
 import { useDoc, useStore } from '../state/hooks.tsx';
 import { slugify } from '../state/parsers.ts';
@@ -44,7 +44,7 @@ export function DocumentsPanel({ onDone }: { onDone?: () => void }) {
 
   const save = (): void => {
     const text = serializeDocument(doc, { pretty: true });
-    const name = `${slugify(doc.meta.title)}.gnomon.json`;
+    const name = `${slugify(doc.meta.title)}.adlucem.json`;
     downloadFile(name, text, 'application/json');
     setMessage(t('docs.saved', { name, size: byteSize(text.length) }));
   };
@@ -93,7 +93,7 @@ export function DocumentsPanel({ onDone }: { onDone?: () => void }) {
         <div className="buttons">
           <button type="button" onClick={save} data-testid="save-file">{t('docs.save')}</button>
           <button type="button" onClick={() => fileRef.current?.click()}>{t('docs.open')}</button>
-          <input ref={fileRef} type="file" accept=".json,application/json,.gnomon.json" className="sr-only" tabIndex={-1} aria-label={t('docs.openInput')} data-testid="open-input" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <input ref={fileRef} type="file" accept=".json,application/json,.adlucem.json,.gnomon.json" className="sr-only" tabIndex={-1} aria-label={t('docs.openInput')} data-testid="open-input" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
         {openErrors ? <ErrorList errors={openErrors} titleKey="docs.openFailed" /> : null}
       </section>

@@ -5,8 +5,8 @@
  * of test/helpers.ts, and shares nothing with general.ts.
  */
 import { describe, expect, it } from 'vitest';
-import type { DialDocument } from '@gnomon/document';
-import type { Entity } from '@gnomon/drawing';
+import type { DialDocument } from '@adlucem/document';
+import type { Entity } from '@adlucem/drawing';
 import { closedFormCentre, closedFormNodus, generalHourLines, buildContext, render } from './index.ts';
 import { baseDoc, sunEnuByAltAz } from '../test/helpers.ts';
 

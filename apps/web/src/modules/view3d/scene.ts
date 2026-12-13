@@ -5,10 +5,10 @@
  * Mapping used everywhere (conventions.md sections 4 and 5): a point (x, y, z) in the drawing axes of the plane (z along
  * the outward normal) is the ENU point x U + y V + z n, with (U, V, n) from planeFrame. The plane origin is the ENU origin.
  */
-import type { DialDocument } from '@gnomon/document';
-import { buildContext, fromPlane, render, simulate } from '@gnomon/gnomonics';
-import { sunDirectionEnu } from '@gnomon/astro';
-import type { Layer } from '@gnomon/drawing';
+import type { DialDocument } from '@adlucem/document';
+import { buildContext, fromPlane, render, simulate } from '@adlucem/gnomonics';
+import { sunDirectionEnu } from '@adlucem/astro';
+import type { Layer } from '@adlucem/drawing';
 
 export type V3 = [number, number, number];
 export type V2 = [number, number];

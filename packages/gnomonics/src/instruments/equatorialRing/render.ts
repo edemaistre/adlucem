@@ -2,8 +2,8 @@
  * renderEquatorialRing: the flattened band pattern (length 2 pi R, height w, y up, millimetres) as a Drawing IR.
  * Frames, pattern axes and the reading of the two instruments are in geometry.ts. Pure function of the parameters.
  */
-import { declinationAndEotForDate } from '@gnomon/astro';
-import { clipPolyline, emptyIR, type ClipRegion, type DrawingIR, type Entity, type Provenance, type Style } from '@gnomon/drawing';
+import { declinationAndEotForDate } from '@adlucem/astro';
+import { clipPolyline, emptyIR, type ClipRegion, type DrawingIR, type Entity, type Provenance, type Style } from '@adlucem/drawing';
 import {
   TWO_PI,
   apertureTheta,

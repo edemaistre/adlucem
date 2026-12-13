@@ -63,7 +63,7 @@ export function writeOfflineFiles(outDir: string): AssetManifest {
 export function offlinePlugin(): Plugin {
   let outDir = 'dist';
   return {
-    name: 'gnomon-offline-manifest',
+    name: 'adlucem-offline-manifest',
     apply: 'build',
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);

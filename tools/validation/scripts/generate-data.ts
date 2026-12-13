@@ -1,5 +1,5 @@
 /**
- * Generates the TypeScript data modules of @gnomon/astro from the raw files stored in tools/validation/raw.
+ * Generates the TypeScript data modules of @adlucem/astro from the raw files stored in tools/validation/raw.
  *
  *   pnpm exec tsx tools/validation/scripts/generate-data.ts            # regenerate from the stored raw files
  *   pnpm exec tsx tools/validation/scripts/generate-data.ts --refetch  # download the raw files again first

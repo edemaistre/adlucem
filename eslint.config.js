@@ -23,7 +23,7 @@ export default tseslint.config(
         { object: 'Date', property: 'now', message: 'Kernel never reads the clock: time is an argument.' },
         { object: 'Math', property: 'random', message: 'Kernel is deterministic: no Math.random.' },
       ],
-      'no-restricted-imports': ['error', { patterns: ['node:*', '@gnomon/exporters', '@gnomon/ui', '@gnomon/web', '@gnomon/cli'] }],
+      'no-restricted-imports': ['error', { patterns: ['node:*', '@adlucem/exporters', '@adlucem/ui', '@adlucem/web', '@adlucem/cli'] }],
     },
   },
 );

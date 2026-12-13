@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import fc from 'fast-check';
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import { exportSvg, exportSvgDetailed, irToSvg } from '../src/index.ts';
 import { syntheticIr } from './helpers/synthetic.ts';
 import { parseSvg } from './helpers/parse-svg.ts';

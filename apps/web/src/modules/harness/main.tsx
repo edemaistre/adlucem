@@ -1,6 +1,6 @@
 /** Stand-alone page for checking the modules in a browser (not part of the application build). Query: preset, lat, lon, zone, t (ISO UTC), lang, markers, panel (view3d|watch|both). */
 import { createRoot } from 'react-dom/client';
-import { createDocument, type PresetId } from '@gnomon/document';
+import { createDocument, type PresetId } from '@adlucem/document';
 import { View3D, sceneDescription } from '../view3d/index.ts';
 import { view3dCatalog } from '../view3d/catalog.ts';
 import { WatchPanel } from '../watch/index.ts';

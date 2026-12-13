@@ -7,7 +7,7 @@
  * (planeFrame, toPlane, shadowPoint); `predictTip` is the same formula written inline together with its analytic
  * derivatives, and a test ties the two together.
  */
-import type { PlaneSpec } from '@gnomon/document';
+import type { PlaneSpec } from '@adlucem/document';
 import { LIT_EPS, planeFrame, toPlane } from '../../frames.ts';
 import { shadowPoint } from '../../general.ts';
 import type { V3 } from '../../vec.ts';

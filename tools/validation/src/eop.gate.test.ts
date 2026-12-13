@@ -1,5 +1,5 @@
 /**
- * Earth orientation data (UT1 - UTC, polar motion) of @gnomon/astro against the full daily IERS C04 series, against JPL Horizons, and by hindcast of the
+ * Earth orientation data (UT1 - UTC, polar motion) of @adlucem/astro against the full daily IERS C04 series, against JPL Horizons, and by hindcast of the
  * extrapolation. Source of the data and its generation: tools/validation/scripts/generate-eop-data.ts.
  */
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createEopModel, ut1MinusUtcSeconds, polarMotionArcsec, ut1MinusUtcUncertaintySeconds, polarMotionUncertaintyArcsec, ut1MinusUtcExtrapolationUncertaintySeconds,
   EOP_LAST_INSTANT, EOP_UT1_FIRST_INSTANT, EOP_POLAR_FIRST_INSTANT, taiMinusUtcSeconds, instantFromGregorian, deltaTSeconds,
-} from '@gnomon/astro';
+} from '@adlucem/astro';
 import { loadFixture, insideEopData } from './gate1-stats.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));

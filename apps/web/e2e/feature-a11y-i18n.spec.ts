@@ -31,7 +31,7 @@ test.describe('i18n', () => {
     await fresh(page);
     await expect(page.getByTestId('locale').locator('option')).toHaveCount(2);
     // the pseudo-locale is a test aid and is not offered in the language menu
-    await page.evaluate(() => (window as unknown as { __gnomon: { setLocale(l: string, persist?: boolean): void } }).__gnomon.setLocale('en-XA', false));
+    await page.evaluate(() => (window as unknown as { __adlucem: { setLocale(l: string, persist?: boolean): void } }).__adlucem.setLocale('en-XA', false));
     await expect(page.getByTestId('mode-expert')).toContainText('[');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
@@ -53,7 +53,7 @@ test.describe('i18n', () => {
     });
     expect(ltr.asideLeft).toBeLessThan(ltr.mainLeft);
     const dialBefore = await page.getByTestId('dial').locator('text').first().textContent();
-    await page.evaluate(() => (window as unknown as { __gnomon: { setRtl(v: boolean): void } }).__gnomon.setRtl(true));
+    await page.evaluate(() => (window as unknown as { __adlucem: { setRtl(v: boolean): void } }).__adlucem.setRtl(true));
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     const rtl = await page.evaluate(() => {
       const a = document.querySelector('aside')!.getBoundingClientRect();
@@ -156,7 +156,7 @@ test.describe('accessibility', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await fresh(page);
     await scrubTo(page, Date.UTC(2026, 5, 21, 4, 0, 0));
-    const read = () => page.evaluate(() => (window as unknown as { __gnomon: { store: { getTime(): { instantMs: number } } } }).__gnomon.store.getTime().instantMs);
+    const read = () => page.evaluate(() => (window as unknown as { __adlucem: { store: { getTime(): { instantMs: number } } } }).__adlucem.store.getTime().instantMs);
     const t0 = await read();
     await page.getByRole('button', { name: 'Play the day' }).click();
     await page.waitForTimeout(1200);

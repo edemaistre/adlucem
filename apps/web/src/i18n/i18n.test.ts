@@ -162,8 +162,17 @@ describe('interpolation, plural, locales', () => {
   });
   it('locale choice is persisted and read back', () => {
     setLocale('fr');
-    expect(localStorage.getItem('gnomon.locale')).toBe('fr');
+    expect(localStorage.getItem('adlucem.locale')).toBe('fr');
     setLocale('en', false);
+    initI18n();
+    expect(getLocale()).toBe('fr');
+    localStorage.removeItem('adlucem.locale');
+    setLocale('en', false);
+  });
+  it('a locale saved under the former key gnomon.locale is still read', () => {
+    setLocale('en', false);
+    localStorage.removeItem('adlucem.locale');
+    localStorage.setItem('gnomon.locale', 'fr');
     initI18n();
     expect(getLocale()).toBe('fr');
     localStorage.removeItem('gnomon.locale');
@@ -173,7 +182,7 @@ describe('interpolation, plural, locales', () => {
     registerCatalog({ en: { 'zz.mod': 'Module {x}', 'app.title': 'Hijack' }, fr: { 'zz.mod': 'Module FR {x}' } });
     expect(translate('en', 'zz.mod', { x: 1 })).toBe('Module 1');
     expect(translate('fr', 'zz.mod', { x: 1 })).toBe('Module FR 1');
-    expect(translate('en', 'app.title')).toBe('Gnomon');
+    expect(translate('en', 'app.title')).toBe('AdLucem');
     expect(allKeys('en')).toContain('zz.mod');
   });
 });

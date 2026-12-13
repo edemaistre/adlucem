@@ -1,5 +1,5 @@
 /** Find my wall orientation: rows typed by the user become solver parameters. Pure functions, no React. */
-import { instruments } from '@gnomon/gnomonics';
+import { instruments } from '@adlucem/gnomonics';
 import { isValidTimeZone, parseIsoDate, zonedToInstant } from '../state/time.ts';
 
 export interface Row {

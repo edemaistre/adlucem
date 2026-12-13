@@ -23,7 +23,7 @@ test('J4 offline reload, then build and export a dial', async ({ page, context }
   await page.waitForFunction(
     async () => {
       for (const name of await caches.keys()) {
-        if (!name.startsWith('gnomon-') || name === 'gnomon-meta') continue;
+        if (!name.startsWith('adlucem-') || name === 'adlucem-meta') continue;
         const cache = await caches.open(name);
         if ((await cache.match('/index.html')) && (await cache.keys()).length >= 3) return true;
       }
@@ -48,7 +48,7 @@ test('J4 offline reload, then build and export a dial', async ({ page, context }
     await page.getByTestId('dial').waitFor();
     expect(await page.evaluate(() => navigator.onLine)).toBe(false);
     expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
-    await expect(page).toHaveTitle(/Gnomon/);
+    await expect(page).toHaveTitle(/AdLucem/);
 
     // build and export a dial, offline: the first screen is the start of the guided flow
     await typePlace(page, '64.1466 N', '21.9426 W');

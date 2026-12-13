@@ -4,7 +4,7 @@
  * the zodiac declination list, the documented defaults and the numerals were never pinned either.
  */
 import { describe, expect, it } from 'vitest';
-import type { Entity } from '@gnomon/drawing';
+import type { Entity } from '@adlucem/drawing';
 import { buildGeom, classicalBifilar, declinationArc, renderBifilar, resolveBifilar, zodiacDeclinationsDeg, type BifilarParams } from './index.ts';
 import { D2R, oracleBackCast, oracleCrossing, type OraclePlate, type P2 } from './oracle.ts';
 

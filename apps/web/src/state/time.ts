@@ -1,5 +1,5 @@
 /** Civil-time helpers for the scrubber, using the platform tzdata through Intl. App layer only. */
-import { createIntlTimeZoneProvider, type TimeZoneProvider } from '@gnomon/astro';
+import { createIntlTimeZoneProvider, type TimeZoneProvider } from '@adlucem/astro';
 
 let provider: TimeZoneProvider | null = null;
 export function tzProvider(): TimeZoneProvider {

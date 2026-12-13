@@ -3,7 +3,7 @@
  * northern place, so a hardcoded hemisphere in `solveOrientation` could not fail.
  */
 import { describe, expect, it } from 'vitest';
-import { sunDirectionEnu } from '@gnomon/astro';
+import { sunDirectionEnu } from '@adlucem/astro';
 import { renderSolver, solveOrientation, chi2Quantile } from './index.ts';
 import { gauss, mulberry32 } from './oracle.ts';
 import type { SolverParams } from './types.ts';

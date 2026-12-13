@@ -1,4 +1,4 @@
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import {
   DEFAULT_TONES,
   type Bounds,
@@ -97,6 +97,7 @@ const BLACK: Rgb = [0, 0, 0];
 /** Ruler length in mm. */
 export const RULER_MM = 100;
 /** Marked-content tag wrapped around the calibration ruler of every tiled sheet. */
+// The marked-content tag keeps the name used before the rename to AdLucem: saved sample PDFs and the gate 3 parsers read it.
 export const RULER_TAG = 'GnomonRuler';
 export const PDF_MARK_ARM_MM = 3;
 
@@ -219,7 +220,7 @@ export function startDocument(opts: { title?: string; creationDate?: string; com
     finish(): Uint8Array {
       doc.set(pages, `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`);
       doc.set(catalog, `<< /Type /Catalog /Pages ${pages} 0 R >>`);
-      let i = '<< /Producer (Gnomon exporters)';
+      let i = '<< /Producer (AdLucem exporters)';
       if (opts.title) i += ` /Title ${pdfInfoString(opts.title)}`;
       if (opts.creationDate) {
         const d = pdfDate(opts.creationDate);

@@ -2,11 +2,11 @@
  * buildInstallInfo(doc, { language, instantMs }): the content of the build-and-install sheet, from the document and the kernel.
  * Strings come from installCatalog through a TFunction; numbers come from the kernel (planeFrame, buildContext, the Sun).
  */
-import { planeToWall, hemisphereOf, type DialDocument } from '@gnomon/document';
-import type { BuildInstallInfo, LabeledValue } from '@gnomon/exporters';
-import { buildContext, fromPlane, outlineRegion, planeFrame } from '@gnomon/gnomonics';
-import { createIntlTimeZoneProvider, sunDirectionEnu, type TimeZoneProvider } from '@gnomon/astro';
-import { regionBounds } from '@gnomon/drawing';
+import { planeToWall, hemisphereOf, type DialDocument } from '@adlucem/document';
+import type { BuildInstallInfo, LabeledValue } from '@adlucem/exporters';
+import { buildContext, fromPlane, outlineRegion, planeFrame } from '@adlucem/gnomonics';
+import { createIntlTimeZoneProvider, sunDirectionEnu, type TimeZoneProvider } from '@adlucem/astro';
+import { regionBounds } from '@adlucem/drawing';
 import { translatorFor, type Language, type TFunction } from '../types.ts';
 import { installCatalog } from './catalog.ts';
 import { localApparentNoon } from './noon.ts';

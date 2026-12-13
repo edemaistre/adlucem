@@ -11,8 +11,8 @@
  *  - A wire foot mark is drawn only when the post foot lies inside the plate (a post beyond the plate stands off it); the
  *    footprint is clipped. A numeral, label or marker that would fall outside the plate is omitted.
  */
-import type { DrawingIR, Entity, Layer, Provenance, Style } from '@gnomon/drawing';
-import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type Pt } from '@gnomon/drawing';
+import type { DrawingIR, Entity, Layer, Provenance, Style } from '@adlucem/drawing';
+import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type Pt } from '@adlucem/drawing';
 import { dateSun } from '../../context.ts';
 import { outlineRegion } from '../../render.ts';
 import { doyToMonthDay, rowAt, type DateRow } from '../../tables.ts';

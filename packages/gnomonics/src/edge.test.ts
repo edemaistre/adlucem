@@ -1,9 +1,9 @@
 /** G2.4 edge-case matrix and G2.5 IR invariants and determinism. */
 import { describe, expect, it } from 'vitest';
 import { buildContext, nodusShadow, render, renderDetailed, outlineRegion, shadowPoint, simulate, LIT_EPS, litHourAngles, litTanDeclination } from './index.ts';
-import { checkInvariants, pointInRegion, serializeIR } from '@gnomon/drawing';
-import { declinationAndEotForDate } from '@gnomon/astro';
-import type { DialDocument, OutlineSpec } from '@gnomon/document';
+import { checkInvariants, pointInRegion, serializeIR } from '@adlucem/drawing';
+import { declinationAndEotForDate } from '@adlucem/astro';
+import type { DialDocument, OutlineSpec } from '@adlucem/document';
 import { baseDoc, fullDoc, rayCastTip, sunEnuByAltAz } from '../test/helpers.ts';
 
 

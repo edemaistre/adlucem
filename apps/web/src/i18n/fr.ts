@@ -2,12 +2,12 @@ import type { en } from './en.ts';
 
 /** Catalogue français. Vocabulaire : docs/conventions.md section 10. Mêmes clés que l'anglais (vérifié par le typage et par un test). */
 export const fr: Record<keyof typeof en, string> = {
-  'app.title': 'Gnomon',
+  'app.title': 'AdLucem',
   'app.tagline': 'Des cadrans solaires dessinés pour votre lieu et votre mur, imprimés à l\'échelle réelle.',
   'app.skip': 'Aller au cadran',
   'app.controls': 'Réglages du cadran',
   'app.stage': 'Vue du cadran et heure',
-  'app.footer': 'Gnomon fonctionne sur cet ordinateur. Rien de ce que vous saisissez n\'est envoyé ailleurs.',
+  'app.footer': 'AdLucem fonctionne sur cet ordinateur. Rien de ce que vous saisissez n\'est envoyé ailleurs.',
   'common.close': 'Fermer',
   'common.dismiss': 'Masquer',
   'common.remove': 'Supprimer',
@@ -30,7 +30,7 @@ export const fr: Record<keyof typeof en, string> = {
   'theme.studio': 'Atelier',
 
   'notice.restoreFailed': 'Le document enregistré n\'a pas pu être lu et a été mis de côté. Un nouveau document a été créé.',
-  'notice.shareFailed': 'Le lien partagé n\'a pas pu être ouvert. Il a peut-être été tronqué à la copie. Demandez le lien à nouveau, ou ouvrez un fichier .gnomon.json enregistré depuis Documents.',
+  'notice.shareFailed': 'Le lien partagé n\'a pas pu être ouvert. Il a peut-être été tronqué à la copie. Demandez le lien à nouveau, ou ouvrez un fichier .adlucem.json enregistré depuis Documents.',
   'notice.shareLoaded': 'Le cadran du lien partagé est ouvert. Annuler rétablit votre cadran précédent.',
 
   'error.invalidValue': 'Refusé : {message}',
@@ -395,9 +395,9 @@ export const fr: Record<keyof typeof en, string> = {
   'docs.button': 'Documents',
   'docs.title': 'Documents',
   'docs.fileHeading': 'Enregistrer et ouvrir',
-  'docs.save': 'Enregistrer en fichier .gnomon.json',
+  'docs.save': 'Enregistrer en fichier .adlucem.json',
   'docs.open': 'Ouvrir un fichier',
-  'docs.openInput': 'Choisir un fichier .gnomon.json à ouvrir',
+  'docs.openInput': 'Choisir un fichier .adlucem.json à ouvrir',
   'docs.saved': '{name} enregistré ({size}).',
   'docs.opened': '{name} ouvert.',
   'docs.openFailed': 'Ce fichier n\'est pas un document de cadran valide :',
@@ -422,7 +422,7 @@ export const fr: Record<keyof typeof en, string> = {
   'guided.stepsNav': 'Étapes',
   'guided.stepOf': 'Étape {n} sur {total}',
   'guided.welcomeTitle': 'Faire un cadran solaire en sept étapes',
-  'guided.welcomeText': 'Gnomon dessine un cadran solaire calculé pour le lieu et le mur que vous indiquez, puis l\'imprime à l\'échelle réelle sur du papier ordinaire. Chaque choix redessine le cadran. Les valeurs de départ donnent déjà un cadran imprimable : vous pouvez aller directement à l\'export.',
+  'guided.welcomeText': 'AdLucem dessine un cadran solaire calculé pour le lieu et le mur que vous indiquez, puis l\'imprime à l\'échelle réelle sur du papier ordinaire. Chaque choix redessine le cadran. Les valeurs de départ donnent déjà un cadran imprimable : vous pouvez aller directement à l\'export.',
   'guided.skipToExport': 'Aller à la dernière étape (impression)',
   'guided.back': 'Retour',
   'guided.next': 'Suivant : {name}',
@@ -463,7 +463,7 @@ export const fr: Record<keyof typeof en, string> = {
   'about.open': 'À propos et données',
   'about.title': 'À propos et données',
   'about.dataHeading': 'Vos données',
-  'about.dataText': 'Gnomon fonctionne dans ce navigateur. Le cadran est enregistré dans ce navigateur seulement. Les liens contiennent tout le cadran dans l\'adresse : aucun serveur ne le reçoit. Le lieu et le fuseau horaire ne sont cherchés sur aucun service. La position du navigateur n\'est utilisée que si vous appuyez sur le bouton.',
+  'about.dataText': 'AdLucem fonctionne dans ce navigateur. Le cadran est enregistré dans ce navigateur seulement. Les liens contiennent tout le cadran dans l\'adresse : aucun serveur ne le reçoit. Le lieu et le fuseau horaire ne sont cherchés sur aucun service. La position du navigateur n\'est utilisée que si vous appuyez sur le bouton.',
   'about.libHeading': 'Bibliothèques de l\'application',
   'about.colName': 'Bibliothèque',
   'about.colVersion': 'Version',

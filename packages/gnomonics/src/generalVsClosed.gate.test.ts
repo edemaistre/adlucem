@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildContext, classicalShadowTip, classifyPlane, closedFormNodus, closedFormShadow, closedFormStyleRef, generalHourLine, hourRayTrig, hourRayVector, nodusShadow, type HourRay } from './index.ts';
 import { baseDoc, mulberry32 } from '../test/helpers.ts';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 
 const D2R = Math.PI / 180;
 const N = 100_000;

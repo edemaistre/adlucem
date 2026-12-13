@@ -1,4 +1,4 @@
-import { insertItem, removePath, setPath, type DeclinationSet, type DialDocument } from '@gnomon/document';
+import { insertItem, removePath, setPath, type DeclinationSet, type DialDocument } from '@adlucem/document';
 import { CheckField, NumberField, NumberListField, SelectField, TextField } from '../components/fields.tsx';
 import { Suspense } from 'react';
 import { InstrumentsPanel, SolverPanel } from '../instruments/lazy.tsx';

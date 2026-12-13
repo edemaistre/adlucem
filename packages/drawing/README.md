@@ -1,4 +1,4 @@
-# @gnomon/drawing
+# @adlucem/drawing
 
 The Drawing IR (`src/ir.ts`): entities in millimetres, y up, on the layers hours, declination, analemma, furniture, construction, text, cut, engrave. Every entity has an id and a provenance.
 

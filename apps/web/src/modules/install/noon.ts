@@ -4,7 +4,7 @@
  * Sun's own motion in right ascension, 7.2722e-5 rad/s); the derivative only sets the speed of convergence, the root
  * is where sunHourAngleRad crosses zero.
  */
-import { sunHourAngleRad } from '@gnomon/astro';
+import { sunHourAngleRad } from '@adlucem/astro';
 import { clockText, zoneOffsetSeconds } from '../watch/explain.ts';
 
 const D2R = Math.PI / 180;

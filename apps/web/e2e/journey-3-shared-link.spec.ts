@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { render } from '@gnomon/gnomonics';
-import { decodeShare, type DialDocument } from '@gnomon/document';
-import { canonicalStringify, type DrawingIR } from '@gnomon/drawing';
+import { render } from '@adlucem/gnomonics';
+import { decodeShare, type DialDocument } from '@adlucem/document';
+import { canonicalStringify, type DrawingIR } from '@adlucem/drawing';
 import { documentOfPage, download, endScreenshot, engineOf, irOfPage, saveArtifact, typePlace, watchConsole } from './journey-helpers.ts';
 import { fresh } from './helpers.ts';
 

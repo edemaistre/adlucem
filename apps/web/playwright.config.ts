@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const engines = (process.env.GNOMON_ENGINES ?? 'chromium').split(',');
+const engines = (process.env.ADLUCEM_ENGINES ?? 'chromium').split(',');
 const all = { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] } as const;
 
 export default defineConfig({

@@ -1,4 +1,4 @@
-import { instruments } from '@gnomon/gnomonics';
+import { instruments } from '@adlucem/gnomonics';
 import { useMemo } from 'react';
 import { useT } from '../i18n/index.ts';
 import { Dial2D } from '../view2d/Dial2D.tsx';

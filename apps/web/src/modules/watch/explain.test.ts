@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { createDocument, type DialDocument } from '@gnomon/document';
-import { equationOfTimeSeconds, sunHourAngleRad, ut1MinusUtcSeconds } from '@gnomon/astro';
+import { createDocument, type DialDocument } from '@adlucem/document';
+import { equationOfTimeSeconds, sunHourAngleRad, ut1MinusUtcSeconds } from '@adlucem/astro';
 import { equationOfTimeTable, explainWatchDifference, formatSignedDuration } from './explain.ts';
 
 const D2R = Math.PI / 180;

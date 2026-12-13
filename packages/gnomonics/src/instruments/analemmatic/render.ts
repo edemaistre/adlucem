@@ -1,5 +1,5 @@
 /** Drawing IR of the horizontal analemmatic dial. Millimetres, y up (north), origin at the centre of the ellipse. */
-import type { DrawingIR, Entity, Layer, Provenance, Style } from '@gnomon/drawing';
+import type { DrawingIR, Entity, Layer, Provenance, Style } from '@adlucem/drawing';
 import { D2R, R2D, dateMarks, hourAngleOfHour, hourMinutes, hourPoint, type P2 } from './geometry.ts';
 import { resolveParams, validateAnalemmatic, type AnalemmaticParams, type ParamError } from './params.ts';
 

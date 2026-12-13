@@ -8,8 +8,8 @@
  * The reading depends on the altitude only, so H and -H give the same mark (morning and afternoon hours share a line).
  * Pure functions, radians internally, millimetres on the drawing, y up, no clock, no randomness, no DOM.
  */
-import type { DrawingIR, Entity, Layer, Provenance, Style } from '@gnomon/drawing';
-import { declinationAndEotForDate } from '@gnomon/astro';
+import type { DrawingIR, Entity, Layer, Provenance, Style } from '@adlucem/drawing';
+import { declinationAndEotForDate } from '@adlucem/astro';
 
 const D2R = Math.PI / 180;
 const TWO_PI = 2 * Math.PI;

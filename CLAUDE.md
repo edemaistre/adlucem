@@ -1,4 +1,4 @@
-# Logiciel Cadran Solaire (Gnomon)
+# Logiciel Cadran Solaire (AdLucem)
 
 Read README.md first, then docs/STATE.md. Rules of the current run: docs/OVERNIGHT_ORDER.md. Frames and signs: docs/conventions.md (change it before changing code).
 

@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createDocument, type DialDocument } from '@gnomon/document';
+import { createDocument, type DialDocument } from '@adlucem/document';
 import { setLocale } from '../i18n/index.ts';
 import { StoreProvider } from '../state/hooks.tsx';
 import { AppStore } from '../state/store.ts';

@@ -7,10 +7,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 /**
  * Performance budget: the JavaScript needed for the first screen, gzipped, stays at or under 350 kB, and three.js and the
  * offline code live in chunks that the first screen does not load. The test builds the application into a private folder
- * and reads the real files, the same ones `pnpm --filter @gnomon/web build` writes into dist/.
+ * and reads the real files, the same ones `pnpm --filter @adlucem/web build` writes into dist/.
  */
 const WEB = join(process.cwd(), 'apps/web');
-const OUT = process.env['GNOMON_BUDGET_DIST'] ?? join(WEB, 'node_modules/.cache/gnomon-budget');
+const OUT = process.env['ADLUCEM_BUDGET_DIST'] ?? join(WEB, 'node_modules/.cache/adlucem-budget');
 const BUDGET_BYTES = 350 * 1000;
 
 function initialFiles(html: string): string[] {
@@ -33,7 +33,7 @@ describe('bundle budget', () => {
   let all: string[] = [];
   beforeAll(() => {
     // vitest sets NODE_ENV=test, which would build the development flavour of React: build as production
-    if (!process.env['GNOMON_BUDGET_DIST']) {
+    if (!process.env['ADLUCEM_BUDGET_DIST']) {
       execFileSync('pnpm', ['exec', 'vite', 'build', '--outDir', OUT, '--emptyOutDir'], { cwd: WEB, stdio: 'pipe', env: { ...process.env, NODE_ENV: 'production' } });
     }
     expect(existsSync(join(OUT, 'index.html'))).toBe(true);

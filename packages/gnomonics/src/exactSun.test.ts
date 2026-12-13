@@ -8,11 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import * as Astronomy from 'astronomy-engine';
-import { sunApparent, sunLongitudeCrossing } from '@gnomon/astro';
+import { sunApparent, sunLongitudeCrossing } from '@adlucem/astro';
 import { render } from './index.ts';
 import { siderealRows, zodiacDeclinations } from './tables.ts';
 import { baseDoc, mulberry32, rayCastTip } from '../test/helpers.ts';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;

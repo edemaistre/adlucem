@@ -1,4 +1,6 @@
-# Morning report: Gnomon, first overnight run
+> Renamed to AdLucem on 2026-12-13. The software was called Gnomon in the first overnight run; the body below uses the new name for the product. The sundial part, the gnomon, keeps its name.
+
+# Morning report: AdLucem, first overnight run
 
 Written 2026-12-13 at about 02:00 CET from the repository state. Run started 2026-12-12 22:59 CET. Every gate verdict below is SELF-CERTIFIED, PENDING OWNER REVIEW. No owner review, print test or sunny-day comparison has happened. Nothing was deployed, pushed or published.
 
@@ -18,8 +20,8 @@ From the repository root (`~/Developer/perso/2026-12-12 Logiciel Cadran Solaire`
 | Kernel and validation only | `pnpm exec vitest run packages tools` | none |
 | Typecheck, lint, tests | `pnpm check` (`pnpm typecheck`, `pnpm lint`, `pnpm test`) | none |
 | Kernel coverage with thresholds | `pnpm cov:kernel` | none |
-| Browser journeys J1 to J5, one engine per run | `cd apps/web && GNOMON_ENGINES=chromium pnpm exec playwright test -c e2e/journey.config.ts` (same with `firefox`, `webkit`) | builds and serves on 4173 |
-| Feature specs, three engines | `cd apps/web && GNOMON_ENGINES=chromium,firefox,webkit pnpm exec playwright test -c e2e/core.config.ts` | builds and serves on 4175 |
+| Browser journeys J1 to J5, one engine per run | `cd apps/web && ADLUCEM_ENGINES=chromium pnpm exec playwright test -c e2e/journey.config.ts` (same with `firefox`, `webkit`) | builds and serves on 4173 |
+| Feature specs, three engines | `cd apps/web && ADLUCEM_ENGINES=chromium,firefox,webkit pnpm exec playwright test -c e2e/core.config.ts` | builds and serves on 4175 |
 | Scale truth on the stored downloads | `pnpm exec vitest run tools/validation/src/gate3-scale.test.ts` | none |
 
 `pnpm e2e` also exists (Playwright journeys against the production build). The drag timing tests are sensitive to machine load (see section 6).
@@ -128,7 +130,7 @@ Verdicts copied from `docs/gates/GATE-1.md`, `GATE-2.md`, `GATE-3.md`. None is u
 
 Full list in `docs/DECISIONS.md` (136 lines). Most important first.
 
-1. Section 9 defaults adopted: codename Gnomon, permissive licences, no cloud, beginner persona, English and French, TypeScript kernel, no paid services, thresholds as written.
+1. Section 9 defaults adopted: AdLucem (formerly the codename Gnomon), permissive licences, no cloud, beginner persona, English and French, TypeScript kernel, no paid services, thresholds as written.
 2. The Instant is UTC, UT1 = UTC + UT1-UTC from IERS EOP C04 (Paris Observatory copy, licence text absent). It was UT1 at first. Azimuth refers to astronomical north as Horizons does. `docs/conventions.md` still says UT1 and was not updated.
 3. Civil numerals: with civil time and daylight saving, hour lines carry the civil clock hour (an uncorrected Paris dial labels apparent noon XIV). Positions never change.
 4. Reference data: JPL Horizons reached; NREL SPA unreachable, so astronomy-engine 2.1.19 serves as a coarse secondary oracle at about 1 arcminute.
@@ -189,7 +191,7 @@ Extras
 10. Export labels are English in places: kernel validation messages and instrument form messages appear in English inside a translated wrapper; the PDF labels follow the interface language.
 11. The page and Node Drawing IR differ at about 3e-13 mm (not byte-identical across V8 builds). The shared-link guarantee is identity between browser contexts of one engine and identical exports.
 12. Bifilar, ring and shepherd conventions, and the analemmatic reading rule, are not checked against books. Their ray-cast oracles confirm geometry only.
-13. Timing guards are load sensitive. `perf.gate.test.ts` (ratio guard) and `apps/web/src/view2d/drag.perf.test.tsx` fail under `--coverage` (ratio 3.44 against a 20 percent guard; Lyon civil-time p95 22.2 ms against 20 ms) and pass without it. Run coverage with `GNOMON_SKIP_BENCH_GUARD=1`.
+13. Timing guards are load sensitive. `perf.gate.test.ts` (ratio guard) and `apps/web/src/view2d/drag.perf.test.tsx` fail under `--coverage` (ratio 3.44 against a 20 percent guard; Lyon civil-time p95 22.2 ms against 20 ms) and pass without it. Run coverage with `ADLUCEM_SKIP_BENCH_GUARD=1`.
 14. A flaky failure of the a11y-i18n spec (9 failures in one full run) was seen once and not reproduced in two full three-engine runs (212 passed each) nor in 51 of 51 runs under CPU load. Cause unknown.
 15. Firefox and WebKit run as headless Playwright builds; LCP and real drag timing were measured on Chromium only.
 16. DXF R12 has no line weights or unit variable; text outside ASCII is written as `\U+XXXX`. The PDF base-14 fonts print characters outside Windows-1252 as `?` with a warning.

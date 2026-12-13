@@ -1,6 +1,6 @@
-# @gnomon/astro
+# @adlucem/astro
 
-Astronomy and time kernel for the Gnomon sundial suite. Pure TypeScript: no clock, no randomness, no host APIs. Time is always an argument. Frames and signs are fixed in `docs/conventions.md`. Accuracy and error sources are in `docs/error-budget.md`; the validation against JPL Horizons is in `docs/gates/GATE-1.md`.
+Astronomy and time kernel for the AdLucem sundial suite. Pure TypeScript: no clock, no randomness, no host APIs. Time is always an argument. Frames and signs are fixed in `docs/conventions.md`. Accuracy and error sources are in `docs/error-budget.md`; the validation against JPL Horizons is in `docs/gates/GATE-1.md`.
 
 ## Units
 

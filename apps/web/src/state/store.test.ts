@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createDocument, serializeDocument, setPath, validateDocument } from '@gnomon/document';
+import { createDocument, serializeDocument, setPath, validateDocument } from '@adlucem/document';
 import { AppStore } from './store.ts';
-import { DOC_BACKUP_KEY, DOC_KEY, MemoryStorage, restoreDocument } from './storage.ts';
+import { DOC_BACKUP_KEY, DOC_KEY, LEGACY_DOC_KEY, LEGACY_UI_KEY, UI_KEY, MemoryStorage, loadUiPrefs, restoreDocument } from './storage.ts';
 
 const place = { name: 'Lyon', latitudeDeg: 45.76, longitudeDeg: 4.84, timeZone: 'Europe/Paris' };
 const mk = () => createDocument({ preset: 'horizontal', place, epochYear: 2026 });
@@ -159,6 +159,33 @@ describe('autosave and restore', () => {
       expect(storage.getItem(DOC_KEY)).toBeNull();
     },
   );
+  it('an autosave written under the former key gnomon.doc.v1 is restored and copied to the new key', () => {
+    const a = new AppStore(mk());
+    a.set('place.name', 'Lyon legacy');
+    const text = serializeDocument(a.getDocument());
+    const storage = new MemoryStorage();
+    storage.setItem(LEGACY_DOC_KEY, text);
+    const r = restoreDocument(storage);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.document.place.name).toBe('Lyon legacy');
+    expect(storage.getItem(DOC_KEY)).toBe(text);
+    expect(storage.getItem(LEGACY_DOC_KEY)).toBe(text);
+  });
+  it('the new key wins over the former key', () => {
+    const a = new AppStore(mk());
+    a.set('place.name', 'New key');
+    const storage = new MemoryStorage();
+    storage.setItem(LEGACY_DOC_KEY, 'not json');
+    storage.setItem(DOC_KEY, serializeDocument(a.getDocument()));
+    const r = restoreDocument(storage);
+    expect(r.ok).toBe(true);
+  });
+  it('ui preferences saved under gnomon.ui.v1 are still read', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(LEGACY_UI_KEY, JSON.stringify({ mode: 'expert' }));
+    expect(loadUiPrefs(storage).mode).toBe('expert');
+    expect(storage.getItem(UI_KEY)).not.toBeNull();
+  });
   it('empty storage restores nothing', () => {
     expect(restoreDocument(new MemoryStorage())).toEqual({ ok: false, reason: 'empty' });
   });

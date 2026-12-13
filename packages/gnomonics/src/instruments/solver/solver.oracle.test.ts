@@ -3,9 +3,9 @@
  * (oracle.ts), an analytic identity, or an independent second solution method written in this file.
  */
 import { describe, expect, it } from 'vitest';
-import { sunDirectionEnu } from '@gnomon/astro';
-import { planeToWall } from '@gnomon/document';
-import { checkInvariants, serializeIR } from '@gnomon/drawing';
+import { sunDirectionEnu } from '@adlucem/astro';
+import { planeToWall } from '@adlucem/document';
+import { checkInvariants, serializeIR } from '@adlucem/drawing';
 import { planeFrame } from '../../frames.ts';
 import { predictTipKernel, predictTip } from './model.ts';
 import { renderSolver, simulateSolver, solveOrientation, SOLVER_LAYERS, validateSolverParams } from './index.ts';

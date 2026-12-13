@@ -6,7 +6,7 @@
  */
 
 /** Words that are legitimately the same in both languages when they are the whole value. Compared case-insensitively. */
-export const IDENTICAL_WORDS: readonly string[] = ['PDF', 'DXF', 'CSV', 'SVG', 'JSON', 'Gnomon', 'A3', 'A4', 'Letter', 'mm', 'cm', 'm', 'km', 'UTC', 'GPS', 'N', 'E', 'S', 'W', 'Est', 'Nord'];
+export const IDENTICAL_WORDS: readonly string[] = ['PDF', 'DXF', 'CSV', 'SVG', 'JSON', 'AdLucem', 'Gnomon', 'A3', 'A4', 'Letter', 'mm', 'cm', 'm', 'km', 'UTC', 'GPS', 'N', 'E', 'S', 'W', 'Est', 'Nord'];
 
 /** Keys, besides IDENTICAL_WORDS values, where an identical value is accepted. Keep it short; every entry needs a reason. */
 export const IDENTICAL_KEY_ALLOWLIST: Readonly<Record<string, string>> = {

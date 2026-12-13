@@ -1,4 +1,4 @@
-import type { Entity } from '@gnomon/drawing';
+import type { Entity } from '@adlucem/drawing';
 import { useLocale, useT } from '../i18n/index.ts';
 import { fmtNum } from '../state/format.ts';
 import { entityLabel, kindLabel } from './provenanceLabel.ts';

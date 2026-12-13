@@ -2,9 +2,9 @@
  * Application store: the current Dial Document with its History (undo and redo through commands), the
  * "now" or scrubbed instant, and UI state. The real clock is read only by the app layer (useClock), never here.
  */
-import { History, createDocument, setPath, validateDocument, type Command, type DialDocument, type JsonValue, type PresetId } from '@gnomon/document';
-import { renderDetailed, simulate, type RenderInfo, type ShadowState } from '@gnomon/gnomonics';
-import { emptyIR, type DrawingIR } from '@gnomon/drawing';
+import { History, createDocument, setPath, validateDocument, type Command, type DialDocument, type JsonValue, type PresetId } from '@adlucem/document';
+import { renderDetailed, simulate, type RenderInfo, type ShadowState } from '@adlucem/gnomonics';
+import { emptyIR, type DrawingIR } from '@adlucem/drawing';
 import { detectTimeZone } from './time.ts';
 import { loadUiPrefs, restoreDocument, saveUiPrefs, attachAutosave, type Autosave, type StorageAdapter } from './storage.ts';
 

@@ -2,8 +2,8 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
-import { gallery } from '@gnomon/document';
-import { render } from '@gnomon/gnomonics';
+import { gallery } from '@adlucem/document';
+import { render } from '@adlucem/gnomonics';
 import { StoreProvider } from '../state/hooks.tsx';
 import { AppStore } from '../state/store.ts';
 import { Dial2D } from './Dial2D.tsx';

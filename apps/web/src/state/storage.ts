@@ -1,5 +1,5 @@
 /** Storage adapter and autosave. The adapter keeps tests and blocked-storage browsers working. */
-import { deserializeDocument, serializeDocument, type DialDocument, type ValidationError } from '@gnomon/document';
+import { deserializeDocument, serializeDocument, type DialDocument, type ValidationError } from '@adlucem/document';
 
 export interface StorageAdapter {
   getItem(key: string): string | null;
@@ -24,7 +24,7 @@ export class MemoryStorage implements StorageAdapter {
 export function createLocalStorageAdapter(): StorageAdapter {
   try {
     const ls = globalThis.localStorage;
-    const probe = '__gnomon_probe__';
+    const probe = '__adlucem_probe__';
     ls.setItem(probe, '1');
     ls.removeItem(probe);
     return {
@@ -55,9 +55,27 @@ export function createLocalStorageAdapter(): StorageAdapter {
   }
 }
 
-export const DOC_KEY = 'gnomon.doc.v1';
-export const DOC_BACKUP_KEY = 'gnomon.doc.v1.rejected';
-export const UI_KEY = 'gnomon.ui.v1';
+export const DOC_KEY = 'adlucem.doc.v1';
+export const DOC_BACKUP_KEY = 'adlucem.doc.v1.rejected';
+export const UI_KEY = 'adlucem.ui.v1';
+
+/** Keys used before the rename of the software from Gnomon to AdLucem. They are read when the new key is missing, and never written. */
+export const LEGACY_DOC_KEY = 'gnomon.doc.v1';
+export const LEGACY_UI_KEY = 'gnomon.ui.v1';
+
+/** Value under `key`, else the value under `legacyKey` (copied to `key` once, the old entry stays). */
+export function readWithLegacy(storage: StorageAdapter, key: string, legacyKey: string): string | null {
+  let value = storage.getItem(key);
+  if (value !== null) return value;
+  value = storage.getItem(legacyKey);
+  if (value === null) return null;
+  try {
+    storage.setItem(key, value);
+  } catch {
+    // best effort: the value is still returned
+  }
+  return value;
+}
 
 export type RestoreResult = { ok: true; document: DialDocument } | { ok: false; reason: 'empty' } | { ok: false; reason: 'invalid'; errors: ValidationError[] };
 
@@ -65,7 +83,7 @@ export type RestoreResult = { ok: true; document: DialDocument } | { ok: false; 
 export function restoreDocument(storage: StorageAdapter): RestoreResult {
   let text: string | null;
   try {
-    text = storage.getItem(DOC_KEY);
+    text = readWithLegacy(storage, DOC_KEY, LEGACY_DOC_KEY);
   } catch {
     text = null;
   }
@@ -75,6 +93,7 @@ export function restoreDocument(storage: StorageAdapter): RestoreResult {
   try {
     storage.setItem(DOC_BACKUP_KEY, text.slice(0, 200_000));
     storage.removeItem(DOC_KEY);
+    storage.removeItem(LEGACY_DOC_KEY);
   } catch {
     // ignore
   }
@@ -129,7 +148,7 @@ export interface UiPrefs {
 
 export function loadUiPrefs(storage: StorageAdapter): Partial<UiPrefs> {
   try {
-    const raw = storage.getItem(UI_KEY);
+    const raw = readWithLegacy(storage, UI_KEY, LEGACY_UI_KEY);
     if (!raw) return {};
     const o = JSON.parse(raw) as Record<string, unknown>;
     const out: Partial<UiPrefs> = {};

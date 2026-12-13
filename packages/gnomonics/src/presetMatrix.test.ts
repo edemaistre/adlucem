@@ -5,8 +5,8 @@
  * declination circles of radius z cot(delta)). Nothing here calls the kernel's own shadow or frame functions.
  */
 import { describe, expect, it } from 'vitest';
-import { createDocument, PRESET_IDS, type DialDocument, type PresetId } from '@gnomon/document';
-import { checkInvariants, type Entity } from '@gnomon/drawing';
+import { createDocument, PRESET_IDS, type DialDocument, type PresetId } from '@adlucem/document';
+import { checkInvariants, type Entity } from '@adlucem/drawing';
 import { outlineRegion, renderDetailed } from './index.ts';
 
 type Poly = Extract<Entity, { type: 'polyline' }>;

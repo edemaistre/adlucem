@@ -1,4 +1,4 @@
-# Error budget of the astronomy and time kernel (`@gnomon/astro`)
+# Error budget of the astronomy and time kernel (`@adlucem/astro`)
 
 Every error source is given in arcseconds on the sky and in seconds of dial time. Conversion: the Earth turns 15 arcseconds of hour angle per second of time, so an angular error of 1" in right ascension or hour angle reads as 1/15 s = 0.0667 s on a sundial. This is exact for hour-angle errors and an upper bound for a declination error, which moves nothing on the hour lines of a polar-style dial. Measured values come from `tools/validation` against JPL Horizons (DE441 for the Sun, retrieved 2026-12-12); reproduce them with `pnpm exec tsx tools/validation/scripts/gate1-report.ts`. Earth orientation comes from the IERS EOP 20 C04 series (`docs/licences-data.md`). Revised 2026-12-13 (hardening of Gate 1).
 

@@ -2,8 +2,8 @@
  * The instruments area: form definitions, defaults and the kernel calls. Pure functions, no React.
  * Every number the user types stays text until it is built, so a half-typed value never reaches the kernel.
  */
-import { emptyIR, type DrawingIR } from '@gnomon/drawing';
-import { instruments } from '@gnomon/gnomonics';
+import { emptyIR, type DrawingIR } from '@adlucem/drawing';
+import { instruments } from '@adlucem/gnomonics';
 
 export const INSTRUMENT_KINDS = ['analemmatic', 'shepherd', 'bifilar', 'equatorialRing'] as const;
 export type InstrumentKind = (typeof INSTRUMENT_KINDS)[number];

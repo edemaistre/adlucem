@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { classicalHourDirection, classifyPlane, closedFormCentre, closedFormShadow, equivalentLocation, hourRayTrig, hourRayVector, nodusShadow, buildContext, render, type HourRay } from './index.ts';
 import { baseDoc, mulberry32, rayCastTip } from '../test/helpers.ts';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 
 const D2R = Math.PI / 180;
 const SIZE = 600;

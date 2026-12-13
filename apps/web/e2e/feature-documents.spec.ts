@@ -8,14 +8,14 @@ async function openDocs(page: Page): Promise<void> {
 }
 
 test.describe('save, open, share, gallery, new', () => {
-  test('save a .gnomon.json file and open it back; invalid files list their errors', async ({ page }, info) => {
+  test('save a .adlucem.json file and open it back; invalid files list their errors', async ({ page }, info) => {
     const errs = collectErrors(page);
     await fresh(page);
     await expert(page);
     await page.getByLabel('Place name', { exact: true }).fill('Roundtrip');
     await openDocs(page);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('save-file').click()]);
-    expect(dl.suggestedFilename()).toMatch(/\.gnomon\.json$/);
+    expect(dl.suggestedFilename()).toMatch(/\.adlucem\.json$/);
     const path = await dl.path();
     const saved = JSON.parse(readFileSync(path!, 'utf8'));
     expect(saved).toEqual(await docOf(page));
@@ -29,10 +29,10 @@ test.describe('save, open, share, gallery, new', () => {
     expect((await docOf(page)).place.name).toBe('Changed');
     // invalid: not JSON, then JSON that breaks validation with a path
     await openDocs(page);
-    await page.getByTestId('open-input').setInputFiles({ name: 'bad.gnomon.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
+    await page.getByTestId('open-input').setInputFiles({ name: 'bad.adlucem.json', mimeType: 'application/json', buffer: Buffer.from('not json') });
     await expect(page.getByTestId('open-errors')).toBeVisible();
     const broken = { ...saved, place: { ...saved.place, latitudeDeg: 123 } };
-    await page.getByTestId('open-input').setInputFiles({ name: 'broken.gnomon.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(broken)) });
+    await page.getByTestId('open-input').setInputFiles({ name: 'broken.adlucem.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(broken)) });
     await expect(page.getByTestId('open-errors')).toContainText('place.latitudeDeg');
     expect((await docOf(page)).place.name).toBe('Changed');
     await page.screenshot({ path: '../../docs/screenshots/web-documents-open-errors.png' });

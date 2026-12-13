@@ -13,7 +13,7 @@ import { setAt } from './paths.ts';
 const file = JSON.parse(readFileSync(new URL('../schema/dial.schema.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 
 describe('D.1 JSON Schema file', () => {
-  it('is exactly what buildJsonSchema() generates (run `pnpm --filter @gnomon/document schema` after a change)', () => {
+  it('is exactly what buildJsonSchema() generates (run `pnpm --filter @adlucem/document schema` after a change)', () => {
     expect(file).toEqual(buildJsonSchema());
   });
 

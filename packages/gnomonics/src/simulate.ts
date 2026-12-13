@@ -1,6 +1,6 @@
 /** simulate(doc, instant): the state of the shadow at one instant (pure; time is an argument). */
-import type { DialDocument } from '@gnomon/document';
-import { equationOfTimeSeconds, sunDirectionEnu, sunHourAngleRad, type TimeZoneProvider } from '@gnomon/astro';
+import type { DialDocument } from '@adlucem/document';
+import { equationOfTimeSeconds, sunDirectionEnu, sunHourAngleRad, type TimeZoneProvider } from '@adlucem/astro';
 import { buildContext, defaultTimeZoneProvider, guardedTimeZone } from './context.ts';
 import { isSunlit, toPlane } from './frames.ts';
 import { shadowPoint } from './general.ts';

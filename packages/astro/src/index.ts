@@ -1,4 +1,4 @@
-// @gnomon/astro public API. Time is always an argument. See docs/conventions.md and packages/astro/README.md.
+// @adlucem/astro public API. Time is always an argument. See docs/conventions.md and packages/astro/README.md.
 export type { Instant, SunEquatorial } from './types.ts';
 export { julianDayUtc, julianCenturiesFromInstant } from './time.ts';
 export { sunLowPrecision } from './sun-low.ts';

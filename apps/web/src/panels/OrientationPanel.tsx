@@ -1,4 +1,4 @@
-import { hemisphereOf } from '@gnomon/document';
+import { hemisphereOf } from '@adlucem/document';
 import { useId } from 'react';
 import { NumberField } from '../components/fields.tsx';
 import { useT } from '../i18n/index.ts';

@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import { RULER_TAG, exportDxf, exportPdfDetailed, exportSvg, type PdfOptions } from '../src/index.ts';
 import { prng, syntheticIr } from './helpers/synthetic.ts';
 import { pageList, ptToMm, winAnsiToUnicode, type PdfPage } from './helpers/parse-pdf.ts';

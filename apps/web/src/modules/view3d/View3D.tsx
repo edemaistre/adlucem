@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 import type { TFunction } from '../types.ts';
 import { sceneDescription, type SceneDescription } from './scene.ts';
 import { webglAvailable } from './webgl.ts';
@@ -65,8 +65,8 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
         const engine = m.createEngine(host, { markers: latest.current.markers, onContextLost: () => setStatus('lost') });
         engineRef.current = engine;
         engine.setScene(latest.current.description);
-        const w = window as unknown as { __gnomon3d?: Engine };
-        w.__gnomon3d = engine; // read by the end-to-end checks; harmless in production
+        const w = window as unknown as { __adlucem3d?: Engine };
+        w.__adlucem3d = engine; // read by the end-to-end checks; harmless in production
         setStatus('ready');
       })
       .catch(() => {
@@ -77,8 +77,8 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
       const e = engineRef.current;
       engineRef.current = null;
       if (e) {
-        const w = window as unknown as { __gnomon3d?: Engine };
-        if (w.__gnomon3d === e) delete w.__gnomon3d;
+        const w = window as unknown as { __adlucem3d?: Engine };
+        if (w.__adlucem3d === e) delete w.__adlucem3d;
         e.dispose();
       }
     };

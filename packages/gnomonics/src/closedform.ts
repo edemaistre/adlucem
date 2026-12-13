@@ -14,7 +14,7 @@
  * astronomy kernel. The plane orientation is built from wall declination and reclination with its own rotation matrices,
  * the Sun from the textbook altitude/azimuth relations (closedFormSun) and the caster position from the document (closedFormNodus).
  */
-import type { CasterSpec, PlaneSpec } from '@gnomon/document';
+import type { CasterSpec, PlaneSpec } from '@adlucem/document';
 import { D2R, cross, dot, norm2, normalize, type V2, type V3 } from './vec.ts';
 
 export type ClassicalKind = 'horizontal' | 'verticalDirect' | 'verticalDeclining' | 'inclinedDeclining' | 'polar' | 'equatorial' | 'meridian' | 'general';

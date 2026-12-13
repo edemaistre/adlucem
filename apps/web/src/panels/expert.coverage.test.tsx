@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
-import { createDocument, type DialDocument } from '@gnomon/document';
+import { createDocument, type DialDocument } from '@adlucem/document';
 import { StoreProvider } from '../state/hooks.tsx';
 import { AppStore } from '../state/store.ts';
 import { EXPERT_TABS, ExpertPanel } from './ExpertPanel.tsx';

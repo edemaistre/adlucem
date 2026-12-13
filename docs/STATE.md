@@ -1,5 +1,7 @@
 # STATE (rolling handoff)
 
+The product is named AdLucem since 2026-12-13. Older gate reports under docs/gates/ and the order and plan records use the former name Gnomon.
+
 Resume rule: a new session given only the words `continue the overnight run` reads `docs/OVERNIGHT_ORDER.md`, `docs/MASTER_PLAN.md`, this file and `docs/DECISIONS.md`, then continues from "Next" below.
 
 ## Clock
@@ -9,14 +11,14 @@ Resume rule: a new session given only the words `continue the overnight run` rea
 
 ## Restatement (one page)
 
-**Mission, in my words.** Build Gnomon (working codename), a local-first web application in which a person designs a correct plane sundial for any place and any wall, sees the shadow move, and exports a true-scale drawing. Tonight covers Phases 1 to 3 of the master plan: an astronomy kernel with a known error, a plane-dial kernel proven against classical formulas with one Drawing IR in millimetres, and the web application on top. Everything runs on localhost, nothing leaves the machine.
+**Mission, in my words.** Build AdLucem (formerly the working codename Gnomon), a local-first web application in which a person designs a correct plane sundial for any place and any wall, sees the shadow move, and exports a true-scale drawing. Tonight covers Phases 1 to 3 of the master plan: an astronomy kernel with a known error, a plane-dial kernel proven against classical formulas with one Drawing IR in millimetres, and the web application on top. Everything runs on localhost, nothing leaves the machine.
 
 **Three risks I consider most serious.**
 1. Sign and frame conventions (azimuth origin, wall declination, hemisphere, hour-angle direction). A single flipped sign yields a dial that looks plausible and is wrong. Mitigation: `docs/conventions.md` written first, oracles written independently of the implementation, physical ray-casting cross-checks, southern-hemisphere and mirror property tests.
 2. Reference data. The astronomy gates need independent references (JPL Horizons) and openly licensed series data, which must be fetched and not recalled. Mitigation: fixtures fetched with provenance; if a source is unreachable the criterion is marked PROVISIONAL.
 3. Scope against the clock. The Phase 3 feature list is long for one night. Mitigation: a running app on `main` from the first hour, vertical slices, a hard 80% cut-off, honest PASS / FAIL / PARTIAL marking in the reports.
 
-**Section 9 decisions (adopted defaults).** Name: keep codename Gnomon (not final). Licence: undecided, permissive dependencies only, nothing published. Cloud: none. Persona: beginner, experts never blocked. Languages: English and French. Kernel language: TypeScript. Paid services: none. Thresholds: stand as written.
+**Section 9 decisions (adopted defaults).** Name: the codename Gnomon was kept at the time; the product was renamed AdLucem on 2026-12-13. Licence: undecided, permissive dependencies only, nothing published. Cloud: none. Persona: beginner, experts never blocked. Languages: English and French. Kernel language: TypeScript. Paid services: none. Thresholds: stand as written.
 
 ## Phase 0 and step plan (ten lines)
 

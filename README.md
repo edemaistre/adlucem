@@ -1,4 +1,4 @@
-# Logiciel Cadran Solaire (codename Gnomon)
+# Logiciel Cadran Solaire (AdLucem)
 
 A design suite for sundials. This repository holds a local-first web application in which a person enters a place and the orientation of a plane surface, gets a plane sundial computed for them, watches its shadow move, and exports the drawing at 1:1 scale. The astronomy is checked against JPL Horizons and the plane geometry against independent formulas (see `docs/gates/`); nothing has been printed, assembled or compared with the real Sun yet (owner items in `docs/MORNING_REVIEW.md`). Created 2026-12-12. The scope of the first overnight run is Phases 1 to 3 of `docs/MASTER_PLAN.md` (astronomy kernel, plane-dial kernel with a Drawing IR, web application).
 

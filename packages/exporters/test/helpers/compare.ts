@@ -1,4 +1,4 @@
-import type { DrawingIR } from '@gnomon/drawing';
+import type { DrawingIR } from '@adlucem/drawing';
 import { parseSvg } from './parse-svg.ts';
 import { parseDxf } from './parse-dxf.ts';
 import { type PdfPage, ptToMm } from './parse-pdf.ts';

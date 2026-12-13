@@ -4,7 +4,7 @@
  * or a wrong numeral passed. The date and merge rules are checked here against an independent low-precision Sun formula.
  */
 import { describe, expect, it } from 'vitest';
-import type { Entity } from '@gnomon/drawing';
+import type { Entity } from '@adlucem/drawing';
 import { renderEquatorialRing, type EquatorialRingParams } from './index.ts';
 
 const D2R = Math.PI / 180;

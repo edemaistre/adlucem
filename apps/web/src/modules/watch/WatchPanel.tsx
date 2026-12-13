@@ -1,5 +1,5 @@
 import { useId, useMemo, type CSSProperties, type ReactElement } from 'react';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 import type { TFunction } from '../types.ts';
 import { explainWatchDifference, formatSignedDuration, type WatchExplanation, type WatchPart, type WatchPartKind } from './explain.ts';
 

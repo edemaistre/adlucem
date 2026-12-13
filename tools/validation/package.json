@@ -1,8 +1,8 @@
 {
-  "name": "@gnomon/validation",
+  "name": "@adlucem/validation",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
-  "dependencies": { "@gnomon/astro": "workspace:*", "@gnomon/gnomonics": "workspace:*" }
+  "dependencies": { "@adlucem/astro": "workspace:*", "@adlucem/gnomonics": "workspace:*" }
 }

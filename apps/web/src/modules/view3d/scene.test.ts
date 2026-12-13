@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createDocument, PRESET_IDS, type DialDocument, type PresetId } from '@gnomon/document';
-import { planeFrame, simulate } from '@gnomon/gnomonics';
-import { sunDirectionEnu } from '@gnomon/astro';
+import { createDocument, PRESET_IDS, type DialDocument, type PresetId } from '@adlucem/document';
+import { planeFrame, simulate } from '@adlucem/gnomonics';
+import { sunDirectionEnu } from '@adlucem/astro';
 import { enuToThree, outlinePolygon, sceneDescription, type V3 } from './scene.ts';
 
 const D2R = Math.PI / 180;

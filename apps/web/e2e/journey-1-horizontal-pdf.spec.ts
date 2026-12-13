@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { render } from '@gnomon/gnomonics';
-import type { DialDocument } from '@gnomon/document';
+import { render } from '@adlucem/gnomonics';
+import type { DialDocument } from '@adlucem/document';
 import { scaleTruth, scaleViolations } from '../../../tools/validation/src/gate3-parsers.ts';
 import { PAPER_SELECT, documentOfPage, download, endScreenshot, engineOf, irOfPage, saveArtifact, typePlace, watchConsole } from './journey-helpers.ts';
 import { fresh } from './helpers.ts';

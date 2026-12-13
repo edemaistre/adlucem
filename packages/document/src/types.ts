@@ -1,7 +1,7 @@
 /**
  * Dial Document v1: the plain JSON a dial is made of (conventions.md sections 5 to 8).
  * Degrees and millimetres in the file; the kernel converts at its boundary.
- * Contract owned by @gnomon/document. Additive changes only during the run, each logged in docs/DECISIONS.md.
+ * Contract owned by @adlucem/document. Additive changes only during the run, each logged in docs/DECISIONS.md.
  */
 export const DOCUMENT_SCHEMA = 'gnomon.dial' as const;
 export const DOCUMENT_VERSION = 1 as const;

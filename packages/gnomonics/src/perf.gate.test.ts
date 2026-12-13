@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from './index.ts';
 import { fullDoc, mulberry32 } from '../test/helpers.ts';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 
 const BASELINE = fileURLToPath(new URL('../bench/baseline.json', import.meta.url));
 
@@ -80,8 +80,8 @@ describe('G2.6 performance', () => {
     expect(existsSync(BASELINE)).toBe(true);
     const baseNow = JSON.parse(readFileSync(BASELINE, 'utf8')) as { warmMedianMs: number; warmOverReference: number; coldMs: number };
     // 20 percent regression guard on the load-normalised warm time (warm median divided by the median reference loop). One measurement, no retries.
-    // Coverage instrumentation slows the kernel itself, so coverage runs set GNOMON_SKIP_BENCH_GUARD=1; the absolute targets still apply.
-    if (!process.env['GNOMON_SKIP_BENCH_GUARD']) expect(ratio).toBeLessThanOrEqual(baseNow.warmOverReference * 1.2);
+    // Coverage instrumentation slows the kernel itself, so coverage runs set ADLUCEM_SKIP_BENCH_GUARD=1; the absolute targets still apply.
+    if (!process.env['ADLUCEM_SKIP_BENCH_GUARD']) expect(ratio).toBeLessThanOrEqual(baseNow.warmOverReference * 1.2);
     expect(baseNow.warmMedianMs).toBeLessThanOrEqual(10);
   });
 

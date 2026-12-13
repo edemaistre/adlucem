@@ -1,5 +1,5 @@
 {
-  "name": "gnomon",
+  "name": "adlucem",
   "private": true,
   "type": "module",
   "version": "0.0.0",
@@ -8,13 +8,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @gnomon/web dev",
-    "build": "pnpm --filter @gnomon/web build",
-    "serve": "pnpm --filter @gnomon/web serve",
+    "dev": "pnpm --filter @adlucem/web dev",
+    "build": "pnpm --filter @adlucem/web build",
+    "serve": "pnpm --filter @adlucem/web serve",
     "test": "vitest run",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "eslint .",
-    "e2e": "pnpm --filter @gnomon/web e2e",
+    "e2e": "pnpm --filter @adlucem/web e2e",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "cov:kernel": "vitest run packages/astro --coverage --coverage.provider=v8 --coverage.include='packages/astro/src/**' --coverage.exclude='**/*.test.ts' --coverage.reporter=text-summary --coverage.reporter=text --coverage.thresholds.lines=95 --coverage.thresholds.branches=90"
   },

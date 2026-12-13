@@ -1,9 +1,9 @@
-# @gnomon/exporters
+# @adlucem/exporters
 
-Writers that turn the Drawing IR (`@gnomon/drawing`: millimetres, y up, layers, provenance on every entity) into files. Pure TypeScript with no host API: every writer takes the IR and returns a string or a `Uint8Array`, so the same code runs in a page, a worker and Node. The IR is never modified. Entity types a writer does not know (the drawing package may add some) are skipped and counted in a warnings list.
+Writers that turn the Drawing IR (`@adlucem/drawing`: millimetres, y up, layers, provenance on every entity) into files. Pure TypeScript with no host API: every writer takes the IR and returns a string or a `Uint8Array`, so the same code runs in a page, a worker and Node. The IR is never modified. Entity types a writer does not know (the drawing package may add some) are skipped and counted in a warnings list.
 
 ```ts
-import { exportSvg, exportDxf, exportCsv, exportPdf, planTiles, gnomonTemplateIr, buildInstallSheetPdf } from '@gnomon/exporters';
+import { exportSvg, exportDxf, exportCsv, exportPdf, planTiles, gnomonTemplateIr, buildInstallSheetPdf } from '@adlucem/exporters';
 ```
 
 ## API
@@ -94,7 +94,7 @@ Other files: `tiling.test.ts` (hand computed plan plus properties: coverage, exa
 
 One-off checks run outside the test suite: `scripts/measure.ts` prints the measured numbers (content parser and pdfjs ruler 100.00001 mm, Poppler at 600 dpi 99.991 mm, SVG max error 5.0e-5 mm, DXF 5.0e-7 mm, PDF 2.3e-5 mm on the synthetic dial). The DXF output was also read by ezdxf 1.4.5 (version AC1009, no audit error) and opened by LibreOffice (renders all layers, layer colours kept). The SVG was rendered by headless Chromium at the expected size (1209.4 x 831.5 px for 320 x 220 mm at 96 dpi). The tests use only a synthetic IR built in the test helpers, not the real renderer.
 
-`pnpm --filter @gnomon/exporters typecheck` checks `src`. `tsc -p packages/exporters/tsconfig.test.json` also checks the tests and scripts.
+`pnpm --filter @adlucem/exporters typecheck` checks `src`. `tsc -p packages/exporters/tsconfig.test.json` also checks the tests and scripts.
 
 ## Known limits
 

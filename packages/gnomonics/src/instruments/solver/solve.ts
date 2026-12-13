@@ -6,8 +6,8 @@
  * and no level. Weighted nonlinear least squares (Levenberg-Marquardt) on the kernel nodus-shadow model, many starts,
  * all distinct local minima kept, covariance from the Gauss-Newton normal equations, leave-one-out outlier test.
  */
-import { sunDirectionEnu } from '@gnomon/astro';
-import { planeToWall } from '@gnomon/document';
+import { sunDirectionEnu } from '@adlucem/astro';
+import { planeToWall } from '@adlucem/document';
 import { R2D, D2R, cross, dot, normalize, norm, type V3 } from '../../vec.ts';
 import { chi2Quantile, invert, type Mat } from './linalg.ts';
 import { levenbergMarquardt, linearise, predictTip, predictTipKernel, cost, type ObsData } from './model.ts';

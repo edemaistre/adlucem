@@ -1,4 +1,4 @@
-// Regenerates schema/dial.schema.json from src/jsonSchema.ts. Run: pnpm --filter @gnomon/document schema
+// Regenerates schema/dial.schema.json from src/jsonSchema.ts. Run: pnpm --filter @adlucem/document schema
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildJsonSchema } from '../src/jsonSchema.ts';

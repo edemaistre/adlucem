@@ -1,5 +1,5 @@
 {
-  "name": "@gnomon/document",
+  "name": "@adlucem/document",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "schema": "tsx scripts/write-schema.ts"
   },
   "dependencies": {
-    "@gnomon/astro": "workspace:*",
+    "@adlucem/astro": "workspace:*",
     "fflate": "0.8.4"
   }
 }

@@ -20,7 +20,7 @@ A band of radius R and width w lies in the equatorial plane's cylinder about the
 
 Length `2 pi R`, height `w`, IR bounds `[-pi R, -w/2, pi R, w/2]`, mm, y up. The reader stands inside the ring, visible pole above the head (`up = sigma a`; `sigma = +1` for latitude >= 0, `-1` otherwise) and looks at the origin point: `x` to the reader's right, `y = sigma z`. Origin: the noon shadow point (rod), the point opposite the aperture (pinhole, so the aperture is on the seam at `x = +-pi R`, drawn as two arcs). Summer is at the bottom, winter at the top, in both hemispheres (texts `SUMMER`, `WINTER`). Afternoon is to the right in the northern hemisphere and to the left in the southern.
 
-Layers used: `cut` (outline, aperture), `hours` (hour marks full, half-hours dashed), `declination` (21st of each month; lines within 0.7 degree are merged at their mean and labelled together), `analemma` (mean solar hours, default 12 h, from the daily declination and equation of time of `@gnomon/astro`), `furniture` (noon mark), `construction` (mid line), `text` (numerals, date labels, WINTER/SUMMER). `engrave` is not used.
+Layers used: `cut` (outline, aperture), `hours` (hour marks full, half-hours dashed), `declination` (21st of each month; lines within 0.7 degree are merged at their mean and labelled together), `analemma` (mean solar hours, default 12 h, from the daily declination and equation of time of `@adlucem/astro`), `furniture` (noon mark), `construction` (mid line), `text` (numerals, date labels, WINTER/SUMMER). `engrave` is not used.
 
 ## When the band is dark (documented, tested against the ray cast)
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createIntlTimeZoneProvider } from '@gnomon/astro';
+import { createIntlTimeZoneProvider } from '@adlucem/astro';
 import { loadFixture } from './gate1-stats.ts';
 
 interface TzFixture {

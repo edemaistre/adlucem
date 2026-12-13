@@ -2,15 +2,15 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Gate 3 journeys (journey-*.spec.ts) against the production build served on port 4173. Run one engine at a time:
- *   GNOMON_ENGINES=chromium pnpm exec playwright test -c e2e/journey.config.ts      (from apps/web)
+ *   ADLUCEM_ENGINES=chromium pnpm exec playwright test -c e2e/journey.config.ts      (from apps/web)
  * The build goes to a private folder so it cannot clash with dist/ or with the build another piece of work is using.
  * The preview is started with --bypass-lock because Vite allows one preview per project otherwise. A server that already
  * listens on 4173 is reused, so start the final one from the build you want to certify.
  */
-const engines = (process.env.GNOMON_ENGINES ?? 'chromium').split(',');
+const engines = (process.env.ADLUCEM_ENGINES ?? 'chromium').split(',');
 const all = { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] } as const;
 const PORT = 4173;
-const OUT = 'node_modules/.cache/gnomon-journey';
+const OUT = 'node_modules/.cache/adlucem-journey';
 
 export default defineConfig({
   testDir: '.',
@@ -19,7 +19,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
-  outputDir: '../node_modules/.cache/gnomon-journey-results',
+  outputDir: '../node_modules/.cache/adlucem-journey-results',
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'off', locale: 'en-GB', timezoneId: 'Europe/Paris', viewport: { width: 1366, height: 900 }, acceptDownloads: true },
   projects: engines.map((name) => ({ name, use: all[name as keyof typeof all] })),
   webServer: {

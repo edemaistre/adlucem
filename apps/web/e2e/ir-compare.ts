@@ -1,4 +1,4 @@
-import { canonicalStringify } from '@gnomon/drawing';
+import { canonicalStringify } from '@adlucem/drawing';
 
 export interface IrComparison {
   /** Canonical bytes of the two values are identical. */

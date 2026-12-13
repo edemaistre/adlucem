@@ -15,12 +15,12 @@ export async function fresh(page: Page, query = 'test=1'): Promise<void> {
 export const NOON_SUMMER = Date.UTC(2026, 5, 21, 10, 0, 0);
 
 export async function scrubTo(page: Page, instantMs: number): Promise<void> {
-  await page.evaluate((t) => (window as unknown as { __gnomon: { store: { scrubTo(t: number): void } } }).__gnomon.store.scrubTo(t), instantMs);
+  await page.evaluate((t) => (window as unknown as { __adlucem: { store: { scrubTo(t: number): void } } }).__adlucem.store.scrubTo(t), instantMs);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function docOf(page: Page): Promise<Record<string, any>> {
-  return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __gnomon: { store: { getDocument(): unknown } } }).__gnomon.store.getDocument())));
+  return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __adlucem: { store: { getDocument(): unknown } } }).__adlucem.store.getDocument())));
 }
 
 export function collectErrors(page: Page): string[] {

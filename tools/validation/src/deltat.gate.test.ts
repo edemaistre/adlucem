@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deltaTSeconds, deltaTUncertaintySeconds } from '@gnomon/astro';
+import { deltaTSeconds, deltaTUncertaintySeconds } from '@adlucem/astro';
 import { loadFixture, deltaTOutOfSampleStats } from './gate1-stats.ts';
 
 describe('delta T model against the Horizons delta T (TT - UT1), years -1000 to 2026.9', () => {

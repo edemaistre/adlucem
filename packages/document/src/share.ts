@@ -3,7 +3,7 @@ import type { DialDocument } from './types.ts';
 import { migrateDocument, serializeDocument } from './serialize.ts';
 import type { ValidationError } from './validate.ts';
 
-/** Prefix of every share string: format "g" (Gnomon share), codec version 1. */
+/** Prefix of every share string: format "g" (AdLucem share), codec version 1. */
 export const SHARE_PREFIX = 'g1.';
 /** Longest share string {@link decodeShare} reads, in characters. */
 export const MAX_SHARE_CHARS = 32_768;

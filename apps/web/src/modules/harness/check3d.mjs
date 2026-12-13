@@ -30,7 +30,7 @@ for (const sc of scenarios) {
   await page.goto(`${BASE}?${sc.q}&panel=view3d&lines=0&markers=0`);
   await page.waitForSelector('[data-testid=view3d][data-status=ready]', { timeout: 20000 });
   const res = await page.evaluate(() => {
-    const eng = window.__gnomon3d;
+    const eng = window.__adlucem3d;
     const scene = window.__scene;
     eng.renderNow();
     const src = eng.canvas;
@@ -93,26 +93,26 @@ for (const sc of scenarios) {
   const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
   await page.goto(`${BASE}?panel=view3d`);
   await page.waitForSelector('[data-testid=view3d][data-status=ready]');
-  const before = await page.evaluate(() => { const e = window.__gnomon3d; return e.project([0, 0, 100]); });
+  const before = await page.evaluate(() => { const e = window.__adlucem3d; return e.project([0, 0, 100]); });
   await page.locator('[role=group]').focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
-  const afterKey = await page.evaluate(() => window.__gnomon3d.project([0, 0, 100]));
+  const afterKey = await page.evaluate(() => window.__adlucem3d.project([0, 0, 100]));
   const box = await page.locator('[role=img]').boundingBox();
   await page.mouse.move(box.x + 300, box.y + 200);
   await page.mouse.down();
   await page.mouse.move(box.x + 380, box.y + 230, { steps: 5 });
   await page.mouse.up();
-  const afterDrag = await page.evaluate(() => window.__gnomon3d.project([0, 0, 100]));
+  const afterDrag = await page.evaluate(() => window.__adlucem3d.project([0, 0, 100]));
   await page.mouse.move(box.x + 300, box.y + 200);
   await page.mouse.wheel(0, -400);
   await page.waitForTimeout(100);
-  const afterWheel = await page.evaluate(() => window.__gnomon3d.project([150, 0, 0]));
+  const afterWheel = await page.evaluate(() => window.__adlucem3d.project([150, 0, 0]));
   await page.keyboard.press('Home');
-  const reset = await page.evaluate(() => window.__gnomon3d.project([0, 0, 100]));
+  const reset = await page.evaluate(() => window.__adlucem3d.project([0, 0, 100]));
   const moved = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   console.log('interaction', JSON.stringify({ key: moved(before, afterKey), drag: moved(afterKey, afterDrag), wheelChangesScale: afterWheel.x !== before.x, resetBack: moved(before, reset) }));
   if (moved(before, afterKey) < 5 || moved(afterKey, afterDrag) < 5 || moved(before, reset) > 1) { failures++; console.log('  FAIL interaction'); }
-  await page.evaluate(() => window.__gnomon3d.dispose());
+  await page.evaluate(() => window.__adlucem3d.dispose());
   const canvases = await page.locator('canvas').count();
   console.log('canvases after dispose', canvases);
   if (canvases !== 0) failures++;

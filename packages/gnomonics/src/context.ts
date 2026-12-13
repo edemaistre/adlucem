@@ -1,6 +1,6 @@
 /** Dial context: everything the line families need, derived once from the document. */
-import type { DialDocument } from '@gnomon/document';
-import { declinationAndEotForDate, createIntlTimeZoneProvider, type TimeZoneProvider } from '@gnomon/astro';
+import type { DialDocument } from '@adlucem/document';
+import { declinationAndEotForDate, createIntlTimeZoneProvider, type TimeZoneProvider } from '@adlucem/astro';
 import { planeFrame, toPlane, type PlaneFrame } from './frames.ts';
 import { D2R, type V2, type V3 } from './vec.ts';
 

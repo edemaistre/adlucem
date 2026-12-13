@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { JSDOM } from 'jsdom';
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import { exportCsv, exportCsvDetailed, exportDxf, exportDxfDetailed, exportPdf, exportPdfDetailed, exportSvg, exportSvgDetailed, hourLineAngles } from '../src/index.ts';
 import { syntheticIr } from './helpers/synthetic.ts';
 import { isAscii } from './helpers/ascii.ts';

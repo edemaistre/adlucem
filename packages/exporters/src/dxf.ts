@@ -1,4 +1,4 @@
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import {
   type Bounds,
   type CommonOptions,

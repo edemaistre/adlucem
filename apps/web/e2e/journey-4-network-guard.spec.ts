@@ -16,14 +16,14 @@ test('network watch flags an external fetch, online and offline', async ({ page,
   await page.evaluate(() => fetch('/index.html').then((r) => r.status));
   expect(watch.external()).toEqual([]);
 
-  await page.evaluate(() => fetch('https://gnomon-negative-test.invalid/online').then(() => 'ok', () => 'failed'));
-  await expect.poll(() => watch.external()).toContain('https://gnomon-negative-test.invalid/online');
-  expect(watch.attempted()).toContain('https://gnomon-negative-test.invalid/online');
+  await page.evaluate(() => fetch('https://adlucem-negative-test.invalid/online').then(() => 'ok', () => 'failed'));
+  await expect.poll(() => watch.external()).toContain('https://adlucem-negative-test.invalid/online');
+  expect(watch.attempted()).toContain('https://adlucem-negative-test.invalid/online');
 
   await context.setOffline(true);
   try {
-    await page.evaluate(() => fetch('https://gnomon-negative-test.invalid/offline').then(() => 'ok', () => 'failed'));
-    await expect.poll(() => watch.failed()).toContain('https://gnomon-negative-test.invalid/offline');
+    await page.evaluate(() => fetch('https://adlucem-negative-test.invalid/offline').then(() => 'ok', () => 'failed'));
+    await expect.poll(() => watch.failed()).toContain('https://adlucem-negative-test.invalid/offline');
   } finally {
     await context.setOffline(false);
   }

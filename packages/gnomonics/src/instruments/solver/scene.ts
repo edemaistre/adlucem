@@ -1,5 +1,5 @@
 /** Test-only synthetic scenes: random places, planes and observation sets, tips from the independent ray cast. */
-import { sunDirectionEnu } from '@gnomon/astro';
+import { sunDirectionEnu } from '@adlucem/astro';
 import type { SolverObservation } from './types.ts';
 import { buildPlane, castTip, engineSun, gauss, type Vec } from './oracle.ts';
 

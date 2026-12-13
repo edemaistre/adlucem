@@ -1,7 +1,7 @@
-/** Every gallery document of @gnomon/document renders hour lines and at least one declination line, inside the plate, with the invariants intact. */
+/** Every gallery document of @adlucem/document renders hour lines and at least one declination line, inside the plate, with the invariants intact. */
 import { describe, expect, it } from 'vitest';
-import { gallery, validateDocument } from '@gnomon/document';
-import { checkInvariants, serializeIR, type Entity } from '@gnomon/drawing';
+import { gallery, validateDocument } from '@adlucem/document';
+import { checkInvariants, serializeIR, type Entity } from '@adlucem/drawing';
 import { outlineRegion, render, renderDetailed } from './index.ts';
 
 type Poly = Extract<Entity, { type: 'polyline' }>;

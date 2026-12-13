@@ -1,4 +1,4 @@
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 
 const D2R = Math.PI / 180;
 

@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { gallery } from '@gnomon/document';
+import { gallery } from '@adlucem/document';
 import { StoreProvider } from '../state/hooks.tsx';
 import { AppStore } from '../state/store.ts';
 import { Dial2D } from './Dial2D.tsx';

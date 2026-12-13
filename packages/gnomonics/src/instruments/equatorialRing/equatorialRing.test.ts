@@ -3,8 +3,8 @@
  * pinhole onto the band cylinder) and not from the formulas of geometry.ts. Tolerance: 1e-9 of the pattern size (2 pi R) as ordered.
  */
 import { describe, expect, it } from 'vitest';
-import { checkInvariants, serializeIR, type ClipRegion, type Entity } from '@gnomon/drawing';
-import { declinationAndEotForDate, sunDirectionEnu, sunHourAngleRad } from '@gnomon/astro';
+import { checkInvariants, serializeIR, type ClipRegion, type Entity } from '@adlucem/drawing';
+import { declinationAndEotForDate, sunDirectionEnu, sunHourAngleRad } from '@adlucem/astro';
 import { mulberry32 } from '../../../test/helpers.ts';
 import {
   apertureHeightForDeclination, bandToEnu, equinoxBlackoutDays, renderEquatorialRing, renderEquatorialRingDetailed, simulateEquatorialRing,

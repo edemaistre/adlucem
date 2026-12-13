@@ -4,8 +4,8 @@
  * The box rule and the roman table are written here again, independently of render.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { createDocument, gallery, validateDocument, type DialDocument, type PresetId, PRESET_IDS } from '@gnomon/document';
-import { pointInRegion, type Entity } from '@gnomon/drawing';
+import { createDocument, gallery, validateDocument, type DialDocument, type PresetId, PRESET_IDS } from '@adlucem/document';
+import { pointInRegion, type Entity } from '@adlucem/drawing';
 import { outlineRegion, renderDetailed } from './index.ts';
 
 type Text = Extract<Entity, { type: 'text' }>;

@@ -12,7 +12,7 @@
  * The shadow of the tip itself lands exactly on E(H) only when g = a s_z / cos d (tipHeightMm); for a fixed
  * stick the tip is on the same line, nearer or farther than the hour point.
  */
-import { gregorianFromInstant, instantFromGregorian, sunApparent, sunLongitudeCrossing } from '@gnomon/astro';
+import { gregorianFromInstant, instantFromGregorian, sunApparent, sunLongitudeCrossing } from '@adlucem/astro';
 import type { ResolvedAnalemmaticParams } from './params.ts';
 
 export const D2R = Math.PI / 180;

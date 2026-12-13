@@ -1,5 +1,5 @@
 {
-  "name": "@gnomon/web",
+  "name": "@adlucem/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,11 +11,11 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@gnomon/astro": "workspace:*",
-    "@gnomon/document": "workspace:*",
-    "@gnomon/drawing": "workspace:*",
-    "@gnomon/exporters": "workspace:*",
-    "@gnomon/gnomonics": "workspace:*",
+    "@adlucem/astro": "workspace:*",
+    "@adlucem/document": "workspace:*",
+    "@adlucem/drawing": "workspace:*",
+    "@adlucem/exporters": "workspace:*",
+    "@adlucem/gnomonics": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.187.0"

@@ -3,7 +3,9 @@ import { useSyncExternalStore } from 'react';
 
 export const THEMES = ['default', 'drafting', 'stone', 'studio'] as const;
 export type Theme = (typeof THEMES)[number];
-export const THEME_STORAGE_KEY = 'gnomon.theme';
+export const THEME_STORAGE_KEY = 'adlucem.theme';
+/** Key used before the rename to AdLucem; read when the new key is missing. */
+const LEGACY_THEME_STORAGE_KEY = 'gnomon.theme';
 
 const isTheme = (v: string | null | undefined): v is Theme => !!v && (THEMES as readonly string[]).includes(v);
 
@@ -12,7 +14,7 @@ export function detectTheme(): Theme {
   try {
     const q = new URLSearchParams(globalThis.location?.search ?? '').get('theme');
     if (isTheme(q)) return q;
-    const saved = globalThis.localStorage?.getItem(THEME_STORAGE_KEY);
+    const saved = globalThis.localStorage?.getItem(THEME_STORAGE_KEY) ?? globalThis.localStorage?.getItem(LEGACY_THEME_STORAGE_KEY);
     if (isTheme(saved)) return saved;
   } catch {
     // storage blocked: use the default look

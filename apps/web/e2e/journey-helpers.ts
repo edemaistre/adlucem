@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page, TestInfo } from '@playwright/test';
-import type { DrawingIR } from '@gnomon/drawing';
+import type { DrawingIR } from '@adlucem/drawing';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
 import { installCatalog } from '../src/modules/install/catalog.ts';
@@ -64,15 +64,15 @@ export async function typePlace(page: Page, lat: string, lon: string, latLabel =
   await page.getByLabel(lonLabel, { exact: true }).fill(lon);
 }
 
-type GnomonWindow = { __gnomon: { store: { getRender(): { ir: DrawingIR }; getDocument(): unknown } } };
+type AdLucemWindow = { __adlucem: { store: { getRender(): { ir: DrawingIR }; getDocument(): unknown } } };
 
 /** The Drawing IR the page draws and exports from. Needs the page to be opened with ?test=1 (read-only hook). */
 export async function irOfPage(page: Page): Promise<DrawingIR> {
-  return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as GnomonWindow).__gnomon.store.getRender().ir)));
+  return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as AdLucemWindow).__adlucem.store.getRender().ir)));
 }
 
 export async function documentOfPage(page: Page): Promise<unknown> {
-  return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as GnomonWindow).__gnomon.store.getDocument())));
+  return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as AdLucemWindow).__adlucem.store.getDocument())));
 }
 
 export const PAPER_SELECT = '#paper';

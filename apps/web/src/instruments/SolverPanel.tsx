@@ -1,4 +1,4 @@
-import { batch, hemisphereOf, setPath } from '@gnomon/document';
+import { batch, hemisphereOf, setPath } from '@adlucem/document';
 import { useId } from 'react';
 import { useLocale, useT } from '../i18n/index.ts';
 import { fmtNum } from '../state/format.ts';

@@ -17,7 +17,7 @@ import {
   EOP_LAST_INSTANT,
   EOP_POLAR_FIRST_INSTANT,
   refractionRad,
-} from '@gnomon/astro';
+} from '@adlucem/astro';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const fixtureDir = join(here, '..', 'fixtures');

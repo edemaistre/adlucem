@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import type { Entity } from '@gnomon/drawing';
+import type { Entity } from '@adlucem/drawing';
 import { dxfLayerName, dxfText, exportDxf, exportDxfDetailed } from '../src/index.ts';
 import { syntheticIr } from './helpers/synthetic.ts';
 import { isAscii } from './helpers/ascii.ts';

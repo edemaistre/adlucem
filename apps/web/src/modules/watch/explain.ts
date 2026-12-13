@@ -8,8 +8,8 @@
  * itself is read from the zone with Intl, independently of the provider, so any difference left is reported as
  * 'zoneOffsetRounding' (historical offsets that are not whole minutes) instead of being hidden.
  */
-import type { DialDocument } from '@gnomon/document';
-import { createIntlTimeZoneProvider, declinationAndEotForDate, equationOfTimeSeconds, sunHourAngleRad, ut1MinusUtcSeconds, type TimeZoneProvider } from '@gnomon/astro';
+import type { DialDocument } from '@adlucem/document';
+import { createIntlTimeZoneProvider, declinationAndEotForDate, equationOfTimeSeconds, sunHourAngleRad, ut1MinusUtcSeconds, type TimeZoneProvider } from '@adlucem/astro';
 
 const DAY = 86_400;
 const D2R = Math.PI / 180;

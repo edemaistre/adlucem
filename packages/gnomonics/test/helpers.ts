@@ -1,5 +1,5 @@
 /** Test-only helpers: document builders, seeded PRNG and the independent brute-force ray-cast oracle. */
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;

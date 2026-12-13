@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { render } from '@gnomon/gnomonics';
-import type { DialDocument } from '@gnomon/document';
-import { canonicalStringify, type DrawingIR } from '@gnomon/drawing';
+import { render } from '@adlucem/gnomonics';
+import type { DialDocument } from '@adlucem/document';
+import { canonicalStringify, type DrawingIR } from '@adlucem/drawing';
 import { compareDxfToIr, parseDxf } from '../../../tools/validation/src/gate3-parsers.ts';
 import { documentOfPage, download, endScreenshot, engineOf, irOfPage, saveArtifact, typePlace, watchConsole } from './journey-helpers.ts';
 import { fresh } from './helpers.ts';

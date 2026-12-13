@@ -4,8 +4,8 @@
  * lazy chunk. Catalogue fragments are merged into the global catalogue at start.
  */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import type { DialDocument } from '@gnomon/document';
-import type { BuildInstallInfo } from '@gnomon/exporters';
+import type { DialDocument } from '@adlucem/document';
+import type { BuildInstallInfo } from '@adlucem/exporters';
 import { registerCatalog, type CatalogFragment, type TFunction } from '../i18n/index.ts';
 
 export interface ModuleViewProps {

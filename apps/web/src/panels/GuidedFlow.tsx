@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { PRESET_IDS, PRESET_LABELS, type PresetId } from '@gnomon/document';
+import { PRESET_IDS, PRESET_LABELS, type PresetId } from '@adlucem/document';
 import { CheckField, NumberField, SelectField, TextField } from '../components/fields.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
 import { applyPreset, setCasterKind, setOutlineKind } from '../state/actions.ts';

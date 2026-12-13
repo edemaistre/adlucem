@@ -1,10 +1,10 @@
 {
-  "name": "@gnomon/gnomonics",
+  "name": "@adlucem/gnomonics",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "exports": { ".": "./src/index.ts" },
   "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
-  "dependencies": { "@gnomon/astro": "workspace:*", "@gnomon/drawing": "workspace:*", "@gnomon/document": "workspace:*" }
+  "dependencies": { "@adlucem/astro": "workspace:*", "@adlucem/drawing": "workspace:*", "@adlucem/document": "workspace:*" }
 }

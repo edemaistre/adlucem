@@ -1,5 +1,5 @@
 /*
- * Gnomon service worker. Plain JavaScript, no libraries.
+ * AdLucem service worker. Plain JavaScript, no libraries.
  *
  * Precache: the production build lists its files in asset-manifest.json (written by vite.offline-plugin.ts). The worker
  * fetches that file at install time. Without it, the worker reads index.html and precaches the scripts, styles and icons that
@@ -7,7 +7,7 @@
  * resources it has loaded with {type: 'CACHE_URLS', urls}.
  *
  * Strategy: cache first for the app shell and every same-origin GET, navigation fallback to index.html, one versioned
- * cache per build ("gnomon-" plus the manifest hash), older caches deleted on activate.
+ * cache per build ("adlucem-" plus the manifest hash), older caches deleted on activate.
  *
  * The pure helpers sit in the first block and are exported for unit tests (apps/web/src/modules/offline/sw.test.ts).
  */
@@ -17,8 +17,10 @@
 /** Replaced at build time by vite.offline-plugin.ts, so that sw.js changes byte for byte whenever the build changes. */
 const BUILD_ID = '';
 
-const CACHE_PREFIX = 'gnomon-';
-const META_CACHE = 'gnomon-meta';
+const CACHE_PREFIX = 'adlucem-';
+const META_CACHE = 'adlucem-meta';
+/** Caches written before the rename to AdLucem; deleted on activate. */
+const LEGACY_PREFIX = 'gnomon-';
 const META_KEY = '__current_cache__';
 const MANIFEST_FILE = 'asset-manifest.json';
 const NEVER_CACHE = new Set(['sw.js', 'asset-manifest.json']);
@@ -99,7 +101,7 @@ function htmlAssetUrls(html, pageUrl) {
 
 /** Caches of this application that are not the current one (the meta cache is kept). */
 function staleCaches(names, current) {
-  return names.filter((n) => n.indexOf(CACHE_PREFIX) === 0 && n !== current && n !== META_CACHE);
+  return names.filter((n) => n.indexOf(LEGACY_PREFIX) === 0 || (n.indexOf(CACHE_PREFIX) === 0 && n !== current && n !== META_CACHE));
 }
 
 /** Whether the worker answers this request at all: same-origin GET, not a range request, http or https. */

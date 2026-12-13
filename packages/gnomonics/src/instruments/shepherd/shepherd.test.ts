@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkInvariants, serializeIR, type Entity } from '@gnomon/drawing';
+import { checkInvariants, serializeIR, type Entity } from '@adlucem/drawing';
 import {
   validateShepherd,
   renderShepherd,

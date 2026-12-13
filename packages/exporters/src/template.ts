@@ -1,4 +1,4 @@
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 
 export interface GnomonTemplateParams {
   /** Length of the base edge (the edge that lies on the dial face), mm. */

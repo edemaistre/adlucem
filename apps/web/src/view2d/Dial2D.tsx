@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 import { useT } from '../i18n/index.ts';
 import { useRender, useShadow, useStore, useUi } from '../state/hooks.tsx';
 import { contentBox, nearestEntity, type Box } from './geometry.ts';

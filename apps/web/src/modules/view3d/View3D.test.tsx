@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { createDocument } from '@gnomon/document';
+import { createDocument } from '@adlucem/document';
 import { View3D } from './View3D.tsx';
 import { view3dCatalog } from './catalog.ts';
 import { translatorFor } from '../types.ts';

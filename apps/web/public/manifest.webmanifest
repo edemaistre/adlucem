@@ -1,6 +1,6 @@
 {
-  "name": "Gnomon sundial design",
-  "short_name": "Gnomon",
+  "name": "AdLucem sundial design",
+  "short_name": "AdLucem",
   "description": "Design a plane sundial for any place and any wall, watch its shadow and export it at true scale. Works offline.",
   "id": "./",
   "start_url": "./",

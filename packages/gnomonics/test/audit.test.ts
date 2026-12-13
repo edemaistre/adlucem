@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '../src/index.ts';
 import { baseDoc, mulberry32 } from './helpers.ts';
-import type { DialDocument } from '@gnomon/document';
+import type { DialDocument } from '@adlucem/document';
 
 const R = Math.PI / 180;
 type V = [number, number, number];

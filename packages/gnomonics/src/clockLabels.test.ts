@@ -5,9 +5,9 @@
  * (cross-checked with Intl). Nothing of the renderer's label arithmetic is reused.
  */
 import { describe, expect, it } from 'vitest';
-import { createDocument, type DialDocument } from '@gnomon/document';
-import type { Entity } from '@gnomon/drawing';
-import { createIntlTimeZoneProvider, sunTopocentric } from '@gnomon/astro';
+import { createDocument, type DialDocument } from '@adlucem/document';
+import type { Entity } from '@adlucem/drawing';
+import { createIntlTimeZoneProvider, sunTopocentric } from '@adlucem/astro';
 import { renderDetailed } from './index.ts';
 
 type Text = Extract<Entity, { type: 'text' }>;

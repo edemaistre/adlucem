@@ -15,7 +15,7 @@ export const havePdfinfo = existsSync(`${BIN}/pdfinfo`);
 export const havePdftoppm = existsSync(`${BIN}/pdftoppm`);
 
 export function tmpFile(name: string, data: Uint8Array): { dir: string; path: string } {
-  const dir = mkdtempSync(join(scratchRoot(), 'gnomon-exp-'));
+  const dir = mkdtempSync(join(scratchRoot(), 'adlucem-exp-'));
   const path = join(dir, name);
   writeFileSync(path, data);
   return { dir, path };

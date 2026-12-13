@@ -5,8 +5,8 @@
  * vertical stick is cast along the Sun ray onto the ground plane z = 0 by a ray-plane intersection.
  */
 import { describe, expect, it } from 'vitest';
-import { checkInvariants, serializeIR } from '@gnomon/drawing';
-import { sunApparent, instantFromGregorian } from '@gnomon/astro';
+import { checkInvariants, serializeIR } from '@adlucem/drawing';
+import { sunApparent, instantFromGregorian } from '@adlucem/astro';
 import { mulberry32 } from '../../../test/helpers.ts';
 import {
   declinationAtOffset, gnomonOffsetMm, hourPoint, renderAnalemmatic, simulateShadow, stakeOutTable, tipHeightMm, tryRenderAnalemmatic, validateAnalemmatic,

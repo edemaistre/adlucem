@@ -1,5 +1,5 @@
 /** State of the light on the ring at one sun position (pure: declination and hour angle, or an instant, are arguments). */
-import { declinationAndEotForDate, sunDirectionEnu, sunHourAngleRad, type Instant } from '@gnomon/astro';
+import { declinationAndEotForDate, sunDirectionEnu, sunHourAngleRad, type Instant } from '@adlucem/astro';
 import { dot } from '../../vec.ts';
 import { ringFrame, pinholeSpot, pinholeU, rodMarkX, rodShadowInterval, sunEnu, wrapPi } from './geometry.ts';
 import { resolveParams, validateEquatorialRingParams, type EquatorialRingParams, type ParamError } from './params.ts';

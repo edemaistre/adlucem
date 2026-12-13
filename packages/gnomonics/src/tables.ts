@@ -1,6 +1,6 @@
 /** Date tables: declination and equation of time sampled over a year, with optional daylight-saving shifts. */
-import type { DialDocument } from '@gnomon/document';
-import { instantFromGregorian, sunApparent, sunLongitudeCrossing, type TimeZoneProvider } from '@gnomon/astro';
+import type { DialDocument } from '@adlucem/document';
+import { instantFromGregorian, sunApparent, sunLongitudeCrossing, type TimeZoneProvider } from '@adlucem/astro';
 import { dateSun } from './context.ts';
 
 export interface DateRow {

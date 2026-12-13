@@ -1,4 +1,4 @@
-// @gnomon/gnomonics public API. Pure functions; time is always an argument. See README.md and docs/conventions.md.
+// @adlucem/gnomonics public API. Pure functions; time is always an argument. See README.md and docs/conventions.md.
 /** @deprecated Use render(doc) and simulate(doc, instant). */
 export { horizontalDialSkeleton } from './skeleton.ts';
 export type { SkeletonDial } from './skeleton.ts';

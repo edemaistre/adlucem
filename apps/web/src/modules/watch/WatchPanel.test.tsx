@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createDocument } from '@gnomon/document';
+import { createDocument } from '@adlucem/document';
 import { WatchPanel } from './WatchPanel.tsx';
 import { watchCatalog } from './catalog.ts';
 import { explainWatchDifference } from './explain.ts';

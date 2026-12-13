@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { createDocument, wallToPlane, type DialDocument, type PresetId } from '@gnomon/document';
-import { buildInstallSheetPdfDetailed } from '@gnomon/exporters';
-import { equationOfTimeSeconds, sunHourAngleRad } from '@gnomon/astro';
+import { createDocument, wallToPlane, type DialDocument, type PresetId } from '@adlucem/document';
+import { buildInstallSheetPdfDetailed } from '@adlucem/exporters';
+import { equationOfTimeSeconds, sunHourAngleRad } from '@adlucem/astro';
 import { buildInstallInfo, styleAngleDeg } from './info.ts';
 import { localApparentNoon } from './noon.ts';
 import { installCatalog } from './catalog.ts';

@@ -1,4 +1,4 @@
-import type { DrawingIR } from '@gnomon/drawing';
+import type { DrawingIR } from '@adlucem/drawing';
 import { type CommonOptions, type ExportResult, fmtNum, selectEntities } from './common.ts';
 
 export interface CsvOptions extends CommonOptions {

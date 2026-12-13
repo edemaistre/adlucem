@@ -12,7 +12,7 @@ Vertical cylinder of radius R (axis Up). A horizontal peg of length l sticks out
 - The hour is **read at the shadow of the peg tip on that column**, at height `y = z0_k - l tan(h)`, with `sin h = sin(phi) sin(delta_k) + cos(phi) cos(delta_k) cos(H)`. The reading depends on the solar altitude only, so a morning hour and its afternoon mirror (11 and 13, 10 and 14, ...) share one line; the instrument alone does not tell morning from afternoon. Lines are labelled with both ("11-13"), noon is the lowest line. Hours are apparent solar time.
 - Hour lines drawn on the pattern join the marks of one hour on every column (straight segments between columns; only the vertices on the column axes are physical readings). Runs of valid marks are separate polylines when a mark is missing (Sun below the horizon, or off the pattern).
 - Orientation of the cylinder: `cylinderAzimuthRad` is the compass azimuth (north 0, clockwise) of the outward normal at the left edge (x = 0). The outward azimuth at arc position x is `cylinderAzimuthRad - x / R`; seen from outside the pattern x grows to the right. The reading position for column k is `cylinderAzimuthFacingSun`.
-- Declination per column: default is the mid-month (15 Jan ... 15 Dec of `year`, default 2027) apparent declination from `@gnomon/astro` (`leapCycleMean`). A column can be given any declination in [-30, 30] degrees and a vertical offset (`offsetMm`, peg hole lower than the common height z0).
+- Declination per column: default is the mid-month (15 Jan ... 15 Dec of `year`, default 2027) apparent declination from `@adlucem/astro` (`leapCycleMean`). A column can be given any declination in [-30, 30] degrees and a vertical offset (`offsetMm`, peg hole lower than the common height z0).
 
 ## Layers
 

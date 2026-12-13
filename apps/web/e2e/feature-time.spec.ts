@@ -65,7 +65,7 @@ test.describe('time scrubber, date, now and play', () => {
   test('play the day advances the shadow and pauses; play the year advances the date', async ({ page }) => {
     await fresh(page);
     await scrubTo(page, Date.UTC(2026, 5, 21, 4, 0, 0));
-    const read = async () => page.evaluate(() => (window as unknown as { __gnomon: { store: { getTime(): { instantMs: number } } } }).__gnomon.store.getTime().instantMs);
+    const read = async () => page.evaluate(() => (window as unknown as { __adlucem: { store: { getTime(): { instantMs: number } } } }).__adlucem.store.getTime().instantMs);
     const t0 = await read();
     await page.getByRole('button', { name: 'Play the day' }).click();
     await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();

@@ -10,8 +10,8 @@ import {
   planTiles,
   type Paper,
   type PdfLabels,
-} from '@gnomon/exporters';
-import type { DrawingIR } from '@gnomon/drawing';
+} from '@adlucem/exporters';
+import type { DrawingIR } from '@adlucem/drawing';
 import { translatePlural, useLocale, useT, type TFunction } from '../i18n/index.ts';
 import { buildInstallInfo } from '../state/modules.ts';
 import { useDoc, useRenderNow, useStore, useTime } from '../state/hooks.tsx';

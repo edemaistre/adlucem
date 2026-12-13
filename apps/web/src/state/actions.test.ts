@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDocument, planeToWall, validateDocument } from '@gnomon/document';
+import { createDocument, planeToWall, validateDocument } from '@adlucem/document';
 import { applyPreset, setCasterKind, setOutlineKind, setPlaceCoordinate, setReclination, setWallDeclination, wallAnglesOf, addFrame, outlineSize } from './actions.ts';
 import { AppStore } from './store.ts';
 

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildContext, closedFormCentre, closedFormNodus, declinationSampler, equivalentLocation, litHourAngles, litTanDeclination, nodusShadow, render, renderDetailed, sunPlane, shadowPoint } from './index.ts';
 import { baseDoc, mulberry32 } from '../test/helpers.ts';
-import type { Entity } from '@gnomon/drawing';
+import type { Entity } from '@adlucem/drawing';
 
 const D2R = Math.PI / 180;
 

@@ -1,6 +1,6 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
-import { getPath, type DialDocument } from '@gnomon/document';
-import type { ShadowState } from '@gnomon/gnomonics';
+import { getPath, type DialDocument } from '@adlucem/document';
+import type { ShadowState } from '@adlucem/gnomonics';
 import { AppStore, type RenderState, type TimeState, type UiState } from './store.ts';
 
 const StoreContext = createContext<AppStore | null>(null);

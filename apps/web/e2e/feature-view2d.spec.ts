@@ -95,7 +95,7 @@ test.describe('live 2D view', () => {
     test.skip(browserName !== 'chromium', 'timing is measured on Chromium');
     await fresh(page);
     const res = await page.evaluate(async () => {
-      const g = (window as unknown as { __gnomon: { store: { set(p: string, v: number, o: { coalesceKey: string }): unknown; flushFrame(): void } } }).__gnomon;
+      const g = (window as unknown as { __adlucem: { store: { set(p: string, v: number, o: { coalesceKey: string }): unknown; flushFrame(): void } } }).__adlucem;
       const dial = document.querySelector('[data-testid=dial]')!;
       const times: number[] = [];
       for (let i = 0; i < 120; i++) {

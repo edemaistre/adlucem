@@ -1,0 +1,114 @@
+{
+  "schema": "gnomon.dial",
+  "version": 1,
+  "caster": {
+    "footMm": [
+      0,
+      0
+    ],
+    "kind": "polarStyle",
+    "nodusAlongStyleMm": 90,
+    "standOffMm": 0
+  },
+  "layout": {
+    "border": {
+      "enabled": true,
+      "offsetMm": 6
+    },
+    "frames": [],
+    "language": "en",
+    "numerals": {
+      "enabled": true,
+      "heightMm": 15,
+      "style": "roman"
+    }
+  },
+  "lines": {
+    "altitude": {
+      "enabled": false,
+      "valuesDeg": []
+    },
+    "analemmas": {
+      "branches": "full",
+      "enabled": false,
+      "hours": [
+        12
+      ]
+    },
+    "azimuth": {
+      "enabled": false,
+      "valuesDeg": []
+    },
+    "babylonian": {
+      "enabled": false
+    },
+    "declination": {
+      "enabled": true,
+      "sets": [
+        "solstices",
+        "equinoxes"
+      ]
+    },
+    "furniture": {
+      "centreMark": true,
+      "nodusFoot": true,
+      "styleOutline": false,
+      "substyleLine": true
+    },
+    "horizon": {
+      "enabled": false
+    },
+    "hours": {
+      "enabled": true,
+      "firstHour": 5,
+      "lastHour": 19,
+      "longitudeCorrected": false,
+      "stepMinutes": 30
+    },
+    "italian": {
+      "enabled": false
+    },
+    "noonMark": {
+      "enabled": false
+    },
+    "noonOtherPlace": {
+      "enabled": false,
+      "longitudeDeg": 0
+    },
+    "sidereal": {
+      "enabled": false
+    },
+    "unequal": {
+      "enabled": false
+    }
+  },
+  "meta": {
+    "title": "Horizontal dial, Lyon"
+  },
+  "outline": {
+    "centerMm": [
+      0,
+      60
+    ],
+    "heightMm": 300,
+    "kind": "rect",
+    "widthMm": 300
+  },
+  "place": {
+    "latitudeDeg": 45.76,
+    "longitudeDeg": 4.84,
+    "name": "Lyon",
+    "timeZone": "Europe/Paris"
+  },
+  "plane": {
+    "normalAzimuthDeg": 180,
+    "rotationDeg": 0,
+    "tiltDeg": 0
+  },
+  "time": {
+    "basis": "apparent",
+    "daylightSaving": false,
+    "epochYear": 2026,
+    "leapCycleMean": false
+  }
+}

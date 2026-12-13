@@ -1,4 +1,4 @@
-import type { DrawingIR, Entity } from '@gnomon/drawing';
+import type { DrawingIR, Entity } from '@adlucem/drawing';
 
 /** mulberry32: small seeded PRNG for tests. */
 export function prng(seed: number): () => number {

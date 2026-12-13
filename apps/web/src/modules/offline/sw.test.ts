@@ -40,7 +40,7 @@ describe('sw.js pure helpers', () => {
     expect(h.hashString('abc')).toBe(h.hashString('abc'));
     expect(h.hashString('abc')).not.toBe(h.hashString('abd'));
     expect(h.hashString('')).toBe('811c9dc5');
-    expect(h.cacheNameFor('v1')).toBe('gnomon-v1');
+    expect(h.cacheNameFor('v1')).toBe('adlucem-v1');
   });
 
   it('takes the version from the manifest, else from the sorted file list', () => {
@@ -60,9 +60,9 @@ describe('sw.js pure helpers', () => {
   });
 
   it('respects a sub-path scope', () => {
-    const urls = h.manifestUrls({ files: ['assets/a.js'] }, 'http://x.test/gnomon/');
-    expect(urls).toContain('http://x.test/gnomon/assets/a.js');
-    expect(urls).toContain('http://x.test/gnomon/index.html');
+    const urls = h.manifestUrls({ files: ['assets/a.js'] }, 'http://x.test/adlucem/');
+    expect(urls).toContain('http://x.test/adlucem/assets/a.js');
+    expect(urls).toContain('http://x.test/adlucem/index.html');
   });
 
   it('finds scripts, styles, preloads and icons in index.html, same-origin only', () => {
@@ -74,8 +74,12 @@ describe('sw.js pure helpers', () => {
   });
 
   it('deletes only older caches of this application and keeps the current and the meta cache', () => {
-    expect(h.staleCaches(['gnomon-old', 'gnomon-new', 'gnomon-meta', 'other-app', 'workbox-x'], 'gnomon-new')).toEqual(['gnomon-old']);
-    expect(h.staleCaches(['gnomon-a'], null)).toEqual(['gnomon-a']);
+    expect(h.staleCaches(['adlucem-old', 'adlucem-new', 'adlucem-meta', 'other-app', 'workbox-x'], 'adlucem-new')).toEqual(['adlucem-old']);
+    expect(h.staleCaches(['adlucem-a'], null)).toEqual(['adlucem-a']);
+  });
+
+  it('also deletes the caches written under the former name Gnomon, meta cache included', () => {
+    expect(h.staleCaches(['gnomon-v1', 'gnomon-meta', 'adlucem-new', 'adlucem-meta'], 'adlucem-new')).toEqual(['gnomon-v1', 'gnomon-meta']);
   });
 
   it('answers only same-origin GET requests that are not range requests', () => {
@@ -104,7 +108,7 @@ describe('sw.js pure helpers', () => {
 
 describe('vite.offline-plugin', () => {
   function fixture(): string {
-    const dir = mkdtempSync(join(scratchRoot(), 'gnomon-offline-'));
+    const dir = mkdtempSync(join(scratchRoot(), 'adlucem-offline-'));
     mkdirSync(join(dir, 'assets'));
     writeFileSync(join(dir, 'index.html'), '<html></html>');
     writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)');

@@ -4,8 +4,8 @@
  * radians inside the kernel, millimetres on the drawing, y up. Wires and the outline are given in DRAWING axes
  * (the plate axes turned by `rotationDeg`), like the casters of the Dial Document.
  */
-import type { OutlineSpec } from '@gnomon/document';
-import { ASTRO_VALIDATED_FROM_YEAR, ASTRO_VALIDATED_TO_YEAR } from '@gnomon/astro';
+import type { OutlineSpec } from '@adlucem/document';
+import { ASTRO_VALIDATED_FROM_YEAR, ASTRO_VALIDATED_TO_YEAR } from '@adlucem/astro';
 
 export interface BifilarWire {
   /** Plate point (mm, drawing axes) directly below the wire: the wire footprint passes through it. */

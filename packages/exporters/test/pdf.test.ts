@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DrawingIR } from '@gnomon/drawing';
+import type { DrawingIR } from '@adlucem/drawing';
 import { RULER_TAG, exportPdf, exportPdfDetailed, PAPER_SIZES } from '../src/index.ts';
 import { syntheticIr } from './helpers/synthetic.ts';
 import { pageList, readObjects, ptToMm, winAnsiToUnicode } from './helpers/parse-pdf.ts';

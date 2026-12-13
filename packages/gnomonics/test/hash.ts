@@ -1,6 +1,6 @@
 /** Prints the SHA-256 of the canonical serialisation of a fixed dial: used to prove determinism across processes. */
 import { createHash } from 'node:crypto';
-import { serializeIR } from '@gnomon/drawing';
+import { serializeIR } from '@adlucem/drawing';
 import { render } from '../src/index.ts';
 import { fullDoc } from './helpers.ts';
 

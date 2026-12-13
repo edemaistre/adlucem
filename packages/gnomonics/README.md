@@ -1,11 +1,11 @@
-# @gnomon/gnomonics
+# @adlucem/gnomonics
 
-Plane-dial kernel. Pure TypeScript, no clock, no randomness, no host API. Angles are radians inside, degrees and millimetres at the Dial Document boundary (`@gnomon/document`). Every convention is in `docs/conventions.md`; read sections 3 to 7 first.
+Plane-dial kernel. Pure TypeScript, no clock, no randomness, no host API. Angles are radians inside, degrees and millimetres at the Dial Document boundary (`@adlucem/document`). Every convention is in `docs/conventions.md`; read sections 3 to 7 first.
 
 ## API
 
 ```ts
-import { render, renderDetailed, simulate } from '@gnomon/gnomonics';
+import { render, renderDetailed, simulate } from '@adlucem/gnomonics';
 
 render(doc: DialDocument, opts?: RenderOptions): DrawingIR          // all line families, clipped, with provenance
 renderDetailed(doc, opts?): { ir, info }                              // plus dial centre, style height, substyle, numeral anchors
@@ -43,4 +43,4 @@ Not implemented: reading edges and noon gap of a style with physical thickness (
 
 ## Tests
 
-`pnpm exec vitest run packages/gnomonics packages/drawing`. The 100,000 dial comparison is `src/generalVsClosed.gate.test.ts`, the timing test is `src/perf.gate.test.ts` (baseline in `bench/baseline.json`, re-record with `RECORD_BENCH=1` only when a kernel change legitimately moves it; coverage runs set `GNOMON_SKIP_BENCH_GUARD=1`).
+`pnpm exec vitest run packages/gnomonics packages/drawing`. The 100,000 dial comparison is `src/generalVsClosed.gate.test.ts`, the timing test is `src/perf.gate.test.ts` (baseline in `bench/baseline.json`, re-record with `RECORD_BENCH=1` only when a kernel change legitimately moves it; coverage runs set `ADLUCEM_SKIP_BENCH_GUARD=1`).

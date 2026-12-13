@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { removePath, type JsonValue } from '@gnomon/document';
+import { removePath, type JsonValue } from '@adlucem/document';
 import { useT } from '../i18n/index.ts';
 import { useDocValue, useStore } from '../state/hooks.tsx';
 import { formatFieldNumber, parseNumber } from '../state/parsers.ts';

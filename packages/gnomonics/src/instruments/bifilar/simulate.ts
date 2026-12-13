@@ -1,6 +1,6 @@
 /** simulateBifilar(params, instant): the state of the two wire shadows and of their crossing at one instant (pure; time is an argument). */
-import { equationOfTimeSeconds, sunDirectionEnu, sunHourAngleRad } from '@gnomon/astro';
-import { regionBounds } from '@gnomon/drawing';
+import { equationOfTimeSeconds, sunDirectionEnu, sunHourAngleRad } from '@adlucem/astro';
+import { regionBounds } from '@adlucem/drawing';
 import { LIT_EPS, toPlane } from '../../frames.ts';
 import { outlineRegion } from '../../render.ts';
 import { R2D, dot } from '../../vec.ts';

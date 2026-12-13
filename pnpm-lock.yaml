@@ -65,19 +65,19 @@ importers:
 
   apps/web:
     dependencies:
-      '@gnomon/astro':
+      '@adlucem/astro':
         specifier: workspace:*
         version: link:../../packages/astro
-      '@gnomon/document':
+      '@adlucem/document':
         specifier: workspace:*
         version: link:../../packages/document
-      '@gnomon/drawing':
+      '@adlucem/drawing':
         specifier: workspace:*
         version: link:../../packages/drawing
-      '@gnomon/exporters':
+      '@adlucem/exporters':
         specifier: workspace:*
         version: link:../../packages/exporters
-      '@gnomon/gnomonics':
+      '@adlucem/gnomonics':
         specifier: workspace:*
         version: link:../../packages/gnomonics
       react:
@@ -98,7 +98,7 @@ importers:
 
   packages/document:
     dependencies:
-      '@gnomon/astro':
+      '@adlucem/astro':
         specifier: workspace:*
         version: link:../astro
       fflate:
@@ -109,7 +109,7 @@ importers:
 
   packages/exporters:
     dependencies:
-      '@gnomon/drawing':
+      '@adlucem/drawing':
         specifier: workspace:*
         version: link:../drawing
       fflate:
@@ -118,13 +118,13 @@ importers:
 
   packages/gnomonics:
     dependencies:
-      '@gnomon/astro':
+      '@adlucem/astro':
         specifier: workspace:*
         version: link:../astro
-      '@gnomon/document':
+      '@adlucem/document':
         specifier: workspace:*
         version: link:../document
-      '@gnomon/drawing':
+      '@adlucem/drawing':
         specifier: workspace:*
         version: link:../drawing
 
@@ -132,10 +132,10 @@ importers:
 
   tools/validation:
     dependencies:
-      '@gnomon/astro':
+      '@adlucem/astro':
         specifier: workspace:*
         version: link:../../packages/astro
-      '@gnomon/gnomonics':
+      '@adlucem/gnomonics':
         specifier: workspace:*
         version: link:../../packages/gnomonics
 

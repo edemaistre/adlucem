@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { decodeShare } from '@gnomon/document';
+import { decodeShare } from '@adlucem/document';
 import { App } from './App.tsx';
 import { initI18n, setLocale, setRtl, registerCatalog } from './i18n/index.ts';
 import { StoreProvider } from './state/hooks.tsx';
@@ -32,7 +32,7 @@ if (/^#g\d+\./.test(hash)) {
 window.addEventListener('pagehide', () => store.flushAutosave());
 
 if (new URLSearchParams(location.search).has('test')) {
-  (window as unknown as Record<string, unknown>)['__gnomon'] = { store, setLocale, setRtl, registerCatalog };
+  (window as unknown as Record<string, unknown>)['__adlucem'] = { store, setLocale, setRtl, registerCatalog };
 }
 
 createRoot(document.getElementById('root')!).render(

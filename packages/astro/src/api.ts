@@ -1,5 +1,5 @@
 /**
- * Public contract of @gnomon/astro used by the other packages (conventions.md sections 1 to 4).
+ * Public contract of @adlucem/astro used by the other packages (conventions.md sections 1 to 4).
  * Signatures and units are frozen: radians, Instant = ms since the Unix epoch on the UTC scale, equation of time in seconds (apparent minus mean).
  * Bodies run on the Phase 1 kernel: VSOP87D Sun, IAU 2000B nutation, delta T model (see deltat.ts and docs/error-budget.md).
  */

@@ -5,7 +5,7 @@
  * 3D point x' U + y' V (plus z n for a height), so the kernel works in (U, V, n) everywhere and the
  * rotation never changes the physics.
  */
-import type { PlaneSpec } from '@gnomon/document';
+import type { PlaneSpec } from '@adlucem/document';
 import { D2R, cross, dot, type V3 } from './vec.ts';
 
 export interface PlaneFrame {

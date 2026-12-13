@@ -14,7 +14,7 @@ import {
   type JsonValue,
   type OutlineSpec,
   type PresetId,
-} from '@gnomon/document';
+} from '@adlucem/document';
 import type { AppStore, EditResult } from './store.ts';
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;

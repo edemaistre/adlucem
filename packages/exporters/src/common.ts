@@ -1,4 +1,4 @@
-import type { DrawingIR, Entity, Layer } from '@gnomon/drawing';
+import type { DrawingIR, Entity, Layer } from '@adlucem/drawing';
 import { textWidthMm } from './pdf/font.ts';
 
 /** Canonical layer order. Layers outside this list (added later by the drawing package) follow, in first-seen order. */

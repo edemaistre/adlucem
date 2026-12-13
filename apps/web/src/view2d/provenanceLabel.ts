@@ -1,4 +1,4 @@
-import type { Entity } from '@gnomon/drawing';
+import type { Entity } from '@adlucem/drawing';
 import { intlTag, type Locale, type TFunction } from '../i18n/index.ts';
 
 const ENGLISH_SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];

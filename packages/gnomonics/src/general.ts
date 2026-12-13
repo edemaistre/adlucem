@@ -4,7 +4,7 @@
  *
  * Time never enters: callers give (declination, hour angle) or a sun direction.
  */
-import { sunDirectionFromHourAngle } from '@gnomon/astro';
+import { sunDirectionFromHourAngle } from '@adlucem/astro';
 import { LIT_EPS, toPlane } from './frames.ts';
 import type { DialContext } from './context.ts';
 import type { V2, V3 } from './vec.ts';

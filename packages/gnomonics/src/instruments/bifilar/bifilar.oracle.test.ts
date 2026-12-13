@@ -2,8 +2,8 @@
  * Oracle tests of the horizontal bifilar dial (see oracle.ts for the method). Tolerance: 1e-9 of the dial size (the larger side of the plate).
  */
 import { describe, expect, it } from 'vitest';
-import { declinationAndEotForDate } from '@gnomon/astro';
-import { checkInvariants, pointInRegion, regionBounds, serializeIR, type ClipRegion, type Entity } from '@gnomon/drawing';
+import { declinationAndEotForDate } from '@adlucem/astro';
+import { checkInvariants, pointInRegion, regionBounds, serializeIR, type ClipRegion, type Entity } from '@adlucem/drawing';
 import { outlineRegion } from '../../render.ts';
 import {
   buildGeom, classicalBifilar, classicalHourLineAngle, crossingAt, equalSpacingHeightRatio, hourCentre, renderBifilar, renderBifilarDetailed, resolveBifilar,

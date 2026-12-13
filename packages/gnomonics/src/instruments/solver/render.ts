@@ -1,6 +1,6 @@
 /** Drawing IR of the solver (millimetres, y up, plane axes u and v) and the shadow simulation for an estimated plane. */
-import { sunDirectionEnu, sunHourAngleRad } from '@gnomon/astro';
-import type { DrawingIR, Entity, Layer, Provenance } from '@gnomon/drawing';
+import { sunDirectionEnu, sunHourAngleRad } from '@adlucem/astro';
+import type { DrawingIR, Entity, Layer, Provenance } from '@adlucem/drawing';
 import { LIT_EPS, isSunlit, planeFrame, toPlane } from '../../frames.ts';
 import { shadowPoint } from '../../general.ts';
 import { D2R, R2D, dot, type V3 } from '../../vec.ts';
