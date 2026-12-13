@@ -23,11 +23,6 @@ export const fr: Record<keyof typeof en, string> = {
   'lang.label': 'Langue',
   'lang.en': 'English',
   'lang.fr': 'Français',
-  'theme.label': 'Aspect',
-  'theme.default': 'Par défaut',
-  'theme.drafting': 'Épure',
-  'theme.stone': 'Pierre',
-  'theme.studio': 'Atelier',
 
   'notice.restoreFailed': 'Le document enregistré n\'a pas pu être lu et a été mis de côté. Un nouveau document a été créé.',
   'notice.shareFailed': 'Le lien partagé n\'a pas pu être ouvert. Il a peut-être été tronqué à la copie. Demandez le lien à nouveau, ou ouvrez un fichier .adlucem.json enregistré depuis Documents.',
@@ -417,7 +412,7 @@ export const fr: Record<keyof typeof en, string> = {
   'docs.created': 'Nouveau cadran créé.',
   'docs.gallery': 'Galerie d\'exemples',
   'docs.openExample': 'Ouvrir l\'exemple : {title}',
-  'docs.openExampleShort': 'Ouvrir cet exemple',
+  'docs.openExampleShort': 'Ouvrir l\'exemple',
 
   'guided.stepsNav': 'Étapes',
   'guided.stepOf': 'Étape {n} sur {total}',

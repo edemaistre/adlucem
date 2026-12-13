@@ -1,0 +1,96 @@
+/* dial.css: the dial on screen (sheet, toolbar, layer chips, d-* drawing classes), the 3D view and the dial-and-watch gap.
+   Tokens: tokens.css. Components: components.css. Colours are never written here: every colour is a token. */
+
+/* ---------- Dial view ---------- */
+.view2d { display: flex; flex-direction: column; flex: 1 1 auto; min-inline-size: 0; min-block-size: 0; background: var(--canvas); }
+.dial-toolbar:empty { display: none; }
+.dial-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; }
+.dial-linename { display: inline-block; min-inline-size: 5.5rem; max-inline-size: 12rem; padding-inline: 6px; font-size: 12px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dial-zoomvalue { min-inline-size: 4.5ch; padding-inline: 4px; font-size: 12px; text-align: center; white-space: nowrap; }
+.dial-divider { height: 16px; margin-inline: 2px; }
+[dir="rtl"] .dial-flip .gn-ic { transform: scaleX(-1); }
+
+/* The stage is a size container: the sheet is a square that fits both the width and the height left, up to --sheet-max (540 px at 100 %). */
+.dial-stage { position: relative; flex: 1 1 min(70vh, 640px); min-block-size: 320px; container-type: size; display: grid; place-items: center; padding: 4px 24px 8px; outline-offset: -2px; }
+.dial-sheet { inline-size: min(100cqw, 100cqh, var(--sheet-max)); aspect-ratio: 1 / 1; overflow: hidden; position: relative; }
+/* An instrument drawing has the shape of the instrument (a pattern laid flat can be much wider than high): it uses the whole stage. */
+.view2d--source .dial-sheet { inline-size: 100cqw; block-size: 100cqh; aspect-ratio: auto; }
+.dial-sheet > svg { display: block; inline-size: 100%; block-size: 100%; cursor: grab; touch-action: none; }
+.dial-sheet > svg:active { cursor: grabbing; }
+
+.dial-layers-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; padding: 8px 16px 14px; }
+.dial-layers-list { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.dial-layers-list .gn-toggle[data-layer="analemma"] .gn-sw { border-top-style: dotted; }
+.dial-layers-list .gn-toggle[data-layer="construction"] .gn-sw { border-top-style: dashed; }
+.dial-size { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.dial-note { padding: 0 16px 12px; text-align: center; margin: 0; }
+
+.render-error { position: absolute; inset-inline: 16px; inset-block-start: 8px; z-index: 2; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: var(--r-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--danger), var(--shadow-2); font-size: 12px; line-height: 1.45; color: var(--ink); }
+.render-error > .gn-ic { color: var(--danger); margin-block-start: 1px; }
+
+/* Provenance of the entity under the pointer: a flat card on the stage. */
+.prov-card { position: absolute; inset-inline-start: 16px; inset-block-end: 12px; z-index: 1; max-inline-size: min(22rem, 90%); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); box-shadow: var(--shadow-2); font-size: 12px; line-height: 1.45; pointer-events: none; }
+.prov-card strong { font-weight: 600; }
+.prov-card dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+.prov-card dl > div { display: contents; }
+.prov-card dt { color: var(--ink-3); }
+.prov-card dd { margin: 0; color: var(--ink); }
+
+/* ---------- Drawing classes (d-*, components.css) on screen ----------
+   Widths are drawing units (millimetres) and scale with the zoom. --minw (set on the svg) is 1.3 screen pixels in drawing units: a line never gets thinner than that. */
+.dial .d-cut { stroke-width: max(1px, var(--minw, 0px)); }
+.dial .d-cut.dial-open { fill: none; }
+.dial .d-engrave { stroke-width: max(.5px, var(--minw, 0px)); }
+.dial .d-hour { stroke-width: max(.8px, var(--minw, 0px)); }
+.dial .d-half { stroke-width: max(.45px, var(--minw, 0px)); }
+.dial .d-decl { stroke-width: max(.9px, var(--minw, 0px)); }
+.dial .d-mark { stroke-width: max(.5px, var(--minw, 0px)); }
+.dial .d-shadow { stroke-width: max(2.2px, calc(var(--minw, 0px) * 1.7)); }
+.dial .d-nodus { stroke-width: max(1.2px, var(--minw, 0px)); }
+/* The kernel puts the text baseline on its anchor point (as the exports do): the kit's central baseline is not used. The halo is .444 em (4 on the kit's 9). */
+.dial .d-text { dominant-baseline: auto; stroke-width: .444em; }
+/* Analemmas: the declination colour in a dotted pattern, 1.7 screen pixels wide at any zoom. */
+.dial .dial-analemma { stroke-width: calc(var(--minw, 0px) * 1.3); stroke-dasharray: .01px calc(var(--minw, 0px) * 4); stroke-linecap: round; }
+.dial .dial-highlight { fill: none; stroke: var(--focus); }
+
+/* ---------- 3D view (modules/view3d) ---------- */
+.v3d { display: flex; flex-direction: column; flex: 1 1 auto; min-inline-size: 0; min-block-size: 0; background: var(--canvas); }
+.v3d-stage { position: relative; flex: 1 1 min(70vh, 640px); min-block-size: 320px; overflow: hidden; outline-offset: -2px; }
+.v3d-canvas { position: absolute; inset: 0; }
+.v3d-tools { position: absolute; inset-block-start: 12px; inset-inline-end: 16px; }
+.v3d-status { position: absolute; inset-block-start: 12px; inset-inline-start: 16px; margin: 0; }
+.v3d-pulse { inline-size: 7px; block-size: 7px; border-radius: 50%; }
+.v3d-fallback { margin: 24px; max-inline-size: 40rem; }
+.v3d-actions { padding: 0 24px 8px; }
+.v3d-info { display: flex; flex-direction: column; gap: 4px; padding: 10px 24px 14px; background: var(--surface); border-block-start: 1px solid var(--line); }
+.v3d-info p { margin: 0; }
+.v3d-state { font-size: 13px; line-height: 1.5; }
+
+/* ---------- Dial and watch gap (modules/watch) ---------- */
+.watch { display: flex; flex-direction: column; gap: 16px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; padding: 24px; }
+.watch > * { margin: 0; }
+.watch-title { margin: 0; }
+.watch-gap { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.watch-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.watch-total > .gn-over { flex: 1 0 100%; }
+.watch-total-value { font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
+.watch-bar { display: flex; align-items: stretch; inline-size: 100%; block-size: 10px; border-radius: 5px; overflow: hidden; background: var(--well); }
+.watch-half { display: flex; min-inline-size: 0; block-size: 100%; }
+.watch-half--before { justify-content: flex-end; }
+.watch-centre { inline-size: 2px; flex: 0 0 2px; background: var(--ink); }
+.watch-seg { block-size: 100%; border-inline-end: 1px solid var(--surface); }
+.watch-seg:last-child { border-inline-end: 0; }
+.watch-seg[data-part="longitude"], .watch-swatch[data-part="longitude"] { background: var(--sun); }
+.watch-seg[data-part="equationOfTime"], .watch-swatch[data-part="equationOfTime"] { background: var(--sky); }
+.watch-seg[data-part="daylightSaving"], .watch-swatch[data-part="daylightSaving"] { background: var(--ink-2); }
+.watch-seg[data-part="zoneOffsetRounding"], .watch-swatch[data-part="zoneOffsetRounding"] { background: var(--ink-3); }
+.watch-note { margin: 0; }
+.watch-rows { list-style: none; margin: 4px 0 0; padding: 0; }
+.watch-row { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 12px 0; border-block-start: 1px solid var(--line); }
+.watch-swatch { inline-size: 10px; block-size: 10px; margin-block-start: 5px; border-radius: 2px; }
+.watch-rowbody { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.watch-rowhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.watch-rowtitle { font-size: 13px; font-weight: 600; }
+.watch-rowvalue { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.watch-sentence { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.watch-formula { margin: 0; }

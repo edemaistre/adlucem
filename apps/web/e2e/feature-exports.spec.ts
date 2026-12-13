@@ -11,7 +11,7 @@ const pageCount = (pdf: Buffer): number => (pdf.toString('latin1').match(/\/Type
 
 async function openExport(page: Page): Promise<void> {
   await expert(page);
-  await page.getByRole('tab', { name: 'Export' }).click();
+  await page.getByTestId('open-export').click();
 }
 
 test.describe('exports panel', () => {
@@ -19,7 +19,7 @@ test.describe('exports panel', () => {
     const errs = collectErrors(page);
     await fresh(page);
     await expert(page);
-    await page.getByRole('tab', { name: 'Layout' }).click();
+    await page.getByTestId('rail-layout').click();
     await field(page, 'Dial title').fill('Cadran de Lyon: test');
     await openExport(page);
     const svg = await download(page, 'export-svg');
@@ -108,9 +108,9 @@ test.describe('exports panel', () => {
   test('a polar style that cannot make a template says so and disables the buttons', async ({ page }) => {
     await fresh(page);
     await expert(page);
-    await page.getByRole('tab', { name: 'Place' }).click();
+    await page.getByTestId('rail-place').click();
     await page.getByLabel('Latitude', { exact: true }).fill('0');
-    await page.getByRole('tab', { name: 'Export' }).click();
+    await page.getByTestId('open-export').click();
     await expect(page.getByTestId('export-template')).toBeDisabled();
     await expect(page.getByText(/available for a polar style with a style height between/)).toBeVisible();
   });

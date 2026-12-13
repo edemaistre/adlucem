@@ -5,6 +5,14 @@ import type { Page, TestInfo } from '@playwright/test';
 import type { DrawingIR } from '@adlucem/drawing';
 import { en } from '../src/i18n/en.ts';
 import { fr } from '../src/i18n/fr.ts';
+import { enFoundation } from '../src/i18n/en.foundation.ts';
+import { frFoundation } from '../src/i18n/fr.foundation.ts';
+import { enShell } from '../src/i18n/en.shell.ts';
+import { frShell } from '../src/i18n/fr.shell.ts';
+import { enGuided } from '../src/i18n/en.guided.ts';
+import { frGuided } from '../src/i18n/fr.guided.ts';
+import { enDial } from '../src/i18n/en.dial.ts';
+import { frDial } from '../src/i18n/fr.dial.ts';
 import { installCatalog } from '../src/modules/install/catalog.ts';
 import { view3dCatalog } from '../src/modules/view3d/catalog.ts';
 import { watchCatalog } from '../src/modules/watch/catalog.ts';
@@ -80,8 +88,8 @@ export const PAPER_SELECT = '#paper';
 // ----------------------------------------------------------------------------------------------------- language checks
 
 const catalogue = {
-  en: { ...en, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>,
-  fr: { ...fr, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>,
+  en: { ...en, ...enFoundation, ...enShell, ...enGuided, ...enDial, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>,
+  fr: { ...fr, ...frFoundation, ...frShell, ...frGuided, ...frDial, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>,
 };
 
 export const T = (lang: 'en' | 'fr', key: string, vars: Record<string, string | number> = {}): string =>
@@ -126,6 +134,8 @@ export async function visibleUiStrings(page: Page): Promise<string[]> {
 }
 
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Visible strings are read with runs of white space (no-break and narrow no-break spaces included) collapsed to one space, so catalogue values are compared the same way. */
+const flat = (s: string): string => s.replace(/\s+/g, ' ');
 
 /**
  * English catalogue values (with their {placeholders} as wildcards) that differ from the French value of the same key.
@@ -133,8 +143,9 @@ const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  */
 export function englishPatterns(): { key: string; en: string; whole: RegExp; part: RegExp | null }[] {
   const out: { key: string; en: string; whole: RegExp; part: RegExp | null }[] = [];
-  for (const [key, value] of Object.entries(catalogue.en)) {
-    if (catalogue.fr[key] === value) continue;
+  for (const [key, raw] of Object.entries(catalogue.en)) {
+    const value = flat(raw);
+    if (flat(catalogue.fr[key] ?? '') === value) continue;
     const pat = value.split(/\{\w+\}/).map(escapeRe).join('.+?');
     out.push({ key, en: value, whole: new RegExp(`^${pat}$`), part: value.replace(/\{\w+\}/g, '').trim().length >= 10 ? new RegExp(pat) : null });
   }
@@ -142,7 +153,7 @@ export function englishPatterns(): { key: string; en: string; whole: RegExp; par
 }
 
 const PATTERNS = englishPatterns();
-const FRENCH_WHOLE = Object.values(catalogue.fr).map((v) => new RegExp(`^${v.split(/\{\w+\}/).map(escapeRe).join('.+?')}$`));
+const FRENCH_WHOLE = Object.values(catalogue.fr).map((v) => new RegExp(`^${flat(v).split(/\{\w+\}/).map(escapeRe).join('.+?')}$`));
 
 /** Visible strings that are an English catalogue string where the French catalogue has a different one. A text that is a French catalogue value is French. */
 export function englishLeaks(strings: string[]): string[] {

@@ -22,7 +22,7 @@ test('J2 declining wall dial with analemmas and daylight-saving numerals to DXF'
   // the wall declination field of the orientation panel (from the south, west positive)
   await page.locator('input[id^="decl-"]').fill('25');
   await page.getByTestId('step-lines').click();
-  await expect(page.getByTestId('step-title')).toContainText('Lines');
+  await expect(page.getByTestId('step-title')).toContainText('Which lines should the dial carry?');
   await page.locator('[data-path="lines.analemmas.enabled"]').check();
   await page.locator('[data-path="time.basis"]').selectOption('civil');
   await page.locator('[data-path="time.daylightSaving"]').check();

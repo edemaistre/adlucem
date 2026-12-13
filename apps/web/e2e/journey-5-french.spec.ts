@@ -42,7 +42,7 @@ test('J5 the whole flow in French, start screen to PDF', async ({ page }, info) 
   for (let i = 0; i < STEPS.length; i++) {
     const id = STEPS[i]!;
     if (i > 0) await page.getByTestId(`step-${id}`).click();
-    await expect(page.getByTestId('step-title')).toHaveText(`${T('fr', 'guided.stepOf', { n: i + 1, total: STEPS.length })}: ${T('fr', `guided.step.${id}`)}`);
+    await expect(page.getByTestId('step-title')).toHaveText(`${T('fr', 'guided.stepOf', { n: i + 1, total: STEPS.length })}. ${T('fr', `guided.q.${id}`)}`);
     await expect(page.getByText(T('fr', `guided.intro.${id}`), { exact: true })).toBeVisible();
     if (i < STEPS.length - 1) await expect(page.getByTestId('step-next')).toHaveText(T('fr', 'guided.next', { name: T('fr', `guided.step.${STEPS[i + 1]!}`) }));
     await expect(page.getByTestId('step-back')).toHaveText(T('fr', 'guided.back'));
@@ -72,21 +72,23 @@ test('J5 the whole flow in French, start screen to PDF', async ({ page }, info) 
 
   // views and dialogs reached from the same screens
   for (const tab of ['3d', 'watch', '2d'] as const) {
-    await page.getByRole('tab', { name: T('fr', `view.tab.${tab}`), exact: true }).click();
+    await page.getByTestId(`view-${tab}`).click();
     if (tab === '3d') await page.locator('canvas').or(page.getByText(T('fr', 'view.3dNoWebgl'))).first().waitFor({ timeout: 15_000 });
     counted += await frenchOnly(page, `view ${tab}`, leaks);
   }
   // the provenance card of a line (kernel labels are English; the application words them again in French)
   for (let k = 0; k < 4; k++) await page.getByRole('button', { name: T('fr', 'view.nextLine'), exact: true }).click();
   counted += await frenchOnly(page, 'provenance card', leaks);
+  await page.getByTestId('document-menu').click();
   await page.getByTestId('open-documents').click();
   counted += await frenchOnly(page, 'documents dialog', leaks);
   await page.keyboard.press('Escape');
+  await page.getByTestId('document-menu').click();
   await page.getByTestId('open-about').click();
   counted += await frenchOnly(page, 'about dialog', leaks);
   await page.keyboard.press('Escape');
   await page.getByTestId('mode-expert').click();
-  for (const tab of await page.getByRole('tab').all()) {
+  for (const tab of await page.locator('.gn-railitem').all()) {
     await tab.click();
     counted += await frenchOnly(page, `expert tab ${(await tab.textContent()) ?? ''}`, leaks);
   }

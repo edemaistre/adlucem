@@ -10,7 +10,7 @@ test.describe('state, expert panel and place input', () => {
     const errs = collectErrors(page);
     await fresh(page);
     await expert(page);
-    await page.getByRole('tab', { name: 'Wall or plane' }).click();
+    await page.getByTestId('rail-plane').click();
     const tilt = field(page, 'Tilt from the horizontal');
     await tilt.fill('200');
     await expect(page.getByRole('alert').filter({ hasText: /Not accepted/ })).toBeVisible();
@@ -45,7 +45,7 @@ test.describe('state, expert panel and place input', () => {
   test('undo and redo through buttons and keyboard, coalesced typing is one step', async ({ page }) => {
     await fresh(page);
     await expert(page);
-    await page.getByRole('tab', { name: 'Wall or plane' }).click();
+    await page.getByTestId('rail-plane').click();
     const rot = field(page, 'Rotation of the drawing');
     await expect(page.getByTestId('undo')).toBeDisabled();
     await rot.focus();
@@ -137,7 +137,7 @@ test.describe('state, expert panel and place input', () => {
   test('wall orientation helper: bearing, declination and reclination stay consistent', async ({ page }) => {
     await fresh(page);
     await expert(page);
-    await page.getByRole('tab', { name: 'Wall or plane' }).click();
+    await page.getByTestId('rail-plane').click();
     await field(page, 'Wall declination (from south, west positive)').fill('30');
     let d = await docOf(page);
     expect(d.plane.normalAzimuthDeg).toBe(210);
@@ -150,9 +150,9 @@ test.describe('state, expert panel and place input', () => {
     await expect(field(page, 'Wall declination (from south, west positive)')).toHaveValue('-90');
     await expect(page.locator('svg.topview')).toBeVisible();
     // southern hemisphere uses the other rule
-    await page.getByRole('tab', { name: 'Place' }).click();
+    await page.getByTestId('rail-place').click();
     await field(page, 'Latitude').fill('34 S');
-    await page.getByRole('tab', { name: 'Wall or plane' }).click();
+    await page.getByTestId('rail-plane').click();
     await expect(field(page, 'Wall declination (from north, east positive)')).toHaveValue('90');
   });
 
@@ -171,11 +171,11 @@ test.describe('state, expert panel and place input', () => {
     const ctx = await browser.newContext({ locale: 'en-US', timezoneId: 'Europe/Paris' });
     const page = await ctx.newPage();
     const errs = collectErrors(page);
-    await page.addInitScript(() => localStorage.setItem('gnomon.doc.v1', '{"schema":"gnomon.dial","version":1,"place":42'));
+    await page.addInitScript(() => localStorage.setItem('adlucem.doc.v1', '{"schema":"gnomon.dial","version":1,"place":42'));
     await page.goto('/?test=1');
     await page.getByTestId('dial').waitFor();
     await expect(page.getByTestId('notice')).toContainText('could not be read');
-    expect(await page.evaluate(() => localStorage.getItem('gnomon.doc.v1.rejected'))).toContain('"place":42');
+    expect(await page.evaluate(() => localStorage.getItem('adlucem.doc.v1.rejected'))).toContain('"place":42');
     expect(errs).toEqual([]);
     await ctx.close();
   });

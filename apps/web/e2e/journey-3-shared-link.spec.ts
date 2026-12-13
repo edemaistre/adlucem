@@ -13,7 +13,7 @@ import { fresh } from './helpers.ts';
  */
 async function exportBoth(page: Page): Promise<{ svg: Buffer; dxf: Buffer }> {
   await page.getByTestId('mode-expert').click();
-  await page.getByRole('tab', { name: 'Export' }).click();
+  await page.getByTestId('open-export').click();
   const svg = await download(page, 'export-svg');
   const dxf = await download(page, 'export-dxf');
   return { svg: svg.bytes, dxf: dxf.bytes };
@@ -68,9 +68,10 @@ test('J3 a shared link reproduces an identical Drawing IR and identical exports'
   await page.locator('[data-path="layout.numerals.enabled"]').check();
 
   // copy the share link
+  await page.getByTestId('document-menu').click();
   await page.getByTestId('open-documents').click();
   const link = await page.getByTestId('share-url').inputValue();
-  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:4173\/#g1\./);
+  expect(link.startsWith(`${new URL(page.url()).origin}/#g1.`)).toBe(true);
   await page.getByTestId('copy-link').click();
   await expect(page.getByTestId('copy-link')).toHaveText('Copied');
   if (engine === 'chromium') expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
@@ -93,7 +94,7 @@ test('J3 a shared link reproduces an identical Drawing IR and identical exports'
   // C: the link exactly as copied, no hook
   const c = await openLink(browser, baseURL, link, false);
   await expect(c.page.getByTestId('notice')).toContainText('shared link is open');
-  await expect(c.page.locator('[data-path="meta.title"]').or(c.page.getByRole('tab', { name: 'Layout' }))).toBeVisible();
+  await expect(c.page.locator('[data-path="meta.title"]').or(c.page.getByTestId('rail-layout'))).toBeVisible();
   const filesC = await exportBoth(c.page);
   await c.close();
 

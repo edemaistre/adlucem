@@ -2,6 +2,14 @@
 import { useSyncExternalStore } from 'react';
 import { en } from './en.ts';
 import { fr } from './fr.ts';
+import { enFoundation } from './en.foundation.ts';
+import { frFoundation } from './fr.foundation.ts';
+import { enShell } from './en.shell.ts';
+import { frShell } from './fr.shell.ts';
+import { enGuided } from './en.guided.ts';
+import { frGuided } from './fr.guided.ts';
+import { enDial } from './en.dial.ts';
+import { frDial } from './fr.dial.ts';
 import { pseudoize } from './pseudo.ts';
 
 export type Locale = 'en' | 'fr' | 'en-XA';
@@ -21,7 +29,21 @@ export const LOCALE_STORAGE_KEY = 'adlucem.locale';
 /** Key used before the rename to AdLucem; read when the new key is missing. */
 const LEGACY_LOCALE_STORAGE_KEY = 'gnomon.locale';
 
-const dictionaries: Record<'en' | 'fr', Record<string, string>> = { en: { ...en }, fr: { ...fr } };
+/**
+ * Keys added by area live in their own files so that agents never edit the same file: foundation (base components, theme), shell, guided, dial.
+ * Each pair must carry the same keys and none may collide with the core table (i18n.test.ts checks both).
+ */
+export const AREA_CATALOGS = {
+  foundation: { en: enFoundation, fr: frFoundation },
+  shell: { en: enShell, fr: frShell },
+  guided: { en: enGuided, fr: frGuided },
+  dial: { en: enDial, fr: frDial },
+} as const;
+
+const dictionaries: Record<'en' | 'fr', Record<string, string>> = {
+  en: { ...en, ...enFoundation, ...enShell, ...enGuided, ...enDial },
+  fr: { ...fr, ...frFoundation, ...frShell, ...frGuided, ...frDial },
+};
 const pseudoCache = new Map<string, string>();
 
 /** Merge a catalogue fragment exported by a module. Existing keys are kept (modules cannot override the core). */

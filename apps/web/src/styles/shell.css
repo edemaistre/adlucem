@@ -1,0 +1,197 @@
+/* shell.css: top bar, rail, panel, drawing toolbar and stage, time bar, menus, Documents, About and Export dialogs, small widths (shell agent).
+   Tokens only (tokens.css), components in components.css. Logical properties so the layout mirrors under dir="rtl". Transitions: colour, opacity, thumb position, 150 ms at most.
+   Layout, 1440 x 900: top bar 52, rail 92, panel 320, drawing toolbar 60, layers 50 (drawn by the dial), time bar about 118.
+   The window never scrolls in Expert mode: only the panel body (and the stage when it is shorter than its content) does. */
+
+/* ---------- Frame ---------- */
+.gn-app { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: var(--bg); }
+.gn-main { position: relative; flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: var(--rail-w) var(--inspector-w) minmax(0, 1fr); --rail-h: 66px; }
+.gn-guided-host { flex: 1 1 auto; min-height: 0; overflow: auto; outline: none; }
+
+/* ---------- Top bar (52 px; it is also the title bar of the desktop wrapper) ---------- */
+.gn-topbar { position: relative; z-index: 30; flex: none; display: flex; align-items: center; gap: 10px; height: var(--topbar-h); padding-block: 0; padding-inline-start: calc(14px + var(--titlebar-inset-left)); padding-inline-end: calc(14px + var(--titlebar-inset-right)); background: var(--surface); border-block-end: 1px solid var(--line); -webkit-app-region: drag; app-region: drag; }
+.gn-topbar :is(button, select, input, a, .gn-menuwrap, .gn-langbtn, [role='group']) { -webkit-app-region: no-drag; app-region: no-drag; }
+.gn-topbar__brand { display: flex; align-items: center; gap: 9px; padding-inline-end: 4px; flex: none; }
+.gn-topbar__name { font-size: 14px; font-weight: 600; letter-spacing: -.01em; line-height: 1; }
+.gn-topbar__doc { padding: 0 8px; gap: 6px; min-width: 0; max-width: 340px; }
+.gn-topbar__docname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.gn-topbar__docplace { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-weight: 400; }
+.gn-topbar__mode { flex: 1 1 0; display: flex; justify-content: center; min-width: 0; }
+.gn-topbar__actions { flex: none; display: flex; align-items: center; gap: 4px; }
+.gn-topbar__actions > .gn-btn--secondary, .gn-topbar__actions > .gn-tipwrap > .gn-btn--secondary, .gn-topbar__actions > .gn-btn--primary { margin-inline-start: 4px; }
+.gn-topbar__more { display: none; }
+.gn-langbtn { position: relative; gap: 2px; padding: 0 6px 0 10px; font-weight: 500; cursor: pointer; }
+.gn-langbtn > span { font-family: var(--font-mono); font-size: 12px; }
+.gn-langbtn__select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none; border: 0; background: transparent; }
+.gn-langbtn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Menus (document, theme, phone menu) ---------- */
+.gn-menuwrap { position: relative; display: inline-flex; min-width: 0; }
+.gn-menu { position: absolute; z-index: 50; inset-block-start: calc(100% + 6px); inset-inline-start: 0; min-width: 210px; max-width: min(320px, 92vw); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.gn-menu--end { inset-inline-start: auto; inset-inline-end: 0; }
+.gn-menuitem { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: var(--r-1); background: transparent; color: var(--ink); font-size: 13px; font-weight: 500; text-align: start; white-space: nowrap; transition: background-color var(--dur); }
+.gn-menuitem:hover, .gn-menuitem:focus-visible { background: var(--hover); }
+.gn-menuitem:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.gn-menuitem__mark { display: inline-flex; width: 16px; flex: none; }
+.gn-menuitem__label { flex: 1 1 auto; }
+.gn-menuitem__detail { color: var(--ink-3); font-weight: 400; font-size: 12px; }
+@media (pointer: coarse) { .gn-menuitem { min-height: 44px; } }
+
+/* ---------- Rail (92 px, one column) ---------- */
+.gn-railhost { min-height: 0; overflow-y: auto; padding: 12px 8px; background: var(--bg); border-inline-end: 1px solid var(--line); }
+.gn-rail { display: flex; flex-direction: column; gap: 4px; }
+.gn-railitem { overflow-wrap: anywhere; hyphens: auto; }
+.gn-railitem > span { display: block; max-width: 100%; }
+
+/* ---------- Panel (320 px) ---------- */
+.gn-panel { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); border-inline-end: 1px solid var(--line); }
+.gn-panelwrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.gn-panel__head { flex: none; padding: 20px 20px 14px; display: flex; flex-direction: column; gap: 4px; }
+.gn-panel__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 20px 20px; outline: none; display: flex; flex-direction: column; gap: 16px; }
+.gn-panel__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 20px; border-block-start: 1px solid var(--line); }
+.gn-panel__sum { min-width: 0; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.gn-panel__close { display: none; position: absolute; inset-block-start: 14px; inset-inline-end: 12px; z-index: 2; }
+.gn-panel__body > .panel-section { display: flex; flex-direction: column; gap: 16px; }
+.gn-scrim { display: none; }
+/* Fields of hosted content (instruments, solver) keep the 16 px rhythm they had; the sections written for the shell space themselves with gap. */
+.gn-panel__body :where(.gn-field, .gn-check-field, .field) { margin-block-end: 16px; }
+.gn-stage__view :where(.gn-field, .gn-check-field, .field) { margin-block-end: 16px; }
+:is(.panel-section, .gn-set, .gn-pair, .gn-triple, .gn-docs__block, .gn-exports, .gn-kept) :where(.gn-field, .gn-check-field, .field) { margin-block-end: 0; }
+.gn-set { display: flex; flex-direction: column; gap: 16px; min-width: 0; margin: 0; padding: 16px 0 0; border: 0; border-block-start: 1px solid var(--line); }
+.gn-set > .gn-over { margin: 0; }
+.gn-set--nested { padding: 12px; border: 1px solid var(--line); border-radius: var(--r-2); }
+.gn-more > summary { cursor: pointer; font-size: 12px; font-weight: 500; color: var(--ink-2); }
+.gn-more[open] > summary { margin-block-end: 6px; }
+.gn-more > p { margin: 0; }
+.gn-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.gn-triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.gn-pair--action { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+.gn-triple--action { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; }
+.gn-geo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.gn-geo > .gn-hint { margin: 0; }
+.gn-tz-current { font-size: 12px; color: var(--ink-2); margin: 0; }
+.gn-listbox { height: auto; padding: 4px; }
+.gn-listbox option { padding: 3px 6px; }
+
+/* ---------- Stage: drawing toolbar (60 px), view, layers (drawn by the dial), time bar ---------- */
+.gn-stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--canvas); outline: none; }
+.gn-stage__inner { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.gn-stage__tools { flex: none; height: 60px; display: flex; align-items: center; gap: 12px; padding: 0 20px; }
+.gn-stage__slot { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gn-stage__view { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0 20px 12px; }
+/* The dial fits the height left (a longer French time bar shrinks the sheet instead of scrolling the view). */
+.gn-stage__view[data-view='2d'] { display: flex; flex-direction: column; }
+.gn-stage__view[data-view='instruments'], .gn-stage__view[data-view='solver'] { padding-block-start: 16px; }
+
+/* ---------- Time bar ---------- */
+.gn-timebar { flex: none; background: var(--surface); border-block-start: 1px solid var(--line); padding: 12px 20px 10px; }
+.gn-timebar__row { display: flex; align-items: center; gap: 16px; }
+.gn-datebtn { position: relative; flex: none; cursor: pointer; padding: 0 12px; }
+.gn-datebtn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gn-datebtn__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.gn-timebar__clock { flex: none; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.gn-timebar__big { font-size: 22px; line-height: 1.1; font-weight: 500; }
+.gn-timebar__zone { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gn-daybar { position: relative; flex: 1 1 200px; min-width: 140px; }
+.gn-daybar__track { position: absolute; inset-inline: 0; inset-block-start: 6px; height: 8px; border-radius: 4px; background: var(--line-strong); overflow: hidden; }
+.gn-daybar__band { position: absolute; inset-block: 0; background: var(--sun); opacity: .45; }
+.gn-daybar .gn-range { position: relative; }
+.gn-daybar__scale { display: flex; justify-content: space-between; margin-block-start: 3px; font-size: 11px; color: var(--ink-3); }
+.gn-timebar__buttons { flex: none; display: flex; align-items: center; gap: 8px; }
+.gn-timebar__buttons .gn-btn[aria-pressed='true'] { background: var(--well); }
+.gn-timebar__buttons .gn-btn.is-now[aria-pressed='true'] { background: var(--sun-soft); color: var(--sun-ink); border-color: var(--sun-soft); }
+.gn-timebar__toggle { display: none; margin-block-start: 8px; }
+.gn-timebar__toggle[aria-expanded='true'] .gn-ic { transform: rotate(180deg); }
+.gn-readouts { display: flex; flex-wrap: wrap; gap: 8px 0; margin: 10px 0 0; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
+.gn-readouts > .gn-readout { padding-inline: 12px; border-inline-start: 1px solid var(--line); gap: 2px; }
+.gn-readouts > .gn-readout:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.gn-readouts .gn-readout > dt { font-size: 11px; color: var(--ink-3); }
+.gn-readouts .gn-readout > dd { margin: 0; font-size: 13px; font-weight: 500; color: var(--ink); }
+.gn-readouts .gn-readout.is-live > dd { color: var(--sun-ink); }
+.gn-readout--shadow { white-space: normal; max-width: 14rem; }
+.gn-readout--shadow > dd { font-family: var(--font-ui); }
+
+/* ---------- Documents, About, Export dialogs ---------- */
+.gn-docs { display: flex; flex-direction: column; gap: 20px; }
+.gn-docs__block { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.gn-docs__block + .gn-docs__block { padding-block-start: 20px; border-block-start: 1px solid var(--line); }
+.gn-docs__block > .gn-over, .gn-docs__block > p { margin: 0; }
+.gn-kept-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-2); }
+.gn-kept { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; }
+.gn-kept + .gn-kept { border-block-start: 1px solid var(--line); }
+.gn-kept--edit { flex-direction: column; align-items: stretch; }
+.gn-kept--edit > p { margin: 0; }
+.gn-kept__text { display: flex; flex-direction: column; min-width: 0; }
+.gn-kept__name { font-weight: 500; overflow-wrap: anywhere; }
+.gn-kept__text > .gn-hint { margin: 0; }
+.gn-kept__actions { flex: none; display: flex; align-items: center; gap: 4px; }
+.gn-errlist { margin: 6px 0 0; padding-inline-start: 18px; }
+.gn-errlist code { font-family: var(--font-mono); font-size: 12px; }
+.gn-gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 12px; }
+.gn-gallery > li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
+.gn-gallery > li > h4, .gn-gallery > li > p { margin: 0; }
+.gn-exports { display: flex; flex-direction: column; gap: 20px; }
+.gn-exports__formats { gap: 8px; }
+.gn-about { display: flex; flex-direction: column; gap: 20px; }
+.gn-about__brand { display: flex; align-items: center; gap: 10px; }
+.gn-about section { display: flex; flex-direction: column; gap: 8px; }
+.gn-about section > * { margin: 0; }
+.gn-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-2); }
+.gn-table { width: 100%; font-size: 12px; }
+.gn-table th, .gn-table td { padding: 8px 10px; text-align: start; border-block-end: 1px solid var(--line); overflow-wrap: normal; }
+.gn-table tbody tr:last-child > * { border-block-end: 0; }
+.gn-table thead th { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.gn-table tbody th { font-weight: 500; }
+.gn-dialog__body .gn-callout > div > p { margin: 0; }
+
+/* ---------- Notice bar (the app-wide message under the top bar) ---------- */
+.gn-app > .notice { flex: none; }
+
+/* ---------- Below 1100 px: the panel is a drawer over the drawing, opened by the rail ---------- */
+@media (max-width: 1099.98px) {
+  .gn-main { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
+  .gn-panel { display: none; position: absolute; inset-block: 0; inset-inline-start: var(--rail-w); z-index: 20; width: min(var(--inspector-w), calc(100% - var(--rail-w))); box-shadow: var(--shadow-2); }
+  .gn-main[data-drawer='true'] .gn-panel { display: flex; }
+  .gn-main[data-drawer='true'] .gn-scrim { display: block; position: absolute; inset: 0; z-index: 15; background: var(--scrim); }
+  .gn-panel__close { display: inline-flex; }
+  .gn-panel__head { padding-inline-end: 52px; }
+  .gn-timebar__row { flex-wrap: wrap; gap: 10px 16px; }
+  .gn-daybar { order: 5; flex-basis: 100%; }
+}
+@media (max-width: 899.98px) {
+  .gn-topbar { gap: 8px; }
+  .gn-topbar__name, .gn-topbar__docplace { display: none; }
+  .gn-topbar__brand { padding-inline-end: 0; }
+}
+
+/* ---------- Below 720 px: bottom rail, reduced top bar, readouts in a disclosure ---------- */
+@media (max-width: 719.98px) {
+  .gn-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .gn-railhost { grid-row: 2; padding: 6px 8px; overflow-x: auto; overflow-y: hidden; border-inline-end: 0; border-block-start: 1px solid var(--line); }
+  .gn-rail { flex-direction: row; }
+  .gn-railitem { flex: 0 0 76px; min-height: 52px; }
+  .gn-stage { grid-row: 1; }
+  .gn-panel { inset-inline: 0; inset-block-end: var(--rail-h); width: auto; }
+  .gn-main[data-drawer='true'] .gn-scrim { inset-block-end: var(--rail-h); }
+  .gn-topbar__rule, .gn-topbar__mode, .gn-topbar__actions { display: none; }
+  .gn-topbar__more { display: inline-flex; }
+  .gn-topbar__doc { flex: 1 1 auto; justify-content: space-between; max-width: none; }
+  .gn-topbar__docname { flex: 1 1 auto; text-align: start; }
+  .gn-topbar__docplace { display: none; }
+  .gn-menu { max-width: calc(100vw - 16px); }
+  .gn-stage__tools { padding: 0 12px; height: 52px; overflow-x: auto; }
+  .gn-stage__view { padding: 0 12px 8px; }
+  .gn-timebar { padding: 8px 12px; }
+  .gn-timebar__buttons { display: none; }
+  .gn-timebar__toggle { display: inline-flex; }
+  .gn-readouts { display: none; }
+  .gn-readouts[data-open='true'] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .gn-readouts[data-open='true'] > .gn-readout { padding: 0; border: 0; }
+  .gn-readout--shadow { max-width: none; grid-column: 1 / -1; }
+  .gn-pair--action { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Tables hosted in the 320 px panel (instruments) wrap their cells instead of widening the column. */
+.gn-panel__body table { width: 100%; table-layout: fixed; }
+.gn-panel__body th, .gn-panel__body td { overflow-wrap: anywhere; padding-inline: 4px; }
+.gn-panel__body .gn-btn { max-width: 100%; white-space: normal; height: auto; min-height: var(--h-control); padding-block: 4px; text-align: center; }

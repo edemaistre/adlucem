@@ -3,9 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>AdLucem</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script>
+      /* Sets data-theme before the first paint. Same rules as src/theme.ts: ?theme=light|dark|system, else the stored adlucem.theme, else the system setting. */
+      (function () {
+        try {
+          var c = new URLSearchParams(location.search).get('theme');
+          if (c !== 'light' && c !== 'dark' && c !== 'system') c = localStorage.getItem('adlucem.theme');
+          if (c !== 'light' && c !== 'dark') c = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', c);
+          document.documentElement.style.colorScheme = c;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

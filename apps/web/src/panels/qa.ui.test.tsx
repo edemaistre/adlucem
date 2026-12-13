@@ -89,22 +89,25 @@ describe('time readout', () => {
 });
 
 describe('dial drawing', () => {
-  it('numerals carry a white halo so hour lines do not run through them', () => {
+  it('numerals carry a halo in the paper colour so hour lines do not run through them (d-text class, stroke painted under the fill)', () => {
     mount(createDocument({ preset: 'horizontal', place, epochYear: 2026 }), <Dial2D />);
     const text = host.querySelector('[data-testid=dial] text')!;
     expect(text.getAttribute('paint-order')).toBe('stroke');
-    expect(text.getAttribute('stroke')).toBe('#fff');
-    expect(Number(text.getAttribute('stroke-width'))).toBeGreaterThan(1);
+    expect(text.getAttribute('class')).toContain('d-text');
+    // The halo colour and width are in the d-text class (stroke var(--paper), .444 em): the markup carries no literal colour.
+    expect(text.getAttribute('stroke')).toBeNull();
   });
-  it('analemmas have their own colour, different from the declination lines, and the toolbar shows a swatch for each layer', () => {
+  it('analemmas are drawn in a different pattern from the declination lines, and the legend shows a swatch for each layer', () => {
     const doc = createDocument({ preset: 'horizontal', place, epochYear: 2026 });
     doc.lines.analemmas.enabled = true;
     mount(doc, <Dial2D />);
-    const stroke = (sel: string): string => host.querySelector(`[data-testid=dial] ${sel}`)!.getAttribute('stroke')!;
-    const analemma = stroke('[data-eid^=analemma]');
-    const decl = stroke('[data-eid^=decl-]');
+    const cls = (sel: string): string => host.querySelector(`[data-testid=dial] ${sel}`)!.getAttribute('class')!;
+    const analemma = cls('[data-eid^=analemma]');
+    const decl = cls('[data-eid^=decl-]');
     expect(analemma).not.toBe(decl);
-    expect(host.querySelectorAll('.layers .swatch').length).toBeGreaterThanOrEqual(6);
+    expect(analemma).toContain('dial-analemma');
+    expect(decl).not.toContain('dial-analemma');
+    expect(host.querySelectorAll('.dial-layers-list .gn-toggle .gn-sw').length).toBeGreaterThanOrEqual(6);
   });
   it('a dial with no centre explains why the hour lines are parallel', () => {
     mount(createDocument({ preset: 'polar', place, epochYear: 2026 }), <Dial2D />);

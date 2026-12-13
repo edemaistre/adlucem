@@ -1,18 +1,20 @@
-import { useEffect } from 'react';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { InstrumentsStage, SolverStage } from './instruments/lazy.tsx';
 import { Dialog } from './components/Dialog.tsx';
-import { PUBLIC_LOCALES, setLocale, useLocale, useT, type Locale } from './i18n/index.ts';
+import { ToastProvider } from './components/Toast.tsx';
+import { useT } from './i18n/index.ts';
 import { AboutDialog } from './panels/AboutDialog.tsx';
 import { DocumentsPanel } from './panels/DocumentsPanel.tsx';
-import { ExpertPanel } from './panels/ExpertPanel.tsx';
+import { ExpertPanel, ExpertRail } from './panels/ExpertPanel.tsx';
+import { ExportsPanel } from './panels/ExportsPanel.tsx';
+import { TopBar } from './panels/TopBar.tsx';
+import { Button } from './components/Button.tsx';
 import { GuidedFlow } from './panels/GuidedFlow.tsx';
 import { NoticeBar } from './panels/Notice.tsx';
 import { TimeBar } from './panels/TimeBar.tsx';
 import { ViewTabs } from './panels/ViewTabs.tsx';
-import { THEMES, setTheme, useTheme, type Theme } from './theme.ts';
 import { useClock } from './state/clock.ts';
-import { useCanUndoRedo, useStore, useUi } from './state/hooks.tsx';
+import { useExportDialog, useStore, useUi } from './state/hooks.tsx';
 
 function useUndoShortcuts(): void {
   const store = useStore();
@@ -35,103 +37,79 @@ function useUndoShortcuts(): void {
   }, [store]);
 }
 
-function Header() {
-  const t = useT();
-  const store = useStore();
-  const ui = useUi();
-  const locale = useLocale();
-  const theme = useTheme();
-  const { canUndo, canRedo } = useCanUndoRedo();
+export function App() {
   return (
-    <header className="app-header">
-      <div className="brand">
-        <span className="brand-mark" aria-hidden="true" />
-        <h1>{t('app.title')}</h1>
-        <p className="tagline">{t('app.tagline')}</p>
-      </div>
-      <div className="header-actions">
-        <div className="mode" role="group" aria-label={t('mode.label')}>
-          <button type="button" aria-pressed={ui.mode === 'guided'} onClick={() => store.setUi({ mode: 'guided' })} data-testid="mode-guided">
-            {t('mode.guided')}
-          </button>
-          <button type="button" aria-pressed={ui.mode === 'expert'} onClick={() => store.setUi({ mode: 'expert' })} data-testid="mode-expert">
-            {t('mode.expert')}
-          </button>
-        </div>
-        <button type="button" onClick={() => store.undo()} disabled={!canUndo} data-testid="undo" title={t('history.undoHint')}>
-          {t('history.undo')}
-        </button>
-        <button type="button" onClick={() => store.redo()} disabled={!canRedo} data-testid="redo" title={t('history.redoHint')}>
-          {t('history.redo')}
-        </button>
-        <button type="button" onClick={() => store.setUi({ dialog: 'documents' })} data-testid="open-documents">
-          {t('docs.button')}
-        </button>
-        <button type="button" onClick={() => store.setUi({ dialog: 'about' })} data-testid="open-about">
-          {t('about.open')}
-        </button>
-        <div className="field inline-field theme-field">
-          <label htmlFor="theme" className="field-label">{t('theme.label')}</label>
-          <select id="theme" value={theme} onChange={(e) => setTheme(e.target.value as Theme)} data-testid="theme">
-            {THEMES.map((n) => (
-              <option key={n} value={n}>
-                {t(`theme.${n}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field inline-field">
-          <label htmlFor="locale" className="field-label">{t('lang.label')}</label>
-          <select id="locale" value={locale} onChange={(e) => setLocale(e.target.value as Locale)} data-testid="locale">
-            {PUBLIC_LOCALES.map((l) => (
-              <option key={l} value={l}>
-                {t(`lang.${l}`)}
-              </option>
-            ))}
-            {!PUBLIC_LOCALES.includes(locale) ? <option value={locale}>{locale}</option> : null}
-          </select>
-        </div>
-      </div>
-    </header>
+    <ToastProvider>
+      <Shell />
+    </ToastProvider>
   );
 }
 
-export function App() {
+function Shell() {
   const t = useT();
   const store = useStore();
   const ui = useUi();
+  const exportDialog = useExportDialog();
+  const [drawer, setDrawer] = useState(false);
   useClock();
   useUndoShortcuts();
-  const stage = ui.mode === 'expert' && (ui.expertTab === 'instruments' || ui.expertTab === 'solver') ? ui.expertTab : null;
+  const expert = ui.mode === 'expert';
+  const stage = expert && (ui.expertTab === 'instruments' || ui.expertTab === 'solver') ? ui.expertTab : null;
+  // Below 1100 px the panel is a drawer over the drawing: the rail opens it, Escape or the scrim closes it. It is always shown above 1100 px (CSS).
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) setDrawer(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
   return (
-    <>
+    <div className="gn-app" data-mode={ui.mode}>
       <a className="skip-link" href="#main">
         {t('app.skip')}
       </a>
-      <Header />
+      <TopBar />
       <NoticeBar />
-      <div className="layout">
-        <aside className="controls" aria-label={t('app.controls')}>
-          {ui.mode === 'guided' ? <GuidedFlow /> : <ExpertPanel />}
-        </aside>
-        <main id="main" tabIndex={-1} className="stage" aria-label={t('app.stage')}>
-          {stage === null ? (
-            <ViewTabs />
-          ) : (
-            <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
-              {stage === 'instruments' ? <InstrumentsStage /> : <SolverStage />}
-            </Suspense>
-          )}
+      {expert ? (
+        <div className="gn-main" data-drawer={drawer}>
+          <div className="gn-railhost" onClick={() => setDrawer(true)}>
+            <ExpertRail />
+          </div>
+          <aside className="gn-panel" aria-label={t('app.controls')}>
+            <Button sm iconOnly icon="close" className="gn-panel__close" aria-label={t('common.close')} onClick={() => setDrawer(false)} />
+            <ExpertPanel />
+          </aside>
+          <div className="gn-scrim" aria-hidden="true" onClick={() => setDrawer(false)} />
+          <main id="main" tabIndex={-1} className="gn-stage" aria-label={t('app.stage')}>
+            {stage === null ? (
+              <>
+                <ViewTabs />
+                <TimeBar />
+              </>
+            ) : (
+              <div className="gn-stage__inner">
+                <div className="gn-stage__view" data-view={stage}>
+                  <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
+                    {stage === 'instruments' ? <InstrumentsStage /> : <SolverStage />}
+                  </Suspense>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      ) : (
+        <main id="main" tabIndex={-1} className="gn-guided-host" aria-label={t('app.controls')}>
+          <GuidedFlow />
         </main>
-        {stage === null ? <TimeBar /> : null}
-      </div>
-      <footer className="app-footer">
-        <small>{t('app.footer')}</small>
-      </footer>
+      )}
       <AboutDialog open={ui.dialog === 'about'} onClose={() => store.setUi({ dialog: null })} />
       <Dialog open={ui.dialog === 'documents'} onClose={() => store.setUi({ dialog: null })} title={t('docs.title')} wide>
         <DocumentsPanel onDone={() => store.setUi({ dialog: null })} />
       </Dialog>
-    </>
+      <Dialog open={exportDialog.open} onClose={() => exportDialog.setOpen(false)} title={t('shell.exportTitle')} wide>
+        <ExportsPanel primary />
+      </Dialog>
+    </div>
   );
 }

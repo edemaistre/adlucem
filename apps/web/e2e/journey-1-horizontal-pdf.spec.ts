@@ -20,15 +20,15 @@ test('J1 horizontal dial for Lyon to tiled PDFs on A4 and A3, true scale', async
   await typePlace(page, '45.764 N', '4.8357 E');
   await page.getByLabel('Place name', { exact: true }).fill('Lyon');
   await page.getByTestId('step-next').click();
-  await expect(page.getByTestId('step-title')).toContainText('Wall or plane');
+  await expect(page.getByTestId('step-title')).toContainText('What will the dial be fixed on?');
   await page.getByTestId('preset-horizontal').check();
   await page.getByTestId('step-next').click();
-  await expect(page.getByTestId('step-title')).toContainText('Size and shape');
+  await expect(page.getByTestId('step-title')).toContainText('What size and shape should the plate be?');
   // a dial larger than one sheet, so that tiling is exercised
   await page.locator('[data-path="outline.widthMm"]').fill('520');
   await page.locator('[data-path="outline.heightMm"]').fill('380');
   await page.getByTestId('step-export').click();
-  await expect(page.getByTestId('step-title')).toContainText('Export');
+  await expect(page.getByTestId('step-title')).toContainText('Ready to print?');
 
   const doc = (await documentOfPage(page)) as DialDocument;
   expect(doc.plane.tiltDeg).toBe(0);

@@ -6,7 +6,7 @@
 import {
   AmbientLight, BufferGeometry, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Group, Line, LineBasicMaterial, LineLoop,
   LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D, PCFShadowMap, PerspectiveCamera, Scene,
-  Shape, ShapeGeometry, SphereGeometry, Vector2, Vector3, WebGLRenderer, DoubleSide,
+  Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, DoubleSide,
 } from 'three';
 import { enuToThree, type SceneDescription, type V3 } from './scene.ts';
 import { orbitFromDirection, orbitPosition, orbitRotate, orbitZoom, wheelZoomFactor, type OrbitState } from './orbit.ts';
@@ -21,6 +21,8 @@ export interface Engine {
   canvas: HTMLCanvasElement;
   setScene(scene: SceneDescription): void;
   setMarkers(on: boolean): void;
+  /** Read the colour tokens again (after a theme change) and redraw. */
+  refreshTheme(): void;
   resetView(): void;
   rotate(dxPx: number, dyPx: number): void;
   zoom(factor: number): void;
@@ -31,10 +33,54 @@ export interface Engine {
   dispose(): void;
 }
 
-const TONE: Record<string, string> = { ink: '#222222', accent: '#b3261e', muted: '#8a8a8a' };
-const BACKGROUND = '#f3f1ea';
-const PLATE = '#e6dfc9';
-const STYLE = '#4c5560';
+/**
+ * Colours come from the design tokens of the page (styles/tokens.css), read from the computed style of the root element, never written here.
+ * They are read again when the theme changes (Engine.refreshTheme), so the view follows light, dark and system live.
+ */
+const TOKEN_OF_TONE: Record<string, string> = { ink: '--d-hour', accent: '--d-decl', muted: '--d-mark' };
+
+interface Palette {
+  background: Color;
+  plate: Color;
+  outline: Color;
+  tone: Record<string, Color>;
+  gnomon: Color;
+  tip: Color;
+  ray: Color;
+  sun: Color;
+  /** Light colours: neutral ambient, and a direct light warmed a little towards the sun token. */
+  ambient: Color;
+  direct: Color;
+}
+
+/** Resolve a token to a THREE.Color through a probe element, so aliases (var(--x)) and any CSS colour syntax work. */
+function readPalette(host: HTMLElement): Palette {
+  const probe = document.createElement('span');
+  probe.style.display = 'none';
+  host.appendChild(probe);
+  const read = (token: string): Color => {
+    probe.style.color = '';
+    probe.style.color = `var(${token})`;
+    const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(getComputedStyle(probe).color);
+    // sRGB in, working colour space out (as new Color('#rrggbb') does).
+    return m ? new Color().setRGB(Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255, SRGBColorSpace) : new Color(0.5, 0.5, 0.5);
+  };
+  const sun = read('--sun');
+  const palette: Palette = {
+    background: read('--canvas'),
+    plate: read('--paper'),
+    outline: read('--d-cut'),
+    tone: Object.fromEntries(Object.entries(TOKEN_OF_TONE).map(([k, v]) => [k, read(v)])),
+    gnomon: read('--ink-2'),
+    tip: read('--d-shadow'),
+    ray: read('--sun'),
+    sun,
+    ambient: new Color(1, 1, 1),
+    direct: new Color(1, 1, 1).lerp(sun, 0.12),
+  };
+  probe.remove();
+  return palette;
+}
 
 const v3 = (p: V3): Vector3 => {
   const q = enuToThree(p);
@@ -63,7 +109,8 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
   host.appendChild(canvas);
 
   const scene = new Scene();
-  scene.background = new Color(BACKGROUND);
+  let palette = readPalette(host);
+  scene.background = palette.background.clone();
   const camera = new PerspectiveCamera(35, 1, 1, 1000);
   const content = new Group();
   scene.add(content);
@@ -183,13 +230,13 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     const shape = new Shape(d.plate.outline.map((p) => new Vector2(p[0], p[1])));
     const plate = new Mesh(
       new ShapeGeometry(shape),
-      new MeshLambertMaterial({ color: PLATE, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
+      new MeshLambertMaterial({ color: palette.plate, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
     );
     plate.receiveShadow = true;
     plateGroup.add(plate);
     const border = new LineLoop(
       new BufferGeometry().setFromPoints(d.plate.outline.map((p) => new Vector3(p[0], p[1], 0))),
-      new LineBasicMaterial({ color: '#555555' }),
+      new LineBasicMaterial({ color: palette.outline }),
     );
     plateGroup.add(border);
 
@@ -208,7 +255,7 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     for (const [tone, arr] of byTone) {
       const g = new BufferGeometry();
       g.setAttribute('position', new Float32BufferAttribute(arr, 3));
-      plateGroup.add(new LineSegments(g, new LineBasicMaterial({ color: TONE[tone] ?? TONE['ink']! })));
+      plateGroup.add(new LineSegments(g, new LineBasicMaterial({ color: palette.tone[tone] ?? palette.tone['ink']! })));
     }
     content.add(plateGroup);
 
@@ -219,13 +266,13 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     const axis = to.clone().sub(from);
     const len = axis.length();
     if (len > 1e-9) {
-      const cyl = new Mesh(new CylinderGeometry(r, r, len, 12, 1), new MeshLambertMaterial({ color: STYLE }));
+      const cyl = new Mesh(new CylinderGeometry(r, r, len, 12, 1), new MeshLambertMaterial({ color: palette.gnomon }));
       cyl.position.copy(from).add(to).multiplyScalar(0.5);
       cyl.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), axis.clone().normalize());
       cyl.castShadow = true;
       content.add(cyl);
     }
-    const nodus = new Mesh(new SphereGeometry(r * 1.8, 16, 12), new MeshLambertMaterial({ color: STYLE }));
+    const nodus = new Mesh(new SphereGeometry(r * 1.8, 16, 12), new MeshLambertMaterial({ color: palette.gnomon }));
     nodus.position.copy(v3(d.gnomon.nodus));
     nodus.castShadow = true;
     content.add(nodus);
@@ -233,9 +280,9 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     // Light along the kernel's Sun direction.
     const sun = v3(d.sunDirection).normalize();
     const up = d.sunAltitudeDeg > 0;
-    const ambient = new AmbientLight('#ffffff', 0.45 * Math.PI);
+    const ambient = new AmbientLight(palette.ambient, 0.45 * Math.PI);
     content.add(ambient);
-    const light = new DirectionalLight('#fff6e0', up ? 0.8 * Math.PI : 0);
+    const light = new DirectionalLight(palette.direct, up ? 0.8 * Math.PI : 0);
     light.position.copy(centre).addScaledVector(sun, R * 8);
     light.target.position.copy(centre);
     light.castShadow = up;
@@ -256,13 +303,13 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     // Markers: where the kernel puts the tip of the shadow, the ray through the nodus, and the Sun.
     if (markersOn) {
       if (d.shadowTip) {
-        const tip = new Mesh(new SphereGeometry(r * 1.6, 16, 12), new MeshBasicMaterial({ color: '#c62828' }));
+        const tip = new Mesh(new SphereGeometry(r * 1.6, 16, 12), new MeshBasicMaterial({ color: palette.tip }));
         tip.position.copy(v3(d.shadowTip));
         content.add(tip);
-        content.add(new Line(new BufferGeometry().setFromPoints([v3(d.gnomon.nodus), v3(d.shadowTip)]), new LineBasicMaterial({ color: '#e0a000' })));
+        content.add(new Line(new BufferGeometry().setFromPoints([v3(d.gnomon.nodus), v3(d.shadowTip)]), new LineBasicMaterial({ color: palette.ray })));
       }
       if (up) {
-        const s = new Mesh(new SphereGeometry(R * 0.05, 16, 12), new MeshBasicMaterial({ color: '#f2a900' }));
+        const s = new Mesh(new SphereGeometry(R * 0.05, 16, 12), new MeshBasicMaterial({ color: palette.sun }));
         s.position.copy(centre).addScaledVector(sun, R * 3);
         content.add(s);
       }
@@ -292,6 +339,12 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     setScene(d) {
       lastScene = d;
       build(d);
+      requestRender();
+    },
+    refreshTheme() {
+      palette = readPalette(host);
+      scene.background = palette.background.clone();
+      if (lastScene) build(lastScene);
       requestRender();
     },
     setMarkers(on) {

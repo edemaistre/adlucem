@@ -50,8 +50,9 @@ test.describe('performance budgets', () => {
     await page.goto('/?test=1');
     await page.getByTestId('dial').waitFor();
     await page.getByTestId('mode-expert').click();
-    await page.getByRole('tab', { name: 'Export' }).click();
-    await page.getByRole('tab', { name: '3D' }).click().catch(() => undefined);
+    await page.getByTestId('open-export').click();
+    await page.keyboard.press('Escape');
+    await page.getByTestId('view-3d').click().catch(() => undefined);
     await page.waitForTimeout(500);
     expect(external).toEqual([]);
   });

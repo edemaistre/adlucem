@@ -1,0 +1,60 @@
+/* AdLucem design system 0.1: tokens. Light on :root, dark on :root[data-theme="dark"].
+   data-theme on <html> always holds the RESOLVED theme (light or dark); the user's choice (light, dark, system) lives in theme.ts.
+   Two light values differ from the kit to reach 4.5:1 on every surface: --sun-ink #B8470A -> #B5460A and --ok #15803D -> #147A3A (design/ADDENDUM-foundation.md).
+   Names are those of the design kit (kit file: gnomon.css). Components read tokens only: no literal colour outside this file. */
+:root {
+  color-scheme: light;
+  --bg: #F4F4F5; --surface: #FFFFFF; --well: #E9EAED; --canvas: #EEEFF1; --paper: #FFFFFF;
+  --line: #E3E4E8; --line-strong: #CDD0D6;
+  --ink-3: #626975; --ink-2: #434852; --ink: #111318;
+  --sun: #F26A1B; --sun-ink: #B5460A; --sun-soft: #FFF0E6;
+  --sky: #2563EB; --sky-soft: #E9F0FE;
+  --ok: #147A3A; --danger: #C62828; --focus: #2563EB;
+  --on-ink: #FFFFFF;
+  --hover: rgba(17, 19, 24, .05); --press: rgba(17, 19, 24, .09);
+  --shadow-1: 0 1px 2px rgba(17, 19, 24, .06);
+  --shadow-2: 0 6px 20px rgba(17, 19, 24, .08), 0 1px 2px rgba(17, 19, 24, .05);
+  --shadow-3: 0 24px 64px rgba(17, 19, 24, .18), 0 2px 6px rgba(17, 19, 24, .06);
+  /* Added by the foundation (no new hue): the scrim behind a modal dialog, and the thumb of a switch that is off. */
+  --scrim: rgba(17, 19, 24, .42);
+  --thumb: var(--surface);
+  /* Dial drawing, screen only. The SVG, PDF and DXF exports keep their own colours and never read these. */
+  --d-cut: #111318; --d-engrave: #8A909C; --d-hour: #111318; --d-half: #B9BDC6;
+  --d-decl: #2563EB; --d-mark: #8A909C; --d-shadow: #F26A1B; --d-text: #111318;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D0E11; --surface: #17191E; --well: #0D0E11; --canvas: #08090B; --paper: #14161A;
+  --line: #24272E; --line-strong: #363A44;
+  --ink-3: #8D94A0; --ink-2: #B9BEC7; --ink: #F1F2F4;
+  --sun: #FF8A3D; --sun-ink: #FF9D5C; --sun-soft: #2B1A0E;
+  --sky: #7AA7FF; --sky-soft: #14203A;
+  --ok: #4ADE80; --danger: #FF6B6B; --focus: #7AA7FF;
+  --on-ink: #0D0E11;
+  --hover: rgba(255, 255, 255, .06); --press: rgba(255, 255, 255, .1);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .45), 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .4);
+  --scrim: rgba(0, 0, 0, .62);
+  --thumb: var(--ink-2);
+  --d-cut: #F1F2F4; --d-engrave: #6B7280; --d-hour: #F1F2F4; --d-half: #4A4F5A;
+  --d-decl: #7AA7FF; --d-mark: #6B7280; --d-shadow: #FF8A3D; --d-text: #F1F2F4;
+}
+/* Shape, type, layout: the same in both themes. */
+:root {
+  --r-1: 6px; --r-2: 10px; --r-3: 14px; --r-pill: 999px;
+  --h-control: 36px; --h-compact: 28px; --h-seg: 30px;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px; --space-9: 48px; --space-10: 56px;
+  --dur: 150ms;
+  /* Layout (tokens.json "layout") */
+  --topbar-h: 52px; --rail-w: 92px; --inspector-w: 320px; --stage-min-w: 560px; --sheet-max: 540px;
+  --guide-steps-w: 220px; --guide-form-w: 400px;
+  /* Desktop wrapper: the native shell sets these (78 px left on macOS, 138 px right on Windows and Linux). No wrapper exists yet: 0 on the web. */
+  --titlebar-inset-left: 0px; --titlebar-inset-right: 0px;
+}
+/* Touch: 44 px targets. */
+@media (pointer: coarse) {
+  :root { --h-control: 44px; --h-compact: 44px; --h-seg: 44px; }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import type { DialDocument } from '@adlucem/document';
 import type { TFunction } from '../types.ts';
 import { sceneDescription, type SceneDescription } from './scene.ts';
@@ -15,28 +15,26 @@ export interface View3DProps {
 
 type Status = 'checking' | 'loading' | 'ready' | 'unavailable' | 'lost' | 'error';
 
-const FOCUS = '#0b57d0';
-const TEXT = '#1a1a1a';
-
-const css = {
-  root: { color: TEXT, background: '#ffffff', fontSize: '15px', lineHeight: 1.5, inlineSize: '100%' } satisfies CSSProperties,
-  stage: { position: 'relative', inlineSize: '100%', aspectRatio: '4 / 3', minBlockSize: '280px', background: '#f3f1ea', border: '1px solid #767676', borderRadius: '6px', overflow: 'hidden' } satisfies CSSProperties,
-  fallback: { margin: 0, padding: '16px', fontSize: '15px', color: TEXT, background: '#fff8e1', border: '1px solid #8a6d00', borderRadius: '6px' } satisfies CSSProperties,
-  bar: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', margin: '8px 0' } satisfies CSSProperties,
-  button: { font: 'inherit', fontSize: '15px', minBlockSize: '36px', paddingInline: '12px', color: TEXT, background: '#ffffff', border: '1px solid #4a4a4a', borderRadius: '6px', cursor: 'pointer' } satisfies CSSProperties,
-  text: { margin: '4px 0', fontSize: '15px' } satisfies CSSProperties,
-  muted: { margin: '4px 0', fontSize: '15px', color: '#4a4a4a' } satisfies CSSProperties,
-};
+/** The three icons of the toolbar, drawn as the design system's icons (grid 24, stroke 1.6): kept here so that the module stays independent of the shell. */
+const ICON_PATH = { plus: 'M12 5.5v13M5.5 12h13', minus: 'M5.5 12h13', fit: 'M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15' } as const;
+function Ic({ name }: { name: keyof typeof ICON_PATH }): ReactElement {
+  return (
+    <svg className="gn-ic" viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" focusable="false">
+      <path d={ICON_PATH[name]} />
+    </svg>
+  );
+}
 
 function stateText(sc: SceneDescription, t: TFunction): string {
-  const alt = Math.abs(sc.sunAltitudeDeg).toFixed(1);
+  // Numbers, not strings: the shell formats them for the interface language (decimal comma in French).
+  const alt = Number(Math.abs(sc.sunAltitudeDeg).toFixed(1));
   if (sc.sunAltitudeDeg <= 0) return t('view3d.state.night', { altitude: alt });
   if (!sc.sunlit || !sc.shadowTip) return t('view3d.state.behind', { altitude: alt });
   const { U, V } = sc.frame;
   const p = sc.shadowTip;
   const x = p[0] * U[0] + p[1] * U[1] + p[2] * U[2];
   const y = p[0] * V[0] + p[1] * V[1] + p[2] * V[2];
-  return t('view3d.state.lit', { altitude: alt, azimuth: sc.sunAzimuthDeg.toFixed(1), x: x.toFixed(1), y: y.toFixed(1) });
+  return t('view3d.state.lit', { altitude: alt, azimuth: Number(sc.sunAzimuthDeg.toFixed(1)), x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) });
 }
 
 export function View3D({ doc, instantMs, t, markers = true }: View3DProps): ReactElement {
@@ -45,7 +43,6 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
   const engineRef = useRef<Engine | null>(null);
   const [status, setStatus] = useState<Status>('checking');
   const [attempt, setAttempt] = useState(0);
-  const [focused, setFocused] = useState(false);
   const description = useMemo(() => sceneDescription(doc, instantMs), [doc, instantMs]);
   const latest = useRef({ description, markers });
   latest.current = { description, markers };
@@ -88,6 +85,14 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
     engineRef.current?.setScene(description);
   }, [description, status]);
 
+  // The colours of the scene are tokens of the page: when the theme changes (data-theme on the root) they are read again.
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return undefined;
+    const mo = new MutationObserver(() => engineRef.current?.refreshTheme());
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, []);
+
   useEffect(() => {
     engineRef.current?.setMarkers(markers);
   }, [markers]);
@@ -114,9 +119,12 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
   const helpId = `${id}-help`;
 
   return (
-    <section aria-label={t('view3d.title')} data-testid="view3d" data-status={status} style={css.root}>
+    <section aria-label={t('view3d.title')} data-testid="view3d" data-status={status} className="v3d">
       {unavailable ? (
-        <p role="status" data-testid="view3d-fallback" style={css.fallback}>{message}</p>
+        <div role="status" data-testid="view3d-fallback" className="gn-callout v3d-fallback">
+          <svg className="gn-ic" viewBox="0 0 24 24" width={18} height={18} aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.01" /></svg>
+          <div>{message}</div>
+        </div>
       ) : (
         <div
           role="group"
@@ -124,28 +132,32 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
           aria-describedby={helpId}
           tabIndex={0}
           onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          style={{ ...css.stage, outline: focused ? `3px solid ${FOCUS}` : 'none', outlineOffset: '2px' }}
+          className="v3d-stage"
         >
-          <div ref={hostRef} role="img" aria-label={t('view3d.canvas')} style={{ position: 'absolute', inset: 0 }} />
-          {status !== 'ready' ? <p role="status" style={{ position: 'absolute', insetInlineStart: 12, insetBlockStart: 8, margin: 0, fontSize: '15px' }}>{message}</p> : null}
+          <div ref={hostRef} role="img" aria-label={t('view3d.canvas')} className="v3d-canvas" />
+          {status !== 'ready' ? (
+            <p role="status" className="gn-chip v3d-status">
+              <span className="gn-skeleton v3d-pulse" aria-hidden="true" />
+              {message}
+            </p>
+          ) : null}
+          <div className="gn-group v3d-tools" role="group" aria-label={t('view3d.tools')}>
+            <button type="button" className="gn-btn gn-btn--sm gn-btn--icon" aria-label={t('view3d.zoomOut')} title={t('view3d.zoomOut')} onClick={() => engineRef.current?.zoom(1 / 0.85)}><Ic name="minus" /></button>
+            <button type="button" className="gn-btn gn-btn--sm gn-btn--icon" aria-label={t('view3d.zoomIn')} title={t('view3d.zoomIn')} onClick={() => engineRef.current?.zoom(0.85)}><Ic name="plus" /></button>
+            <span className="gn-divider" aria-hidden="true" />
+            <button type="button" className="gn-btn gn-btn--sm" onClick={() => engineRef.current?.resetView()}><Ic name="fit" />{t('view3d.reset')}</button>
+          </div>
         </div>
       )}
-      <div style={css.bar}>
-        {status === 'lost' || status === 'error' ? (
-          <button type="button" style={css.button} onClick={() => { setStatus('checking'); setAttempt((n) => n + 1); }}>{t('view3d.restart')}</button>
-        ) : null}
-        {!unavailable ? (
-          <>
-            <button type="button" style={css.button} onClick={() => engineRef.current?.zoom(0.85)}>{t('view3d.zoomIn')}</button>
-            <button type="button" style={css.button} onClick={() => engineRef.current?.zoom(1 / 0.85)}>{t('view3d.zoomOut')}</button>
-            <button type="button" style={css.button} onClick={() => engineRef.current?.resetView()}>{t('view3d.reset')}</button>
-          </>
-        ) : null}
+      {status === 'lost' || status === 'error' ? (
+        <div className="v3d-actions">
+          <button type="button" className="gn-btn gn-btn--secondary" onClick={() => { setStatus('checking'); setAttempt((n) => n + 1); }}>{t('view3d.restart')}</button>
+        </div>
+      ) : null}
+      <div className="v3d-info">
+        <p id={helpId} className="gn-hint">{t('view3d.help')}</p>
+        <p className="gn-body v3d-state" data-testid="view3d-state">{stateText(description, t)}</p>
       </div>
-      <p id={helpId} style={css.muted}>{t('view3d.help')}</p>
-      <p style={css.text} data-testid="view3d-state">{stateText(description, t)}</p>
     </section>
   );
 }

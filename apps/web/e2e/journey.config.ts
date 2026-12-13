@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Gate 3 journeys (journey-*.spec.ts) against the production build served on port 4173. Run one engine at a time:
+ * Gate 3 journeys (journey-*.spec.ts) against the production build served on port 4173 (ADLUCEM_JOURNEY_PORT overrides it). Run one engine at a time:
  *   ADLUCEM_ENGINES=chromium pnpm exec playwright test -c e2e/journey.config.ts      (from apps/web)
  * The build goes to a private folder so it cannot clash with dist/ or with the build another piece of work is using.
  * The preview is started with --bypass-lock because Vite allows one preview per project otherwise. A server that already
@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const engines = (process.env.ADLUCEM_ENGINES ?? 'chromium').split(',');
 const all = { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'] } as const;
-const PORT = 4173;
+const PORT = Number(process.env.ADLUCEM_JOURNEY_PORT ?? 4173);
 const OUT = 'node_modules/.cache/adlucem-journey';
 
 export default defineConfig({

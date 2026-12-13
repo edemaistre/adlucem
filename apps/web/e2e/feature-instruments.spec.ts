@@ -13,12 +13,12 @@ async function download(page: Page, testId: string): Promise<{ name: string; tex
 
 async function openInstruments(page: Page): Promise<void> {
   await expert(page);
-  await page.getByRole('tab', { name: 'More instruments' }).click();
+  await page.getByTestId('rail-instruments').click();
   await page.getByTestId('instrument-stage').waitFor();
 }
 async function openSolver(page: Page): Promise<void> {
   await expert(page);
-  await page.getByRole('tab', { name: 'Find my wall orientation' }).click();
+  await page.getByTestId('rail-solver').click();
   await page.getByTestId('solver-stage').waitFor();
 }
 
@@ -55,7 +55,7 @@ test.describe('instruments area', () => {
       await page.setViewportSize({ width: 1366, height: 900 });
       await fresh(page);
       await openInstruments(page);
-      await page.getByTestId('instrument-select').selectOption(k.value);
+      await page.getByTestId(`instrument-${k.value}`).click();
       await expect(page.getByTestId('instrument-stage')).toHaveAttribute('data-instrument', k.value);
       await expect(page.getByTestId('dial')).toBeVisible();
       expect(await page.locator('[data-testid="dial"] [data-eid]').count()).toBeGreaterThan(10);
@@ -244,9 +244,9 @@ test.describe('Find my wall orientation', () => {
     await fresh(page);
     await page.getByTestId('locale').selectOption('fr');
     await expert(page);
-    await page.getByRole('tab', { name: "Trouver l'orientation de mon mur" }).click();
+    await page.getByTestId('rail-solver').click();
     await expect(page.getByText('Que mesurer')).toBeVisible();
-    await page.getByRole('tab', { name: 'Autres instruments' }).click();
+    await page.getByTestId('rail-instruments').click();
     await expect(page.getByText('Quatre autres types de cadrans solaires')).toBeVisible();
     await expect(page.getByTestId('stakeout')).toContainText('Tableau de tracé au sol');
   });
@@ -262,7 +262,7 @@ test.describe('instruments: accessibility and pseudo-locale', () => {
     test(`axe: ${k.value}`, async ({ page }) => {
       await fresh(page);
       await openInstruments(page);
-      await page.getByTestId('instrument-select').selectOption(k.value);
+      await page.getByTestId(`instrument-${k.value}`).click();
       await page.getByTestId('dial').waitFor();
       await scan(page, k.value);
     });
@@ -287,7 +287,7 @@ test.describe('instruments: accessibility and pseudo-locale', () => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await fresh(page, 'test=1&locale=en-XA');
     await expert(page);
-    await page.getByRole('tab').nth(7).click();
+    await page.getByTestId('rail-instruments').click();
     await page.getByTestId('instruments-panel').waitFor();
     const overflow = await page.evaluate(() => {
       const el = document.querySelector('[data-testid="instruments-panel"]') as HTMLElement;

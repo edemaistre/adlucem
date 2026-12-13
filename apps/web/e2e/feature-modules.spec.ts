@@ -12,13 +12,13 @@ test.describe('feature modules inside the shell', () => {
     await page.waitForTimeout(500);
     expect(chunks).toEqual([]);
     await scrubTo(page, Date.UTC(2026, 5, 21, 10, 0, 0));
-    await page.getByRole('tab', { name: '3D' }).click();
+    await page.getByTestId('view-3d').click();
     await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20_000 });
     expect(chunks.length).toBeGreaterThan(0);
     await page.waitForTimeout(800);
     await page.setViewportSize({ width: 1366, height: 900 });
     await page.screenshot({ path: '../../docs/screenshots/web-3d-tab.png' });
-    await page.getByRole('tab', { name: 'Dial', exact: true }).click();
+    await page.getByTestId('view-2d').click();
     await expect(page.getByTestId('dial')).toBeVisible();
     // software WebGL in headless browsers logs driver warnings of its own; anything else is a failure
     expect(errs.filter((e) => !/GPU stall|swiftshader|WebGL|GroupMarkerNotSet/i.test(e))).toEqual([]);
@@ -33,9 +33,9 @@ test.describe('feature modules inside the shell', () => {
       } as typeof orig;
     });
     await fresh(page);
-    await page.getByRole('tab', { name: '3D' }).click();
+    await page.getByTestId('view-3d').click();
     await expect(page.getByText(/cannot show 3D graphics/)).toBeVisible();
-    await page.getByRole('tab', { name: 'Dial', exact: true }).click();
+    await page.getByTestId('view-2d').click();
     await expect(page.getByTestId('dial')).toBeVisible();
   });
 
@@ -43,7 +43,7 @@ test.describe('feature modules inside the shell', () => {
     const errs = collectErrors(page);
     await fresh(page);
     await scrubTo(page, Date.UTC(2026, 10, 3, 11, 0, 0));
-    await page.getByRole('tab', { name: 'Dial and watch' }).click();
+    await page.getByTestId('view-watch').click();
     await expect(page.getByRole('heading', { name: /Why does my dial disagree/ })).toBeVisible();
     await expect(page.getByText(/Equation of time/).first()).toBeVisible();
     await expect(page.getByText(/Daylight saving time/).first()).toBeVisible();
@@ -55,13 +55,14 @@ test.describe('feature modules inside the shell', () => {
   test('module strings follow the language switch', async ({ page }) => {
     await fresh(page);
     await page.getByTestId('locale').selectOption('fr');
-    await page.getByRole('tab', { name: /Cadran et montre/ }).click();
+    await page.getByTestId('view-watch').click();
     await expect(page.getByText(/Équation du temps|Equation du temps/).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /Pourquoi/ })).toBeVisible();
   });
 
   test('about and data dialog lists the libraries and the clean-room statement', async ({ page }) => {
     await fresh(page);
+    await page.getByTestId('document-menu').click();
     await page.getByTestId('open-about').click();
     const dlg = page.getByRole('dialog');
     await expect(dlg.getByRole('heading', { name: 'About and data' })).toBeVisible();
@@ -72,7 +73,7 @@ test.describe('feature modules inside the shell', () => {
     await page.screenshot({ path: '../../docs/screenshots/web-about-and-data.png' });
     await page.keyboard.press('Escape');
     await expect(dlg).toBeHidden();
-    await expect(page.getByTestId('open-about')).toBeFocused();
+    await expect(page.getByTestId('document-menu')).toBeFocused();
     expect((await docOf(page)).schema).toBe('gnomon.dial');
   });
 });

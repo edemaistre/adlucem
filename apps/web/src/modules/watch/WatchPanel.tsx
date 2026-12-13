@@ -1,4 +1,4 @@
-import { useId, useMemo, type CSSProperties, type ReactElement } from 'react';
+import { useId, useMemo, type ReactElement } from 'react';
 import type { DialDocument } from '@adlucem/document';
 import type { TFunction } from '../types.ts';
 import { explainWatchDifference, formatSignedDuration, type WatchExplanation, type WatchPart, type WatchPartKind } from './explain.ts';
@@ -9,18 +9,10 @@ export interface WatchPanelProps {
   t: TFunction;
 }
 
-/** Colours with at least 3:1 contrast against white (graphical objects) and 4.5:1 for the text colour used beside them. */
-const PART_COLOUR: Record<WatchPartKind, string> = {
-  equationOfTime: '#1b5e9b',
-  longitude: '#8a4b00',
-  daylightSaving: '#1d6b3a',
-  zoneOffsetRounding: '#6b3f8c',
-};
-const TEXT = '#1a1a1a';
-const MUTED = '#4a4a4a';
-const RULE = '#767676';
-
 const titleKey = (kind: WatchPartKind): string => `watch.part.${kind}.title`;
+
+/** formatSignedDuration with the typographic minus sign. */
+const signed = (seconds: number): string => formatSignedDuration(seconds, { plus: true }).replace('-', '\u2212');
 
 function durationText(seconds: number, t: TFunction): string {
   const a = Math.round(Math.abs(seconds));
@@ -30,23 +22,11 @@ function durationText(seconds: number, t: TFunction): string {
   return hours > 0 ? t('watch.duration.hms', { hours, minutes, seconds: secs }) : t('watch.duration.ms', { minutes: Math.floor(a / 60), seconds: secs });
 }
 
-const styles = {
-  section: { color: TEXT, background: '#ffffff', fontSize: '15px', lineHeight: 1.5, maxInlineSize: '46rem', padding: '12px', margin: 0 } satisfies CSSProperties,
-  h: { fontSize: '18px', margin: '0 0 8px 0', fontWeight: 650 } satisfies CSSProperties,
-  p: { margin: '0 0 12px 0', fontSize: '15px' } satisfies CSSProperties,
-  bar: { display: 'flex', alignItems: 'stretch', inlineSize: '100%', blockSize: '22px', border: `1px solid ${RULE}`, borderRadius: '4px', overflow: 'hidden', background: '#f4f4f4', margin: '4px 0 8px 0' } satisfies CSSProperties,
-  half: { display: 'flex', minInlineSize: 0, blockSize: '100%' } satisfies CSSProperties,
-  centre: { inlineSize: '2px', background: TEXT, flex: '0 0 2px' } satisfies CSSProperties,
-  note: { margin: '0 0 12px 0', fontSize: '15px', color: MUTED } satisfies CSSProperties,
-  list: { listStyle: 'none', margin: 0, padding: 0 } satisfies CSSProperties,
-  item: { display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: '10px', alignItems: 'start', padding: '8px 0', borderBlockStart: `1px solid #d0d0d0` } satisfies CSSProperties,
-  chip: { inlineSize: '14px', blockSize: '14px', borderRadius: '3px', marginBlockStart: '4px' } satisfies CSSProperties,
-  itemTitle: { fontWeight: 650, fontSize: '15px' } satisfies CSSProperties,
-  value: { fontVariantNumeric: 'tabular-nums', fontWeight: 650 } satisfies CSSProperties,
-  sentence: { margin: '2px 0 0 0', fontSize: '15px' } satisfies CSSProperties,
-  formula: { margin: '12px 0 0 0', fontSize: '15px', color: MUTED } satisfies CSSProperties,
-};
-
+/**
+ * The bar of the "Dial and watch gap" component: 10 px high, segments proportional to the contributions. A contribution that makes the watch
+ * read earlier sits before the centre tick, a later one after it (in the reading direction). Colours are tokens, set by the data-part of each
+ * segment in dial.css: longitude --sun and equation of time --sky as in the design system, the two other contributions in ink tones.
+ */
 function Bar({ parts, label }: { parts: WatchPart[]; label: string }): ReactElement {
   const neg = parts.filter((p) => p.seconds < 0);
   const pos = parts.filter((p) => p.seconds > 0);
@@ -54,15 +34,12 @@ function Bar({ parts, label }: { parts: WatchPart[]; label: string }): ReactElem
   const posTotal = pos.reduce((s, p) => s + p.seconds, 0);
   const total = negTotal + posTotal;
   const pct = (v: number): string => `${(total > 0 ? (v / total) * 100 : 0).toFixed(3)}%`;
-  const segment = (p: WatchPart): ReactElement => (
-    <span key={p.kind} data-part={p.kind} style={{ flex: `0 0 ${pct(Math.abs(p.seconds))}`, background: PART_COLOUR[p.kind], blockSize: '100%' }} />
-  );
+  const segment = (p: WatchPart): ReactElement => <span key={p.kind} data-part={p.kind} className="watch-seg" style={{ flex: `0 0 ${pct(Math.abs(p.seconds))}` }} />;
   return (
-    <div role="img" aria-label={label} data-testid="watch-bar" style={styles.bar}>
-      {/* Contributions that make the watch read earlier sit before the centre line, later ones after it (in the reading direction). */}
-      <span aria-hidden="true" style={{ ...styles.half, flex: `0 0 ${pct(negTotal)}`, justifyContent: 'flex-end' }}>{neg.map(segment)}</span>
-      <span aria-hidden="true" style={styles.centre} />
-      <span aria-hidden="true" style={{ ...styles.half, flex: `0 0 ${pct(posTotal)}` }}>{pos.map(segment)}</span>
+    <div role="img" aria-label={label} data-testid="watch-bar" className="watch-bar">
+      <span aria-hidden="true" className="watch-half watch-half--before" style={{ flex: `0 0 ${pct(negTotal)}` }}>{neg.map(segment)}</span>
+      <span aria-hidden="true" className="watch-centre" />
+      <span aria-hidden="true" className="watch-half" style={{ flex: `0 0 ${pct(posTotal)}` }}>{pos.map(segment)}</span>
     </div>
   );
 }
@@ -79,30 +56,37 @@ export function WatchPanel({ doc, instantMs, t }: WatchPanelProps): ReactElement
           date, apparent: e.apparentTime.text, civil: e.civilClockTime.text, zone: e.timeZone, duration: durationText(e.differenceSeconds, t),
         });
   const barLabel =
-    t('watch.bar.label') + ': ' + e.parts.map((p) => `${t(titleKey(p.kind))} ${formatSignedDuration(p.seconds, { plus: true })}`).join(', ');
+    t('watch.bar.label') + ': ' + e.parts.map((p) => `${t(titleKey(p.kind))} ${signed(p.seconds)}`).join(', ');
+  const direction = rounded === 0 ? null : t(rounded > 0 ? 'watch.direction.later' : 'watch.direction.earlier');
   return (
-    <section aria-labelledby={`${id}-h`} data-testid="watch-panel" style={styles.section}>
-      <h2 id={`${id}-h`} style={styles.h}>{t('watch.title')}</h2>
-      <p style={styles.p} data-testid="watch-summary">{summary}</p>
-      <Bar parts={e.parts} label={barLabel} />
-      <p style={styles.note}>{t('watch.bar.legendNote')}</p>
-      <ul style={styles.list}>
-        {e.parts.map((p) => (
-          <li key={p.kind} style={styles.item} data-part={p.kind}>
-            <span aria-hidden="true" style={{ ...styles.chip, background: PART_COLOUR[p.kind] }} />
-            <div>
-              <div>
-                <span style={styles.itemTitle}>{t(titleKey(p.kind))}</span>
-                {' '}
-                <span style={styles.value}>{formatSignedDuration(p.seconds, { plus: true })}</span>
-                {Math.round(p.seconds) !== 0 ? <span style={{ color: MUTED }}>{' '}({t(p.seconds > 0 ? 'watch.direction.later' : 'watch.direction.earlier')})</span> : null}
+    <section aria-labelledby={`${id}-h`} data-testid="watch-panel" className="watch">
+      <h2 id={`${id}-h`} className="gn-title watch-title">{t('watch.title')}</h2>
+      <p className="gn-body watch-summary" data-testid="watch-summary">{summary}</p>
+      <div className="gn-card watch-gap">
+        <div className="watch-total">
+          <span className="gn-over">{t('watch.total.label')}</span>
+          <span className="gn-mono watch-total-value" data-testid="watch-total">{signed(e.differenceSeconds)}</span>
+          {direction ? <span className="gn-hint">{direction}</span> : null}
+        </div>
+        <Bar parts={e.parts} label={barLabel} />
+        <p className="gn-hint watch-note">{t('watch.bar.legendNote')}</p>
+        <ul className="watch-rows">
+          {e.parts.map((p) => (
+            <li key={p.kind} className="watch-row" data-part={p.kind}>
+              <span aria-hidden="true" className="watch-swatch" data-part={p.kind} />
+              <div className="watch-rowbody">
+                <div className="watch-rowhead">
+                  <span className="watch-rowtitle">{t(titleKey(p.kind))}</span>
+                  <span className="gn-mono watch-rowvalue">{signed(p.seconds)}</span>
+                </div>
+                {Math.round(p.seconds) !== 0 ? <span className="gn-hint">{t(p.seconds > 0 ? 'watch.direction.later' : 'watch.direction.earlier')}</span> : null}
+                <p className="watch-sentence">{t(p.explanationKey, p.vars)}</p>
               </div>
-              <p style={styles.sentence}>{t(p.explanationKey, p.vars)}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p style={styles.formula}>{t('watch.formula')}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="gn-hint watch-formula">{t('watch.formula')}</p>
     </section>
   );
 }

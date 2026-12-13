@@ -1,49 +1,63 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import type { DrawingIR, Entity } from '@adlucem/drawing';
-import { useT } from '../i18n/index.ts';
-import { useRender, useShadow, useStore, useUi } from '../state/hooks.tsx';
+import { Button } from '../components/Button.tsx';
+import { LayerToggle } from '../components/LayerToggle.tsx';
+import { Icon } from '../components/icons.tsx';
+import { ToolGroup } from '../components/ToolGroup.tsx';
+import { Tooltip } from '../components/Tooltip.tsx';
+import { useLocale, useT } from '../i18n/index.ts';
+import { fmtNum } from '../state/format.ts';
+import { StageTools, useRender, useShadow, useStore, useUi } from '../state/hooks.tsx';
 import { contentBox, nearestEntity, type Box } from './geometry.ts';
 import { ProvenanceCard } from './ProvenanceCard.tsx';
+import { entityLabel } from './provenanceLabel.ts';
 
-// Screen colours are CSS custom properties defined on :root in styles/app.css, so a theme only overrides variables. The exports never read them.
-const TONE: Record<string, string> = { ink: 'var(--dial-ink)', accent: 'var(--dial-accent)', muted: 'var(--dial-muted)' };
-const LAYER_COLOUR: Record<string, string> = { cut: 'var(--dial-cut)', engrave: 'var(--dial-engrave)', construction: 'var(--dial-construction)', furniture: 'var(--dial-furniture)' };
-/** Analemmas share the kernel's accent tone with the declination lines; the screen gives them their own colour so the two families can be told apart. */
-const ANALEMMA_COLOUR = 'var(--dial-analemma)';
-/** Colour shown next to each layer name in the toolbar, which doubles as the legend of the drawing. */
-const LAYER_SWATCH: Record<string, string> = { hours: 'var(--dial-ink)', declination: 'var(--dial-accent)', analemma: ANALEMMA_COLOUR, furniture: 'var(--dial-furniture)', construction: 'var(--dial-construction)', text: 'var(--dial-ink)', cut: 'var(--dial-cut)', engrave: 'var(--dial-engrave)' };
+/**
+ * Screen styling of the drawing: every stroke and fill comes from the d-* classes of the design system (styles/components.css),
+ * which read the --d-* tokens, so the theme changes the drawing without a render. Widths are in drawing units (millimetres) and scale
+ * with the zoom; dial.css raises them to a floor of 1.3 screen pixels (--minw). The exports (SVG, PDF, DXF) never read any of this:
+ * they take their colours and widths from the IR and the exporters.
+ */
+const classOf = (e: Entity): string => {
+  switch (e.layer) {
+    case 'cut': return e.type === 'polyline' && !e.closed ? 'd-cut dial-open' : 'd-cut';
+    case 'engrave': return 'd-engrave';
+    // Whole hours are the ink lines; half hours, quarters and the other-place noon are the light subdivisions.
+    case 'hours': return e.style?.tone === 'muted' || (e.style?.strokeMm !== undefined && e.style.strokeMm < 0.3) ? 'd-half' : 'd-hour';
+    case 'declination': return 'd-decl';
+    // Analemmas share the kernel's accent tone with the declination curves; a dotted pattern tells the two families apart without a new colour.
+    case 'analemma': return 'd-decl dial-analemma';
+    case 'construction': return 'd-mark';
+    case 'furniture': return e.style?.tone === 'muted' ? 'd-mark' : 'd-hour';
+    case 'text': return 'd-text';
+    default: return 'd-hour';
+  }
+};
+/** Token shown next to each layer name under the sheet, which doubles as the legend of the drawing. */
+const LAYER_SWATCH: Record<string, string> = { hours: 'var(--d-hour)', declination: 'var(--d-decl)', analemma: 'var(--d-decl)', furniture: 'var(--d-hour)', construction: 'var(--d-mark)', text: 'var(--d-text)', cut: 'var(--d-cut)', engrave: 'var(--d-engrave)' };
 const pts = (e: { points: [number, number][] }): string => {
   let s = '';
   for (const [x, y] of e.points) s += `${+x.toFixed(3)},${+(-y).toFixed(3)} `;
   return s;
 };
-const colourOf = (e: Entity): string => (e.layer === 'analemma' && e.style?.tone === 'accent' ? ANALEMMA_COLOUR : (TONE[e.style?.tone ?? ''] ?? LAYER_COLOUR[e.layer] ?? TONE['ink']!));
-const widthOf = (e: Entity): string => `max(${e.style?.strokeMm ?? (e.layer === 'cut' ? 0.35 : 0.25)}px, var(--minw))`;
 
 const EntityView = memo(function EntityView({ e }: { e: Entity }) {
-  const colour = colourOf(e);
-  // The attribute states the colour for readers of the markup; the style property is what browsers resolve var() from.
-  const common = { 'data-eid': e.id, className: `dial-e dial-layer-${e.layer}`, stroke: colour, style: { stroke: colour, strokeWidth: widthOf(e) }, strokeDasharray: e.style?.dash?.join(' ') } as const;
+  const cls = `dial-e dial-layer-${e.layer} ${classOf(e)}`;
+  const common = { 'data-eid': e.id, className: cls, strokeDasharray: e.style?.dash?.join(' ') } as const;
   if (e.type === 'polyline') {
     // A closed polyline carries its closing segment: a polygon draws it, a polyline would leave the last edge out.
-    return e.closed ? <polygon {...common} fill="none" points={pts(e)} /> : <polyline {...common} fill="none" points={pts(e)} />;
+    return e.closed ? <polygon {...common} points={pts(e)} /> : <polyline {...common} points={pts(e)} />;
   }
-  if (e.type === 'circle') return <circle {...common} fill="none" cx={e.center[0]} cy={-e.center[1]} r={e.radiusMm} />;
-  const anchor = e.anchor ?? 'middle';
+  if (e.type === 'circle') return <circle {...common} cx={e.center[0]} cy={-e.center[1]} r={e.radiusMm} />;
   return (
     <text
       data-eid={e.id}
       transform={`translate(${e.position[0]} ${-e.position[1]}) rotate(${-(e.angleDeg ?? 0)})`}
-      fontSize={e.heightMm}
-      textAnchor={anchor}
-      className={`dial-e dial-layer-${e.layer}`}
-      fill={colourOf(e)}
-      stroke="#fff"
-      style={{ fill: colourOf(e), stroke: 'var(--dial-halo)' }}
-      strokeWidth={e.heightMm * 0.24}
-      strokeLinejoin="round"
+      className={cls}
+      // The size and the anchor come from the IR; the class carries the colours and the paper halo (paint-order stroke).
+      style={{ fontSize: e.heightMm, textAnchor: e.anchor ?? 'middle' }}
       paintOrder="stroke"
-      fontFamily="Helvetica, Arial, sans-serif"
+      strokeLinejoin="round"
     >
       {e.text}
     </text>
@@ -52,10 +66,12 @@ const EntityView = memo(function EntityView({ e }: { e: Entity }) {
 
 /** All entities of the drawing. Memoised on the IR, so zoom, pan and the moving shadow never redraw it. */
 const DialLayers = memo(function DialLayers({ ir, hidden }: { ir: DrawingIR; hidden: readonly string[] }) {
-  const closedPolylines = ir.entities;
+  // The cut outline is filled with the paper colour: it is drawn first so that it never covers a line.
+  const shown = ir.entities.filter((e) => !hidden.includes(e.layer));
+  const ordered = [...shown.filter((e) => e.layer === 'cut'), ...shown.filter((e) => e.layer !== 'cut')];
   return (
-    <g className="dial-layers" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {closedPolylines.map((e) => (hidden.includes(e.layer) ? null : <EntityView key={e.id} e={e} />))}
+    <g className="dial-layers" strokeLinecap="round" strokeLinejoin="round">
+      {ordered.map((e) => <EntityView key={e.id} e={e} />)}
     </g>
   );
 });
@@ -67,8 +83,8 @@ const ShadowLayer = memo(function ShadowLayer({ k }: { k: number }) {
   const style = sh.styleShadowMm;
   return (
     <g className="shadow" data-testid="shadow" pointerEvents="none">
-      {style ? <line x1={style.from[0]} y1={-style.from[1]} x2={style.to[0]} y2={-style.to[1]} stroke="var(--dial-shadow)" style={{ stroke: 'var(--dial-shadow)' }} strokeOpacity={0.75} strokeWidth={Math.max(1.2, 3 / k)} strokeLinecap="round" /> : null}
-      <circle cx={tip[0]} cy={-tip[1]} r={Math.max(1.6, 5 / k)} fill="var(--dial-shadow)" stroke="var(--dial-shadow-halo)" style={{ fill: 'var(--dial-shadow)', stroke: 'var(--dial-shadow-halo)' }} strokeWidth={Math.max(0.3, 1 / k)} />
+      {style ? <line className="d-shadow" x1={style.from[0]} y1={-style.from[1]} x2={style.to[0]} y2={-style.to[1]} /> : null}
+      <circle className="d-nodus" cx={tip[0]} cy={-tip[1]} r={Math.max(1.6, 5 / k)} />
     </g>
   );
 });
@@ -94,6 +110,7 @@ export interface DialSource {
 
 export function Dial2D({ source }: { source?: DialSource } = {}) {
   const t = useT();
+  const locale = useLocale();
   const store = useStore();
   const ui = useUi();
   const rendered = useRender();
@@ -216,54 +233,80 @@ export function Dial2D({ source }: { source?: DialSource } = {}) {
   const shown = hover ?? inspected;
 
   const layersPresent = useMemo(() => [...new Set(ir.entities.map((e) => e.layer))], [ir]);
+  const fitW = fitView(box, size.w, size.h).w;
+  const zoomPct = Math.round((fitW / view.w) * 100);
+  const sheetW = ir.bounds[2] - ir.bounds[0];
+  const sheetH = ir.bounds[3] - ir.bounds[1];
+  const lineName = shown ? entityLabel(shown, t, locale) : t('dial.line.none');
 
   return (
-    <section className="view2d" aria-label={t('view.dial')}>
-      <div className="toolbar" role="toolbar" aria-label={t('view.toolbar')}>
-        <button type="button" onClick={() => zoomAt(1.25)} aria-label={t('view.zoomIn')}>+</button>
-        <button type="button" onClick={() => zoomAt(1 / 1.25)} aria-label={t('view.zoomOut')}>-</button>
-        <button type="button" onClick={() => setManual(null)}>{t('view.fit')}</button>
-        <span className="sep" aria-hidden="true" />
-        <button type="button" onClick={() => stepInspect(-1)}>{t('view.prevLine')}</button>
-        <button type="button" onClick={() => stepInspect(1)}>{t('view.nextLine')}</button>
-        <fieldset className="layers">
-          <legend>{t('view.layers')}</legend>
-          {layersPresent.map((l) => (
-            <label key={l} className="inline">
-              <input type="checkbox" checked={!ui.hiddenLayers.includes(l)} onChange={() => store.toggleLayer(l)} />
-              <span className="swatch" style={{ background: LAYER_SWATCH[l] ?? 'var(--dial-ink)' }} aria-hidden="true" />
-              {t(`layer.${l}`)}
-            </label>
-          ))}
-        </fieldset>
+    <section className={`view2d${source ? ' view2d--source' : ''}`} aria-label={t('view.dial')}>
+      {/* In the shell the two groups are portalled into the right side of the 60 px drawing toolbar (StageTools) and this wrapper stays empty and hidden; alone (tests, other pages) they render here. */}
+      <div className="dial-toolbar" role="toolbar" aria-label={t('view.toolbar')}>
+        <StageTools>
+          <ToolGroup label={t('dial.group.lines')}>
+            <Tooltip label={t('view.prevLine')}>
+              <Button sm iconOnly icon="left" aria-label={t('view.prevLine')} className="dial-flip" onClick={() => stepInspect(-1)} />
+            </Tooltip>
+            <span className="dial-linename" title={lineName} data-testid="dial-line-name">{lineName}</span>
+            <Tooltip label={t('view.nextLine')}>
+              <Button sm iconOnly icon="right" aria-label={t('view.nextLine')} className="dial-flip" onClick={() => stepInspect(1)} />
+            </Tooltip>
+          </ToolGroup>
+          <ToolGroup label={t('dial.group.zoom')}>
+            <Tooltip label={t('view.zoomOut')}>
+              <Button sm iconOnly icon="minus" aria-label={t('view.zoomOut')} onClick={() => zoomAt(1 / 1.25)} />
+            </Tooltip>
+            <span className="gn-mono dial-zoomvalue" data-testid="dial-zoom" aria-live="off">{t('dial.zoom.value', { n: fmtNum(locale, zoomPct, 0) })}</span>
+            <Tooltip label={t('view.zoomIn')}>
+              <Button sm iconOnly icon="plus" aria-label={t('view.zoomIn')} onClick={() => zoomAt(1.25)} />
+            </Tooltip>
+            <span className="gn-divider dial-divider" aria-hidden="true" />
+            <Button sm icon="fit" onClick={() => setManual(null)}>{t('view.fit')}</Button>
+          </ToolGroup>
+        </StageTools>
       </div>
-      <div className="canvas" ref={wrapRef} tabIndex={0} role="group" aria-label={t('view.canvasHelp')} onKeyDown={onKey}>
+      <div className="dial-stage canvas" tabIndex={0} role="group" aria-label={t('view.canvasHelp')} onKeyDown={onKey}>
         {error ? (
-          <p className="render-error" role="alert">
-            {t('view.renderError', { message: error })}
-          </p>
+          <div className="render-error" role="alert">
+            <Icon name="info" size={16} />
+            <span>{t('view.renderError', { message: error })}</span>
+          </div>
         ) : null}
-        <svg
-          ref={svgRef}
-          data-testid="dial"
-          role="img"
-          aria-label={t('view.dialDescription')}
-          viewBox={`${view.cx - view.w / 2} ${view.cy - h / 2} ${view.w} ${h}`}
-          preserveAspectRatio="xMidYMid meet"
-          style={{ ['--minw' as string]: `${minw}px` }}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerLeave={() => setHover(null)}
-        >
-          <DialLayers ir={ir} hidden={ui.hiddenLayers} />
-          {shown ? <HighlightView e={shown} minw={minw} /> : null}
-          {source ? null : <ShadowLayer k={k} />}
-        </svg>
+        <div className="gn-sheet dial-sheet" ref={wrapRef}>
+          <svg
+            ref={svgRef}
+            className="dial"
+            data-testid="dial"
+            role="img"
+            aria-label={t('view.dialDescription')}
+            viewBox={`${view.cx - view.w / 2} ${view.cy - h / 2} ${view.w} ${h}`}
+            preserveAspectRatio="xMidYMid meet"
+            style={{ ['--minw' as string]: `${minw}px` }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerLeave={() => setHover(null)}
+          >
+            <DialLayers ir={ir} hidden={ui.hiddenLayers} />
+            {shown ? <HighlightView e={shown} minw={minw} /> : null}
+            {source ? null : <ShadowLayer k={k} />}
+          </svg>
+        </div>
         {shown ? <ProvenanceCard entity={shown} /> : null}
       </div>
+      <div className="dial-layers-row">
+        <div className="dial-layers-list" role="group" aria-label={t('view.layers')}>
+          {layersPresent.map((l) => (
+            <LayerToggle key={l} data-layer={l} pressed={!ui.hiddenLayers.includes(l)} onPressedChange={() => store.toggleLayer(l)} colour={LAYER_SWATCH[l] ?? 'var(--d-hour)'}>
+              {t(`layer.${l}`)}
+            </LayerToggle>
+          ))}
+        </div>
+        {sheetW > 0 && sheetH > 0 ? <span className="gn-mono dial-size" data-testid="dial-size">{t('dial.sheetSize', { w: fmtNum(locale, sheetW, 0), h: fmtNum(locale, sheetH, 0) })}</span> : null}
+      </div>
       {info && info.centreMm === null ? (
-        <p className="field-help" role="status" data-testid="no-centre-note">
+        <p className="gn-hint dial-note" role="status" data-testid="no-centre-note">
           {t('view.noCentre')}
         </p>
       ) : null}
@@ -272,7 +315,8 @@ export function Dial2D({ source }: { source?: DialSource } = {}) {
 }
 
 function HighlightView({ e, minw }: { e: Entity; minw: number }) {
-  const common = { stroke: 'var(--dial-highlight)', style: { stroke: 'var(--dial-highlight)' }, strokeOpacity: 0.5, strokeWidth: minw * 3.2, fill: 'none', pointerEvents: 'none' as const };
+  // The halo of the entity under the pointer or picked by the line buttons: the focus colour, at half strength.
+  const common = { className: 'dial-highlight', strokeOpacity: 0.5, strokeWidth: minw * 3.2, pointerEvents: 'none' as const };
   if (e.type === 'polyline') return e.closed ? <polygon {...common} points={pts(e)} /> : <polyline {...common} points={pts(e)} />;
   if (e.type === 'circle') return <circle {...common} cx={e.center[0]} cy={-e.center[1]} r={e.radiusMm} />;
   return <circle {...common} cx={e.position[0]} cy={-e.position[1]} r={e.heightMm} />;

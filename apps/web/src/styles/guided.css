@@ -1,0 +1,103 @@
+/* guided.css: Guided mode (steps column, form column, preview column), orientation panel, notice callouts.
+   Tokens only: no literal colour, no gradient, no texture. Tokens: tokens.css. Components: components.css.
+   Layout: 220 px steps / 400 px form / preview. Below 1100 px the steps become a horizontal stepper on top.
+   Below 720 px the preview goes under the form. */
+
+.gn-guided { display: grid; grid-template-columns: 220px minmax(360px, 400px) minmax(0, 1fr); grid-template-areas: 'steps form preview'; flex: 1 1 auto; inline-size: 100%; block-size: 100%; min-block-size: 0; background: var(--bg); }
+.gn-guided__steps { grid-area: steps; display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; padding: 20px 12px; background: var(--bg); border-inline-end: 1px solid var(--line); overflow-y: auto; }
+.gn-guided__steps-title { padding: 0 10px 10px; }
+.gn-guided__steplist { list-style: none; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
+.gn-guided__form { grid-area: form; display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; padding: 36px 36px 24px; background: var(--surface); border-inline-end: 1px solid var(--line); overflow-y: auto; }
+.gn-guided__preview { grid-area: preview; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; min-inline-size: 0; padding: 32px 24px; background: var(--canvas); overflow-y: auto; }
+.gn-guided__stage { inline-size: min(100%, 560px); min-inline-size: 0; }
+.gn-guided__gap { inline-size: min(100%, 560px); display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+
+/* ---------- Form column ---------- */
+.gn-guided__head { display: flex; flex-direction: column; gap: 8px; }
+.gn-guided__title { display: flex; flex-direction: column; gap: 8px; font-size: inherit; margin: 0; outline: none; }
+.gn-guided__title:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--r-1); }
+.gn-guided__intro { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.gn-guided__lead { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.gn-guided__welcome { align-items: flex-start; }
+.gn-guided__welcome-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-inline-size: 0; }
+.gn-guided__welcome-body p { margin: 0; }
+.gn-guided__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-block-start: auto; padding-block-start: 20px; border-block-start: 1px solid var(--line); }
+.gn-guided__next { white-space: normal; text-align: start; block-size: auto; min-block-size: var(--h-control); padding-block: 8px; line-height: 1.25; }
+.gn-guided__group { display: flex; flex-direction: column; gap: 16px; padding-block-end: 16px; border-block-end: 1px solid var(--line); }
+.gn-guided__group:last-child { border-block-end: 0; padding-block-end: 0; }
+.gn-guided__group > * { margin-block-end: 0 !important; }
+.gn-guided__summary { list-style: none; display: flex; flex-direction: column; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-2); }
+.gn-guided__summary > li { padding: 12px 16px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.gn-guided__summary > li + li { border-block-start: 1px solid var(--line); }
+.gn-guided__live { color: var(--sun-ink); font-weight: 500; }
+
+/* Wall step: the radio inputs stay real inputs (keyboard, form semantics); the label is the choice card. */
+.gn-guided__fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: flex; flex-direction: column; gap: 8px; }
+.gn-guided__fieldset > legend { padding: 0 0 8px; }
+.gn-guided__presets { display: flex; flex-direction: column; gap: 8px; }
+.gn-guided__preset { position: relative; }
+.gn-guided__preset > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.gn-guided__preset > .gn-choice { flex-direction: row; align-items: flex-start; inline-size: 100%; gap: 12px; padding: 12px 14px; text-align: start; }
+.gn-guided__preset:hover > .gn-choice { border-color: var(--ink-3); }
+.gn-guided__preset > input:checked + .gn-choice { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.gn-guided__preset > input:focus-visible + .gn-choice { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gn-guided__preset-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.gn-guided__preset-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+
+/* ---------- Steps column ---------- */
+@media (pointer: coarse) { .gn-guided .gn-step { min-block-size: 44px; } }
+
+/* ---------- Preview column ---------- */
+.gn-guided__sentence { font-size: 14px; line-height: 1.5; }
+.gn-guided__day { position: relative; block-size: 20px; }
+.gn-guided__track { position: absolute; inset-inline: 0; inset-block-start: 8px; block-size: 4px; border-radius: 2px; background: var(--line-strong); }
+.gn-guided__band { position: absolute; inset-block-start: 8px; block-size: 4px; border-radius: 2px; background: var(--sun); opacity: .45; }
+.gn-guided__day > .gn-range { position: absolute; inset-inline-start: 0; inset-block-start: 0; }
+.gn-guided__gapfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- Narrow windows ---------- */
+@media (max-width: 1099px) {
+  .gn-guided { grid-template-columns: minmax(360px, 400px) minmax(0, 1fr); grid-template-areas: 'steps steps' 'form preview'; grid-template-rows: max-content minmax(0, 1fr); }
+  .gn-guided__steps { flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border-inline-end: 0; border-block-end: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .gn-guided__steps-title { display: none; }
+  .gn-guided__steplist { flex-direction: row; gap: 4px; }
+  .gn-guided__steplist > li { flex: none; }
+  .gn-guided .gn-step { inline-size: auto; white-space: nowrap; padding-inline-end: 14px; }
+  .gn-guided__form { padding: 28px 24px 20px; }
+}
+@media (max-width: 719px) {
+  .gn-guided { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'steps' 'form' 'preview'; grid-template-rows: max-content max-content max-content; block-size: auto; }
+  .gn-guided__form { padding: 24px 16px 20px; border-inline-end: 0; overflow-y: visible; }
+  .gn-guided__preview { padding: 20px 16px; justify-content: flex-start; overflow-y: visible; }
+  .gn-guided__stage, .gn-guided__gap { inline-size: 100%; }
+}
+
+/* ---------- Orientation panel ---------- */
+.gn-orient__method { gap: 8px; }
+.gn-orient__result { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px; }
+.gn-orient__result > .gn-compass { inline-size: 9.5rem; block-size: 9.5rem; flex: none; }
+.gn-orient__readouts { display: flex; flex-direction: column; gap: 8px; flex: 1 1 11rem; min-inline-size: 0; }
+.gn-orient__readouts p { margin: 0; font-size: 13px; line-height: 1.45; }
+.gn-orient__values { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.gn-orient__other { padding-block-start: 8px; border-block-start: 1px solid var(--line); }
+.gn-orient__finder-btn { align-self: flex-start; }
+.gn-compass__ring { fill: var(--well); stroke: var(--line-strong); stroke-width: 1; }
+.gn-compass__axes { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.gn-compass__tick { stroke: var(--ink-3); stroke-width: 1; }
+.gn-compass__label { fill: var(--ink-2); font-size: 11px; font-family: var(--font-ui); }
+.gn-compass__north { fill: var(--ink); font-size: 12px; font-weight: 600; font-family: var(--font-ui); }
+.gn-compass__ref { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.gn-compass__wall { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.gn-compass__normal { stroke: var(--ink-2); stroke-width: 2.5; }
+.gn-compass__tip { fill: var(--ink-2); }
+
+/* ---------- Notice (callout) ---------- */
+.gn-notice { padding: 8px 16px; }
+.gn-notice .gn-callout { align-items: center; font-size: 13px; }
+.gn-notice .gn-callout > .gn-ic { margin-top: 0; }
+.gn-callout__body { flex: 1 1 auto; min-inline-size: 0; }
+.gn-callout--warning { background: var(--well); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.gn-callout--warning > .gn-ic { color: var(--ink); }
+
+/* Spacing is carried by the gap of the stacks; the margin of the legacy bridge would double it. */
+.gn-guided :where(.gn-field, .gn-check-field), .gn-orient :where(.gn-field, .gn-check-field) { margin-block-end: 0; }

@@ -1,39 +1,42 @@
 import { batch, hemisphereOf, setPath } from '@adlucem/document';
 import { useId } from 'react';
+import { Button } from '../components/Button.tsx';
+import { Callout } from '../components/Callout.tsx';
+import { Field, NumberInput, TextInput, describedBy } from '../components/controls.tsx';
+import { Icon } from '../components/icons.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
 import { fmtNum } from '../state/format.ts';
 import { useDoc, useStore } from '../state/hooks.tsx';
+import { fmtCoord } from './coords.ts';
 import { addRow, markApplied, removeRow, setHeight, setOutcome, setRow, setZone, useSolverState } from './solverState.ts';
 import { checkRows, runSolver, type RowIssue } from './solverModel.ts';
 
-/** What the measurement means: the wall, the stick, the two lines through its foot and the shadow tip. */
+/** What the measurement means: the wall, the stick, the two lines through its foot and the shadow tip. Every colour is a token (see instruments.css). */
 export function SolverDiagram() {
   const t = useT();
   const id = useId();
   return (
     <svg className="solver-diagram" viewBox="0 0 260 190" role="img" aria-labelledby={`${id}-t`} data-testid="solver-diagram">
       <title id={`${id}-t`}>{t('inst.solver.diagramTitle')}</title>
-      <rect x="10" y="10" width="240" height="170" fill="#f7f7f7" stroke="#767676" />
-      <line x1="30" y1="130" x2="230" y2="130" stroke="#0b4a9e" strokeWidth="1.5" />
-      <polygon points="230,130 222,126 222,134" fill="#0b4a9e" />
-      <line x1="90" y1="170" x2="90" y2="25" stroke="#0b4a9e" strokeWidth="1.5" />
-      <polygon points="90,25 86,33 94,33" fill="#0b4a9e" />
-      <circle cx="90" cy="130" r="4" fill="#141414" />
-      <circle cx="170" cy="72" r="4.5" fill="#a31515" />
-      <line x1="90" y1="130" x2="170" y2="72" stroke="#a31515" strokeDasharray="4 3" />
-      <line x1="170" y1="130" x2="170" y2="72" stroke="#6b6b6b" strokeDasharray="2 3" />
-      <line x1="90" y1="72" x2="170" y2="72" stroke="#6b6b6b" strokeDasharray="2 3" />
-      <text x="226" y="122" textAnchor="end" fontSize="10" fill="#0b4a9e">{t('inst.solver.diagram.u')}</text>
-      <text x="96" y="32" fontSize="10" fill="#0b4a9e">{t('inst.solver.diagram.v')}</text>
-      <text x="96" y="145" fontSize="10" fill="#141414">{t('inst.solver.diagram.foot')}</text>
-      <text x="176" y="66" fontSize="10" fill="#a31515">{t('inst.solver.diagram.tip')}</text>
-      <text x="172" y="146" fontSize="9" fill="#444">x</text>
-      <text x="80" y="76" fontSize="9" fill="#444" textAnchor="end">y</text>
+      <rect className="sd-frame" x="10" y="10" width="240" height="170" rx="2" />
+      <line className="sd-axis" x1="30" y1="130" x2="230" y2="130" />
+      <polygon className="sd-head" points="230,130 222,126 222,134" />
+      <line className="sd-axis" x1="90" y1="170" x2="90" y2="25" />
+      <polygon className="sd-head" points="90,25 86,33 94,33" />
+      <circle className="sd-foot" cx="90" cy="130" r="4" />
+      <circle className="sd-tip" cx="170" cy="72" r="4.5" />
+      <line className="sd-ray" x1="90" y1="130" x2="170" y2="72" />
+      <line className="sd-guide" x1="170" y1="130" x2="170" y2="72" />
+      <line className="sd-guide" x1="90" y1="72" x2="170" y2="72" />
+      <text className="sd-t" x="226" y="122" textAnchor="end">{t('inst.solver.diagram.u')}</text>
+      <text className="sd-t" x="96" y="32">{t('inst.solver.diagram.v')}</text>
+      <text className="sd-t sd-t--foot" x="96" y="160">{t('inst.solver.diagram.foot')}</text>
+      <text className="sd-t sd-t--tip" x="176" y="66">{t('inst.solver.diagram.tip')}</text>
+      <text className="sd-t sd-t--mono" x="172" y="146">x</text>
+      <text className="sd-t sd-t--mono" x="80" y="76" textAnchor="end">y</text>
     </svg>
   );
 }
-
-const MM = 'mm';
 
 const hasIssue = (issues: RowIssue[], row: number, field: RowIssue['field']): RowIssue | undefined => issues.find((i) => i.row === row && i.field === field);
 
@@ -58,116 +61,105 @@ export default function SolverPanel() {
   };
 
   return (
-    <div className="panel-section solver" data-testid="solver-panel">
-      <p className="field-help">{t('inst.solver.intro')}</p>
-      <details className="explain" open>
-        <summary>{t('inst.solver.howTitle')}</summary>
-        <ol>
+    <div className="inst-panel solver" data-testid="solver-panel">
+      <p className="gn-hint">{t('inst.solver.intro')}</p>
+      <SolverDiagram />
+      <details className="inst-more inst-more--steps">
+        <summary>{t('inst.solver.howTitle')}<Icon name="chev" size={16} /></summary>
+        <ol className="inst-steps">
           <li>{t('inst.solver.how1')}</li>
           <li>{t('inst.solver.how2')}</li>
           <li>{t('inst.solver.how3')}</li>
           <li>{t('inst.solver.how4')}</li>
         </ol>
-        <SolverDiagram />
-        <p className="field-help">{t('inst.solver.horizontalNote')}</p>
+        <p className="gn-hint">{t('inst.solver.horizontalNote')}</p>
       </details>
-      <fieldset className="group">
-        <legend>{t('inst.solver.setup')}</legend>
-        <p className="field-help" data-testid="solver-place">{t('inst.place', { name: doc.place.name || t('inst.placeUnnamed'), lat: fmtNum(locale, doc.place.latitudeDeg, 4), lon: fmtNum(locale, doc.place.longitudeDeg, 4) })}</p>
-        <div className={`field${live.heightIssue ? ' has-error' : ''}`}>
-          <label htmlFor="solver-height" className="field-label">
-            {t('inst.solver.height')}
-            <span className="unit">{` (${MM})`}</span>
-          </label>
-          <input id="solver-height" type="text" inputMode="decimal" value={input.heightMm} aria-invalid={live.heightIssue ? true : undefined} aria-describedby="solver-height-help" onChange={(e) => setHeight(e.target.value)} />
-          <p className="field-help" id="solver-height-help">{t('inst.solver.heightHelp')}</p>
-          {live.heightIssue ? <p className="field-error" role="alert">{t('inst.solver.err.height')}</p> : null}
+
+      <section className="inst-group" aria-labelledby="solver-setup-h">
+        <h3 className="gn-over" id="solver-setup-h">{t('inst.solver.setup')}</h3>
+        <div className="inst-place" data-testid="solver-place">
+          <span className="gn-chip"><Icon name="pin" size={14} />{doc.place.name || t('inst.placeUnnamed')}</span>
+          <span className="gn-mono inst-coords">{fmtCoord(locale, doc.place.latitudeDeg, 'lat')} · {fmtCoord(locale, doc.place.longitudeDeg, 'lon')}</span>
+          <span className="gn-hint">{t('dial.place.change')}</span>
         </div>
-        <div className={`field${live.zoneIssue ? ' has-error' : ''}`}>
-          <label htmlFor="solver-zone" className="field-label">{t('inst.solver.zone')}</label>
-          <input id="solver-zone" type="text" value={zone} aria-invalid={live.zoneIssue ? true : undefined} aria-describedby="solver-zone-help" onChange={(e) => setZone(e.target.value)} />
-          <p className="field-help" id="solver-zone-help">{t('inst.solver.zoneHelp')}</p>
-          {live.zoneIssue ? <p className="field-error" role="alert">{t('inst.solver.err.zone')}</p> : null}
+        <Field id="solver-height" label={t('inst.solver.height')} hint={t('inst.solver.heightHelp')} error={live.heightIssue ? t('inst.solver.err.height') : null}>
+          <NumberInput id="solver-height" unit="mm" unitId="solver-height-unit" invalid={Boolean(live.heightIssue)} value={input.heightMm} aria-describedby={describedBy('solver-height', { hint: true, error: live.heightIssue, unit: true })} onChange={(e) => setHeight(e.target.value)} />
+        </Field>
+        <Field id="solver-zone" label={t('inst.solver.zone')} hint={t('inst.solver.zoneHelp')} error={live.zoneIssue ? t('inst.solver.err.zone') : null}>
+          <TextInput id="solver-zone" invalid={Boolean(live.zoneIssue)} value={zone} autoComplete="off" spellCheck={false} aria-describedby={describedBy('solver-zone', { hint: true, error: live.zoneIssue })} onChange={(e) => setZone(e.target.value)} />
+        </Field>
+      </section>
+
+      <section className="inst-group" aria-labelledby="solver-obs-h">
+        <div className="inst-grouphead">
+          <h3 className="gn-over" id="solver-obs-h">{t('inst.solver.observations')}</h3>
+          <span className="gn-mono inst-count">{fmtNum(locale, input.rows.length, 0)}</span>
         </div>
-      </fieldset>
-      <fieldset className="group">
-        <legend>{t('inst.solver.observations')}</legend>
-        {input.rows.map((r, i) => (
-          <fieldset className="group nested obs-row" key={i} data-testid={`obs-${i}`}>
-            <legend>{t('inst.solver.obsN', { n: i + 1 })}</legend>
-            <div className="grid2">
-              <div className={`field${hasIssue(issues, i, 'date') ? ' has-error' : ''}`}>
-                <label htmlFor={`obs-${i}-date`} className="field-label">{t('inst.solver.date')}</label>
-                <input id={`obs-${i}-date`} type="date" value={r.date} aria-invalid={hasIssue(issues, i, 'date') ? true : undefined} onChange={(e) => setRow(i, { date: e.target.value })} />
-                {hasIssue(issues, i, 'date') ? <p className="field-error" role="alert">{t('inst.solver.err.date')}</p> : null}
-              </div>
-              <div className={`field${hasIssue(issues, i, 'time') ? ' has-error' : ''}`}>
-                <label htmlFor={`obs-${i}-time`} className="field-label">{t('inst.solver.time')}</label>
-                <input id={`obs-${i}-time`} type="time" step={1} value={r.time} aria-invalid={hasIssue(issues, i, 'time') ? true : undefined} onChange={(e) => setRow(i, { time: e.target.value })} />
-                {hasIssue(issues, i, 'time') ? <p className="field-error" role="alert">{t('inst.solver.err.time')}</p> : null}
-              </div>
-            </div>
-            <div className="grid2">
-              <div className={`field${hasIssue(issues, i, 'x') ? ' has-error' : ''}`}>
-                <label htmlFor={`obs-${i}-x`} className="field-label">
-                  {t('inst.solver.tipX')}
-                  <span className="unit">{` (${MM})`}</span>
-                </label>
-                <input id={`obs-${i}-x`} type="text" inputMode="decimal" value={r.x} aria-invalid={hasIssue(issues, i, 'x') ? true : undefined} onChange={(e) => setRow(i, { x: e.target.value })} />
-                {hasIssue(issues, i, 'x') ? <p className="field-error" role="alert">{t('inst.solver.err.number')}</p> : null}
-              </div>
-              <div className={`field${hasIssue(issues, i, 'y') ? ' has-error' : ''}`}>
-                <label htmlFor={`obs-${i}-y`} className="field-label">
-                  {t('inst.solver.tipY')}
-                  <span className="unit">{` (${MM})`}</span>
-                </label>
-                <input id={`obs-${i}-y`} type="text" inputMode="decimal" value={r.y} aria-invalid={hasIssue(issues, i, 'y') ? true : undefined} onChange={(e) => setRow(i, { y: e.target.value })} />
-                {hasIssue(issues, i, 'y') ? <p className="field-error" role="alert">{t('inst.solver.err.number')}</p> : null}
-              </div>
-            </div>
-            {input.rows.length > 2 ? (
-              <button type="button" onClick={() => removeRow(i)}>
-                {t('common.removeItem', { n: i + 1 })}
-              </button>
-            ) : null}
-          </fieldset>
-        ))}
-        <div className="buttons">
-          <button type="button" data-testid="obs-add" onClick={addRow}>
-            {t('inst.solver.addObs')}
-          </button>
-          <button type="button" className="primary" data-testid="solver-run" onClick={run}>
-            {t('inst.solver.run')}
-          </button>
+        <ol className="inst-obs-list">
+          {input.rows.map((r, i) => {
+            const date = hasIssue(issues, i, 'date');
+            const time = hasIssue(issues, i, 'time');
+            const x = hasIssue(issues, i, 'x');
+            const y = hasIssue(issues, i, 'y');
+            return (
+              <li className="inst-obs gn-card" key={i} data-testid={`obs-${i}`}>
+                <div className="inst-obs-head">
+                  <span className="inst-obs-title">{t('inst.solver.obsN', { n: i + 1 })}</span>
+                  {input.rows.length > 2 ? <Button sm iconOnly icon="close" aria-label={t('common.removeItem', { n: i + 1 })} title={t('common.removeItem', { n: i + 1 })} onClick={() => removeRow(i)} /> : null}
+                </div>
+                <div className="gn-grid2">
+                  <Field id={`obs-${i}-date`} label={t('inst.solver.date')} error={date ? t('inst.solver.err.date') : null}>
+                    <input id={`obs-${i}-date`} type="date" className="gn-input gn-mono" value={r.date} aria-invalid={date ? true : undefined} aria-describedby={describedBy(`obs-${i}-date`, { error: date })} onChange={(e) => setRow(i, { date: e.target.value })} />
+                  </Field>
+                  <Field id={`obs-${i}-time`} label={t('inst.solver.time')} error={time ? t('inst.solver.err.time') : null}>
+                    <input id={`obs-${i}-time`} type="time" step={1} className="gn-input gn-mono" value={r.time} aria-invalid={time ? true : undefined} aria-describedby={describedBy(`obs-${i}-time`, { error: time })} onChange={(e) => setRow(i, { time: e.target.value })} />
+                  </Field>
+                </div>
+                <div className="gn-grid2">
+                  <Field id={`obs-${i}-x`} label={t('inst.solver.tipX')} error={x ? t('inst.solver.err.number') : null}>
+                    <NumberInput id={`obs-${i}-x`} unit="mm" unitId={`obs-${i}-x-unit`} invalid={Boolean(x)} value={r.x} aria-describedby={describedBy(`obs-${i}-x`, { error: x, unit: true })} onChange={(e) => setRow(i, { x: e.target.value })} />
+                  </Field>
+                  <Field id={`obs-${i}-y`} label={t('inst.solver.tipY')} error={y ? t('inst.solver.err.number') : null}>
+                    <NumberInput id={`obs-${i}-y`} unit="mm" unitId={`obs-${i}-y-unit`} invalid={Boolean(y)} value={r.y} aria-describedby={describedBy(`obs-${i}-y`, { error: y, unit: true })} onChange={(e) => setRow(i, { y: e.target.value })} />
+                  </Field>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="inst-actions">
+          <Button sm icon="plus" data-testid="obs-add" onClick={addRow}>{t('inst.solver.addObs')}</Button>
+          <Button variant="secondary" icon="play" data-testid="solver-run" onClick={run}>{t('inst.solver.run')}</Button>
         </div>
-      </fieldset>
+      </section>
+
       {outcome?.kind === 'input' ? (
-        <p className="status-error" role="alert" data-testid="solver-input-error">
-          {outcome.tooFew ? t('inst.solver.err.tooFew') : t('inst.solver.err.fix')}
-        </p>
+        <div data-testid="solver-input-error">
+          <Callout kind="error">{outcome.tooFew ? t('inst.solver.err.tooFew') : t('inst.solver.err.fix')}</Callout>
+        </div>
       ) : null}
       {outcome?.kind === 'kernel' ? (
-        <div className="status-error" role="alert" data-testid="solver-kernel-error">
-          <p>{t('inst.solver.err.kernel')}</p>
-          <ul>
-            {outcome.errors.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
+        <div data-testid="solver-kernel-error">
+          <Callout kind="error">
+            <p>{t('inst.solver.err.kernel')}</p>
+            <ul className="inst-errors">
+              {outcome.errors.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </Callout>
         </div>
       ) : null}
       {outcome?.kind === 'done' ? <Results southern={southern} /> : null}
       {outcome?.kind === 'done' ? (
-        <div className="buttons">
-          <button type="button" className="primary" data-testid="solver-apply" onClick={apply}>
-            {t('inst.solver.apply')}
-          </button>
+        <div className="inst-actions">
+          <Button variant="secondary" icon="check" data-testid="solver-apply" onClick={apply}>{t('inst.solver.apply')}</Button>
         </div>
       ) : null}
       <p className="sr-only" role="status" aria-live="polite" data-testid="solver-status">
         {applied ? t('inst.solver.applied') : ''}
       </p>
-      {applied ? <p className="status-ok">{t('inst.solver.applied')}</p> : null}
+      {applied ? <Callout kind="ok">{t('inst.solver.applied')}</Callout> : null}
     </div>
   );
 }
@@ -180,73 +172,84 @@ function Results({ southern }: { southern: boolean }) {
   const r = outcome.result;
   const f = (x: number, d = 2): string => fmtNum(locale, x, d);
   const e = r.estimate;
+  const MM = 'mm';
   return (
-    <section className="solver-results" data-testid="solver-results" aria-label={t('inst.solver.results')}>
-      <h3>{t('inst.solver.results')}</h3>
-      <dl className="stake-summary">
-        <dt>{t('inst.solver.azimuth')}</dt>
-        <dd data-testid="res-azimuth">
-          {f(e.normalAzimuthDeg)}°{r.standardErrors ? ` ± ${f(r.standardErrors.normalAzimuthDeg)}°` : ''}
-        </dd>
-        <dt>{t('inst.solver.tilt')}</dt>
-        <dd data-testid="res-tilt">
-          {f(e.tiltDeg)}°{r.standardErrors ? ` ± ${f(r.standardErrors.tiltDeg)}°` : ''}
-        </dd>
-        <dt>{t(southern ? 'orient.declinationSouth' : 'orient.declinationNorth')}</dt>
-        <dd data-testid="res-declination">{r.wall ? `${f(r.wall.declinationDeg)}°` : '-'}</dd>
-        <dt>{t('orient.reclination')}</dt>
-        <dd data-testid="res-reclination">{r.wall ? `${f(r.wall.reclinationDeg)}°` : '-'}</dd>
-        <dt>{t('inst.solver.height')}</dt>
-        <dd>{`${f(e.heightMm, 1)} ${MM}${r.heightEstimated ? ` (${t('inst.solver.estimated')})` : ''}`}</dd>
+    <section className="inst-group solver-results" data-testid="solver-results" aria-labelledby="solver-res-h">
+      <h3 className="gn-over" id="solver-res-h">{t('inst.solver.results')}</h3>
+      <dl className="inst-kv">
+        <div>
+          <dt>{t('inst.solver.azimuth')}</dt>
+          <dd className="gn-mono" data-testid="res-azimuth">{f(e.normalAzimuthDeg)}°{r.standardErrors ? ` ± ${f(r.standardErrors.normalAzimuthDeg)}°` : ''}</dd>
+        </div>
+        <div>
+          <dt>{t('inst.solver.tilt')}</dt>
+          <dd className="gn-mono" data-testid="res-tilt">{f(e.tiltDeg)}°{r.standardErrors ? ` ± ${f(r.standardErrors.tiltDeg)}°` : ''}</dd>
+        </div>
+        <div>
+          <dt>{t(southern ? 'orient.declinationSouth' : 'orient.declinationNorth')}</dt>
+          <dd className="gn-mono" data-testid="res-declination">{r.wall ? `${f(r.wall.declinationDeg)}°` : '-'}</dd>
+        </div>
+        <div>
+          <dt>{t('orient.reclination')}</dt>
+          <dd className="gn-mono" data-testid="res-reclination">{r.wall ? `${f(r.wall.reclinationDeg)}°` : '-'}</dd>
+        </div>
+        <div>
+          <dt>{t('inst.solver.height')}</dt>
+          <dd className="gn-mono">{`${f(e.heightMm, 1)} ${MM}${r.heightEstimated ? ` (${t('inst.solver.estimated')})` : ''}`}</dd>
+        </div>
         {r.confidence95 ? (
-          <>
+          <div>
             <dt>{t('inst.solver.ellipse')}</dt>
-            <dd>{t('inst.solver.ellipseValue', { major: f(r.confidence95.semiMajorDeg), minor: f(r.confidence95.semiMinorDeg) })}</dd>
-          </>
+            <dd className="gn-mono">{t('inst.solver.ellipseValue', { major: f(r.confidence95.semiMajorDeg), minor: f(r.confidence95.semiMinorDeg) })}</dd>
+          </div>
         ) : null}
-        <dt>{t('inst.solver.rms')}</dt>
-        <dd>{`${f(r.rmsResidualMm)} ${MM}`}</dd>
+        <div>
+          <dt>{t('inst.solver.rms')}</dt>
+          <dd className="gn-mono">{`${f(r.rmsResidualMm)} ${MM}`}</dd>
+        </div>
       </dl>
-      <p className="field-help">{t('inst.solver.uncertaintyHelp')}</p>
+      <p className="gn-hint">{t('inst.solver.uncertaintyHelp')}</p>
       {r.warnings.length > 0 ? (
         <div role="note" data-testid="solver-warnings">
-          <h4>{t('inst.solver.warnings')}</h4>
-          <ul>
-            {r.warnings.map((w) => (
-              <li key={w.code}>{t(`inst.solver.warn.${w.code}`)}</li>
-            ))}
-          </ul>
+          <Callout kind="info">
+            <p className="inst-callout-title">{t('inst.solver.warnings')}</p>
+            <ul className="inst-errors">
+              {r.warnings.map((w) => (
+                <li key={w.code}>{t(`inst.solver.warn.${w.code}`)}</li>
+              ))}
+            </ul>
+          </Callout>
         </div>
       ) : null}
       {r.alternatives.length > 0 ? (
         <div role="note" data-testid="solver-alternatives">
-          <h4>{t('inst.solver.alternatives')}</h4>
-          <ul>
+          <h4 className="inst-subtitle">{t('inst.solver.alternatives')}</h4>
+          <ul className="inst-plain">
             {r.alternatives.map((a, i) => (
               <li key={i}>{t('inst.solver.alternativeItem', { az: f(a.normalAzimuthDeg), tilt: f(a.tiltDeg) })}</li>
             ))}
           </ul>
         </div>
       ) : null}
-      <div className="table-wrap" tabIndex={0} role="region" aria-label={t('inst.solver.residuals')}>
-        <table className="data-table" data-testid="residuals">
+      <div className="inst-tablewrap" tabIndex={0} role="region" aria-label={t('inst.solver.residuals')}>
+        <table className="inst-table" data-testid="residuals">
           <caption>{t('inst.solver.residuals')}</caption>
           <thead>
             <tr>
               <th scope="col">{t('inst.solver.obsShort')}</th>
-              <th scope="col">{t('inst.solver.resX')}</th>
-              <th scope="col">{t('inst.solver.resY')}</th>
-              <th scope="col">{t('inst.solver.length')}</th>
+              <th scope="col" className="num">{t('inst.solver.resX')}</th>
+              <th scope="col" className="num">{t('inst.solver.resY')}</th>
+              <th scope="col" className="num">{t('inst.solver.length')}</th>
               <th scope="col">{t('inst.solver.outlier')}</th>
             </tr>
           </thead>
           <tbody>
             {r.residuals.map((x) => (
               <tr key={x.index}>
-                <th scope="row">{x.index + 1}</th>
-                <td>{f(x.dxMm)}</td>
-                <td>{f(x.dyMm)}</td>
-                <td>{f(x.normMm)}</td>
+                <th scope="row" className="gn-mono">{x.index + 1}</th>
+                <td className="gn-mono num">{f(x.dxMm)}</td>
+                <td className="gn-mono num">{f(x.dyMm)}</td>
+                <td className="gn-mono num">{f(x.normMm)}</td>
                 <td>{x.outlier ? t('inst.solver.flagged') : t('inst.solver.ok')}</td>
               </tr>
             ))}

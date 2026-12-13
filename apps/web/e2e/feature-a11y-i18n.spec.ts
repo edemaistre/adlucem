@@ -3,6 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { collectErrors, expert, fresh, scrubTo } from './helpers.ts';
 
 async function axeScan(page: Page, label: string): Promise<void> {
+  // A colour transition in flight (150 ms) makes axe read a blended colour: scan only once the page is at rest.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || (a.effect?.getTiming().iterations === Infinity)), undefined, { timeout: 5000 });
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
   const bad = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(bad.map((v) => `${label}: ${v.id} (${v.impact}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
@@ -15,7 +17,10 @@ test.describe('i18n', () => {
     await page.getByTestId('locale').selectOption('fr');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.getByTestId('mode-expert')).toHaveText('Expert');
-    await expect(page.getByRole('button', { name: 'Documents' })).toBeVisible();
+    await expect(page.getByTestId('document-menu')).toBeVisible();
+    await page.getByTestId('document-menu').click();
+    await expect(page.getByRole('menuitem', { name: 'Documents' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByText('Latitude', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Heure civile', { exact: false }).first()).toBeAttached().catch(() => undefined);
     await page.reload();
@@ -36,7 +41,7 @@ test.describe('i18n', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await expert(page);
-    for (const tab of await page.getByRole('tab').all()) {
+    for (const tab of await page.locator('.gn-railitem').all()) {
       await tab.click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     }
@@ -46,6 +51,8 @@ test.describe('i18n', () => {
   test('RTL flag mirrors the layout with logical properties and keeps the dial itself unmirrored', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await fresh(page);
+    // the panel (aside) sits before the drawing (main) only in the expert layout
+    await expert(page);
     const ltr = await page.evaluate(() => {
       const a = document.querySelector('aside')!.getBoundingClientRect();
       const m = document.querySelector('main')!.getBoundingClientRect();
@@ -66,9 +73,9 @@ test.describe('i18n', () => {
     await page.screenshot({ path: '../../docs/screenshots/web-rtl-flag.png' });
     // tabs use the mirrored arrow keys
     await expert(page);
-    await page.getByRole('tab', { name: 'Place' }).focus();
+    await page.getByTestId('rail-place').focus();
     await page.keyboard.press('ArrowLeft');
-    await expect(page.getByRole('tab', { name: 'Wall or plane' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('rail-plane')).toHaveAttribute('aria-current', 'true');
   });
 });
 
@@ -76,7 +83,8 @@ test.describe('accessibility', () => {
   test('landmarks, skip link, headings and a console without errors', async ({ page, browserName }) => {
     const errs = collectErrors(page);
     await fresh(page);
-    for (const role of ['banner', 'main', 'complementary', 'contentinfo'] as const) await expect(page.getByRole(role)).toHaveCount(1);
+    // The page footer is gone (its sentence moved into About and data): contentinfo is no longer a landmark. The rail is a navigation.
+    for (const role of ['banner', 'main'] as const) await expect(page.getByRole(role)).toHaveCount(1);
     const skip = page.getByRole('link', { name: 'Skip to the dial' });
     // Safari leaves links out of the Tab order unless the user turns that option on, so focus it directly there
     if (browserName === 'webkit') await skip.focus();
@@ -86,13 +94,15 @@ test.describe('accessibility', () => {
     await page.keyboard.press('Enter');
     await expect(page.locator('main')).toBeFocused().catch(async () => expect(page.getByTestId('dial')).toBeVisible());
     expect(await page.locator('h1').count()).toBe(1);
+    await expert(page);
+    for (const role of ['banner', 'main', 'complementary', 'navigation'] as const) await expect(page.getByRole(role)).toHaveCount(1);
     expect(errs).toEqual([]);
   });
 
   test('every control has an accessible name and the page is usable at 200 percent zoom of text', async ({ page }) => {
     await fresh(page);
     await expert(page);
-    for (const tab of await page.getByRole('tab').all()) {
+    for (const tab of await page.locator('.gn-railitem').all()) {
       await tab.click();
       const unnamed = await page.evaluate(() =>
         [...document.querySelectorAll('input, select, textarea, button')]
@@ -108,7 +118,8 @@ test.describe('accessibility', () => {
     }
   });
 
-  test('visible focus ring on keyboard focus and body text of at least 15 px', async ({ page }) => {
+  // The design system sets 13 px for the interface and 11 px as the smallest size (DESIGN_SYSTEM.md, Typographie); contrast of every text pair is checked in styles/tokens.test.ts.
+  test('visible focus ring on keyboard focus and no text below 11 px', async ({ page }) => {
     await fresh(page);
     const sizes = await page.evaluate(() => {
       const out: { tag: string; size: number; text: string }[] = [];
@@ -124,7 +135,7 @@ test.describe('accessibility', () => {
       return out;
     });
     expect(sizes.length).toBeGreaterThan(20);
-    expect(sizes.filter((s) => s.size < 15).map((s) => `${s.tag} ${s.size}px "${s.text}"`)).toEqual([]);
+    expect(sizes.filter((s) => s.size < 11).map((s) => `${s.tag} ${s.size}px "${s.text}"`)).toEqual([]);
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     const outline = await page.evaluate(() => {
@@ -138,10 +149,10 @@ test.describe('accessibility', () => {
   for (const [name, prepare] of [
     ['guided place step', async (_p: Page) => undefined],
     ['expert place tab', async (p: Page) => { await expert(p); }],
-    ['expert lines tab', async (p: Page) => { await expert(p); await p.getByRole('tab', { name: 'Lines' }).click(); }],
-    ['expert export tab', async (p: Page) => { await expert(p); await p.getByRole('tab', { name: 'Export' }).click(); }],
-    ['documents dialog', async (p: Page) => { await p.getByTestId('open-documents').click(); }],
-    ['about dialog', async (p: Page) => { await p.getByTestId('open-about').click(); }],
+    ['expert lines tab', async (p: Page) => { await expert(p); await p.getByTestId('rail-lines').click(); }],
+    ['export dialog', async (p: Page) => { await expert(p); await p.getByTestId('open-export').click(); }],
+    ['documents dialog', async (p: Page) => { await p.getByTestId('document-menu').click(); await p.getByTestId('open-documents').click(); }],
+    ['about dialog', async (p: Page) => { await p.getByTestId('document-menu').click(); await p.getByTestId('open-about').click(); }],
     ['french guided preview', async (p: Page) => { await p.getByTestId('locale').selectOption('fr'); await p.getByTestId('step-preview').click(); }],
     ['night shadow state', async (p: Page) => { await scrubTo(p, Date.UTC(2026, 5, 21, 23, 30, 0)); }],
   ] as const) {
@@ -155,6 +166,7 @@ test.describe('accessibility', () => {
   test('reduced motion: play still works in steps and no animation runs', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await fresh(page);
+    await expert(page);
     await scrubTo(page, Date.UTC(2026, 5, 21, 4, 0, 0));
     const read = () => page.evaluate(() => (window as unknown as { __adlucem: { store: { getTime(): { instantMs: number } } } }).__adlucem.store.getTime().instantMs);
     const t0 = await read();
@@ -172,17 +184,20 @@ test.describe('accessibility', () => {
     await fresh(page);
     await page.getByTestId('mode-expert').focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('tab', { name: 'Place' })).toBeVisible();
-    await page.getByRole('tab', { name: 'Place' }).focus();
+    await expect(page.getByTestId('rail-place')).toBeVisible();
+    await page.getByTestId('rail-place').focus();
     await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('tab', { name: 'Wall or plane' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('rail-plane')).toHaveAttribute('aria-current', 'true');
     await page.keyboard.press('End');
-    await expect(page.getByRole('tab', { name: 'Export' })).toHaveAttribute('aria-selected', 'true');
-    await page.getByTestId('open-about').focus();
+    await expect(page.getByTestId('rail-solver')).toHaveAttribute('aria-current', 'true');
+    // the document menu: Enter opens it on the first item, ArrowDown reaches About and data, Enter opens the dialog
+    await page.getByTestId('document-menu').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByTestId('open-about')).toBeFocused();
+    await expect(page.getByTestId('document-menu')).toBeFocused();
     await page.keyboard.press('ControlOrMeta+z');
   });
 

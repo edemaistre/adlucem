@@ -74,14 +74,14 @@ test('J4 offline reload, then build and export a dial', async ({ page, context }
     info.annotations.push({ type: 'offline', description: `offline export: PDF ${pdf.bytes.length} bytes, ${pages.length} sheets (${pdfPath.split('/').pop()}), SVG ${svg.bytes.length} bytes, DXF ${dxf.bytes.length} bytes` });
 
     // the lazily loaded 3D chunk comes from the cache too: the tab shows the canvas or the no-WebGL message, never a load failure
-    await page.getByRole('tab', { name: '3D' }).click();
+    await page.getByTestId('view-3d').click();
     const failed = page.getByText('The 3D view could not start');
     const ok = page.locator('canvas').or(page.getByText('This browser cannot show 3D graphics'));
     await expect(ok.first().or(failed)).toBeVisible({ timeout: 15_000 });
     const threeState = (await failed.count()) > 0 ? 'failed to start' : (await page.locator('canvas').count()) > 0 ? 'canvas shown' : 'no WebGL message';
     info.annotations.push({ type: 'view3d-offline', description: threeState });
     expect(threeState).not.toBe('failed to start');
-    await page.getByRole('tab', { name: 'Dial', exact: true }).click();
+    await page.getByTestId('view-2d').click();
     await endScreenshot(page, 4, engine);
   } finally {
     await context.setOffline(false);

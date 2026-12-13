@@ -10,7 +10,6 @@ test.describe('live 2D view', () => {
     expect(await dial.locator('text').count()).toBeGreaterThan(3);
 
     // provenance on hover: move the mouse onto an hour line near the centre of the drawing
-    const box = (await dial.boundingBox())!;
     const hit = await page.evaluate(() => {
       const svg = document.querySelector('[data-testid=dial]') as SVGSVGElement;
       const el = [...svg.querySelectorAll('polyline')].find((p) => p.getAttribute('data-eid') === 'hour-10:00') as SVGPolylineElement;
@@ -30,9 +29,9 @@ test.describe('live 2D view', () => {
     // layers
     const hoursBefore = await dial.locator('[data-eid^=hour]').count();
     expect(hoursBefore).toBeGreaterThan(0);
-    await page.getByRole('checkbox', { name: 'Hours' }).uncheck();
+    await page.getByRole('button', { name: 'Hours', exact: true, pressed: true }).click();
     await expect(dial.locator('[data-eid^=hour]')).toHaveCount(0);
-    await page.getByRole('checkbox', { name: 'Hours' }).check();
+    await page.getByRole('button', { name: 'Hours', exact: true, pressed: false }).click();
     await expect(dial.locator('[data-eid^=hour]')).toHaveCount(hoursBefore);
 
     // zoom buttons change the viewBox width, fit restores it
@@ -47,11 +46,12 @@ test.describe('live 2D view', () => {
     await page.getByRole('button', { name: 'Fit' }).click();
     expect(Math.abs((await vb())[2]! - w0)).toBeLessThan(1e-6);
 
-    // wheel zoom and drag pan
+    // wheel zoom and drag pan (the stage may have moved since the first measure: measure again)
+    const box = (await dial.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, -300);
-    const w2 = (await vb())[2]!;
-    expect(w2).toBeLessThan(w0);
+    // the wheel event is delivered asynchronously (Firefox): wait for the view to react
+    await expect.poll(async () => (await vb())[2]!).toBeLessThan(w0);
     const x0 = (await vb())[0]!;
     await page.mouse.move(box.x + 200, box.y + 200);
     await page.mouse.down();

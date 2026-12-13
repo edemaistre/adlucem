@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Feature specs (feature-*.spec.ts) against an already running server, no build step.
  * Used by the QA review: build with `pnpm exec vite build --outDir node_modules/.cache/adlucem-qa`, serve it with
- * `pnpm exec vite preview --outDir node_modules/.cache/adlucem-qa --port 4177`, then run
+ * `pnpm exec vite preview --bypass-lock --outDir node_modules/.cache/adlucem-qa --port 4177`, then run
  * `pnpm exec playwright test -c e2e/qa-core.config.ts`. It does not share a build folder or a port with core.config.ts.
  */
 const engines = (process.env.ADLUCEM_ENGINES ?? 'chromium').split(',');

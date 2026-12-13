@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { collectErrors, docOf, expert, fresh } from './helpers.ts';
 
 async function openDocs(page: Page): Promise<void> {
+  await page.getByTestId('document-menu').click();
   await page.getByTestId('open-documents').click();
   await expect(page.getByRole('dialog')).toBeVisible();
 }

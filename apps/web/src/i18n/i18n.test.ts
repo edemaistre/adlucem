@@ -5,7 +5,7 @@ import ts from 'typescript';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { en } from './en.ts';
 import { fr } from './fr.ts';
-import { allKeys, getLocale, initI18n, isRtl, makeT, registerCatalog, setLocale, setRtl, translate, translatePlural } from './index.ts';
+import { AREA_CATALOGS, allKeys, getLocale, initI18n, isRtl, makeT, registerCatalog, setLocale, setRtl, translate, translatePlural } from './index.ts';
 import { pseudoize } from './pseudo.ts';
 import { installCatalog } from '../modules/install/catalog.ts';
 import { view3dCatalog } from '../modules/view3d/catalog.ts';
@@ -13,6 +13,10 @@ import { watchCatalog } from '../modules/watch/catalog.ts';
 import { IDENTICAL_KEY_ALLOWLIST, englishLookingFrench, frIdenticalToEnglish, looksEnglish } from '../../e2e/language-check.ts';
 
 const SRC = join(process.cwd(), 'apps/web/src');
+/** Core table plus the per-area files (foundation, shell, guided, dial): every key a component may use statically. */
+const AREA_EN = Object.assign({}, ...Object.values(AREA_CATALOGS).map((c) => c.en)) as Record<string, string>;
+const AREA_FR = Object.assign({}, ...Object.values(AREA_CATALOGS).map((c) => c.fr)) as Record<string, string>;
+const known = { ...en, ...AREA_EN } as Record<string, string>;
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -46,8 +50,8 @@ describe('catalogue', () => {
     const missing: string[] = [];
     for (const f of files) {
       const text = readFileSync(f, 'utf8');
-      for (const m of text.matchAll(/\bt\(\s*'([^']+)'/g)) if (!(m[1]! in en)) missing.push(`${relative(SRC, f)}: ${m[1]}`);
-      for (const m of text.matchAll(/(?:label|help|titleKey)=\{?\s*t\(\s*'([^']+)'/g)) if (!(m[1]! in en)) missing.push(`${relative(SRC, f)}: ${m[1]}`);
+      for (const m of text.matchAll(/\bt\(\s*'([^']+)'/g)) if (!(m[1]! in known)) missing.push(`${relative(SRC, f)}: ${m[1]}`);
+      for (const m of text.matchAll(/(?:label|help|titleKey)=\{?\s*t\(\s*'([^']+)'/g)) if (!(m[1]! in known)) missing.push(`${relative(SRC, f)}: ${m[1]}`);
     }
     expect(missing).toEqual([]);
   });
@@ -64,7 +68,7 @@ describe('catalogue', () => {
       ['numerals.', ['arabic', 'roman']],
       ['anchor.', ['start', 'middle', 'end']],
       ['lang.', ['en', 'fr']],
-      ['theme.', ['default', 'drafting', 'stone', 'studio']],
+      ['theme.', ['label', 'light', 'dark', 'system']],
       ['expert.tab.', ['place', 'plane', 'outline', 'caster', 'time', 'lines', 'layout', 'exports']],
       ['guided.step.', ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export']],
       ['guided.intro.', ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export']],
@@ -75,14 +79,52 @@ describe('catalogue', () => {
       ['compass.', ['N', 'E', 'S', 'W']],
     ];
     const missing: string[] = [];
-    for (const [prefix, names] of families) for (const n of names) if (!((prefix + n) in en)) missing.push(prefix + n);
+    for (const [prefix, names] of families) for (const n of names) if (!((prefix + n) in known)) missing.push(prefix + n);
     for (const reason of ['empty', 'format', 'range', 'axis']) for (const ax of ['lat', 'lon']) if (!(`error.coord.${reason}.${ax}` in en)) missing.push(`error.coord.${reason}.${ax}`);
     expect(missing).toEqual([]);
   });
   it('every document field path used as a label has a catalogue entry', () => {
     const paths = [...new Set(files.filter((f) => f.endsWith('ExpertPanel.tsx') || f.endsWith('GuidedFlow.tsx')).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/path="([a-zA-Z.[\]0-9]+)"/g)].map((m) => m[1]!)))];
-    const missing = paths.map((p) => `f.${p.replace(/\[\d+\](?=\.|\[)/g, '')}`).filter((k) => !(k in en));
+    const missing = paths.map((p) => `f.${p.replace(/\[\d+\](?=\.|\[)/g, '')}`).filter((k) => !(k in known));
     expect(missing).toEqual([]);
+  });
+  it('the retired looks have no key left', () => {
+    expect(Object.keys(known).filter((k) => /^theme\.(default|draft\w+|sto\w+|stu\w+)$/.test(k))).toEqual([]);
+  });
+});
+
+describe('area catalogues (foundation, shell, guided, dial)', () => {
+  it.each(Object.entries(AREA_CATALOGS))('%s has the same keys in English and French, the same placeholders, and no collision with the core', (_n, pair) => {
+    expect(Object.keys(pair.fr).sort()).toEqual(Object.keys(pair.en).sort());
+    for (const [k, v] of Object.entries(pair.en)) {
+      expect(k in en, `${k} collides with a core key`).toBe(false);
+      expect(placeholders(pair.fr[k]!), k).toEqual(placeholders(v));
+      expect(v.trim().length, `en.${k}`).toBeGreaterThan(0);
+      expect(pair.fr[k]!.trim().length, `fr.${k}`).toBeGreaterThan(0);
+      expect(v.includes('—') || pair.fr[k]!.includes('—'), `${k} has an em dash`).toBe(false);
+    }
+  });
+  it('no key is defined in two area files', () => {
+    const seen = new Map<string, string>();
+    const dupes: string[] = [];
+    for (const [name, pair] of Object.entries(AREA_CATALOGS)) for (const k of Object.keys(pair.en)) {
+        if (seen.has(k)) dupes.push(`${k} in ${seen.get(k)} and ${name}`);
+        else seen.set(k, name);
+      }
+    expect(dupes).toEqual([]);
+  });
+  it('every area key reaches the merged dictionaries and the pseudo-locale', () => {
+    const t = makeT('en-XA');
+    for (const k of Object.keys(AREA_EN)) {
+      expect(allKeys('en')).toContain(k);
+      expect(allKeys('fr')).toContain(k);
+      expect(t(k), k).toBe(pseudoize(AREA_EN[k]!));
+    }
+    expect(translate('fr', 'theme.dark')).toBe(AREA_FR['theme.dark']);
+    expect(translate('en', 'theme.system')).toBe('System');
+  });
+  it('the merged French table has exactly the keys of the merged English table', () => {
+    expect(allKeys('fr').sort()).toEqual(allKeys('en').sort());
   });
 });
 
@@ -188,8 +230,8 @@ describe('interpolation, plural, locales', () => {
 });
 
 describe('French catalogue is French (leak detector)', () => {
-  const allEn = { ...en, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>;
-  const allFr = { ...fr, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>;
+  const allEn = { ...en, ...AREA_EN, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>;
+  const allFr = { ...fr, ...AREA_FR, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>;
 
   it('the repository catalogue has no French value identical to English outside the allowlist', () => {
     expect(frIdenticalToEnglish(allEn, allFr)).toEqual([]);

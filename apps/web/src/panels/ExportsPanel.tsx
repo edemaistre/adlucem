@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
   PAPER_SIZES,
   exportCsv,
@@ -12,6 +12,9 @@ import {
   type PdfLabels,
 } from '@adlucem/exporters';
 import type { DrawingIR } from '@adlucem/drawing';
+import { Button } from '../components/Button.tsx';
+import { Callout } from '../components/Callout.tsx';
+import { Field, SelectInput } from '../components/controls.tsx';
 import { translatePlural, useLocale, useT, type TFunction } from '../i18n/index.ts';
 import { buildInstallInfo } from '../state/modules.ts';
 import { useDoc, useRenderNow, useStore, useTime } from '../state/hooks.tsx';
@@ -113,53 +116,54 @@ export function ExportsPanel({ primary, source }: { primary?: boolean; source?: 
   const install = buildInstallInfo;
 
   return (
-    <div className="panel-section exports" data-testid="exports">
-      <p className="scale-statement" data-testid="scale-statement" role="note">
-        {t('export.scaleStatement')}
-        {plan ? ` ${translatePlural(locale, 'export.planStatement', plan.count, { sheets: plan.count, columns: plan.columns, rows: plan.rows, paper: plan.paper.name === 'custom' ? t('export.customPaperName') : plan.paper.name, orientation: t(`export.${plan.orientation}`) })}` : ` ${t('export.planFailed')}`}
-      </p>
-      <fieldset className="group">
-        <legend>{t('export.paperGroup')}</legend>
-        <div className="field">
-          <label htmlFor="paper" className="field-label">{t('export.paper')}</label>
-          <select id="paper" value={paper} onChange={(e) => setPaper(e.target.value as PaperChoice)}>
+    <div className="gn-exports" data-testid="exports">
+      <div data-testid="scale-statement" role="note">
+        <Callout>
+          {t('export.scaleStatement')}
+          {plan ? ` ${translatePlural(locale, 'export.planStatement', plan.count, { sheets: plan.count, columns: plan.columns, rows: plan.rows, paper: plan.paper.name === 'custom' ? t('export.customPaperName') : plan.paper.name, orientation: t(`export.${plan.orientation}`) })}` : ` ${t('export.planFailed')}`}
+        </Callout>
+      </div>
+      <div className="gn-set" role="group" aria-labelledby="export-paper-h">
+        <h3 className="gn-over" id="export-paper-h">{t('export.paperGroup')}</h3>
+        <Field id="paper" label={t('export.paper')}>
+          <SelectInput id="paper" value={paper} onChange={(e) => setPaper(e.target.value as PaperChoice)}>
             {(['A4', 'A3', 'Letter'] as const).map((p) => (
               <option key={p} value={p}>
                 {`${p} (${PAPER_SIZES[p].widthMm.toFixed(0)} x ${PAPER_SIZES[p].heightMm.toFixed(0)} mm)`}
               </option>
             ))}
             <option value="custom">{t('export.customPaper')}</option>
-          </select>
-        </div>
+          </SelectInput>
+        </Field>
         {paper === 'custom' ? (
-          <div className="grid2">
+          <div className="gn-pair">
             <PlainNumber label={t('export.customWidth')} unit="mm" value={customW} onChange={setCustomW} min={50} max={5000} />
             <PlainNumber label={t('export.customHeight')} unit="mm" value={customH} onChange={setCustomH} min={50} max={5000} />
           </div>
         ) : null}
         <PlainNumber label={t('export.overlap')} unit="mm" value={overlap} onChange={setOverlap} min={0} max={100} />
-      </fieldset>
-      <div className="buttons">
-        <button type="button" className={primary ? 'primary' : undefined} data-testid="export-pdf" onClick={exportPdf} disabled={!!error || !plan}>
+      </div>
+      <div className="gn-cluster gn-exports__formats">
+        <Button variant={primary ? 'primary' : 'secondary'} icon="export" data-testid="export-pdf" onClick={exportPdf} disabled={!!error || !plan}>
           {t('export.pdf')}
-        </button>
-        <button type="button" data-testid="export-svg" disabled={!!error} onClick={() => run('SVG', () => { const s = exportSvg(ir, { title }); return { name: `${base}.svg`, data: s, mime: 'image/svg+xml', size: s.length }; })}>
+        </Button>
+        <Button variant="secondary" data-testid="export-svg" disabled={!!error} onClick={() => run('SVG', () => { const s = exportSvg(ir, { title }); return { name: `${base}.svg`, data: s, mime: 'image/svg+xml', size: s.length }; })}>
           {t('export.svg')}
-        </button>
-        <button type="button" data-testid="export-dxf" disabled={!!error} onClick={() => run('DXF', () => { const s = exportDxf(ir); return { name: `${base}.dxf`, data: s, mime: 'application/dxf', size: s.length }; })}>
+        </Button>
+        <Button variant="secondary" data-testid="export-dxf" disabled={!!error} onClick={() => run('DXF', () => { const s = exportDxf(ir); return { name: `${base}.dxf`, data: s, mime: 'application/dxf', size: s.length }; })}>
           {t('export.dxf')}
-        </button>
-        <button type="button" data-testid="export-csv" disabled={!!error} onClick={() => run('CSV', () => { const s = exportCsv(ir); return { name: `${base}.csv`, data: s, mime: 'text/csv', size: s.length }; })}>
+        </Button>
+        <Button variant="secondary" data-testid="export-csv" disabled={!!error} onClick={() => run('CSV', () => { const s = exportCsv(ir); return { name: `${base}.csv`, data: s, mime: 'text/csv', size: s.length }; })}>
           {t('export.csv')}
-        </button>
+        </Button>
       </div>
       {source ? null : (
-      <fieldset className="group">
-        <legend>{t('export.extras')}</legend>
-        <p className="field-help">{tpl ? t('export.templateHelp', { base: fmtNum(locale, tpl.baseMm, 1), angle: fmtNum(locale, tpl.styleAngleDeg, 1) }) : t('export.templateNa')}</p>
-        <div className="buttons">
-          <button
-            type="button"
+      <div className="gn-set" role="group" aria-labelledby="export-extras-h">
+        <h3 className="gn-over" id="export-extras-h">{t('export.extras')}</h3>
+        <p className="gn-hint">{tpl ? t('export.templateHelp', { base: fmtNum(locale, tpl.baseMm, 1), angle: fmtNum(locale, tpl.styleAngleDeg, 1) }) : t('export.templateNa')}</p>
+        <div className="gn-cluster">
+          <Button
+            variant="secondary"
             data-testid="export-template"
             disabled={!tpl}
             onClick={() =>
@@ -171,9 +175,9 @@ export function ExportsPanel({ primary, source }: { primary?: boolean; source?: 
             }
           >
             {t('export.templateSvg')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
             data-testid="export-template-pdf"
             disabled={!tpl}
             onClick={() =>
@@ -185,12 +189,12 @@ export function ExportsPanel({ primary, source }: { primary?: boolean; source?: 
             }
           >
             {t('export.templatePdf')}
-          </button>
+          </Button>
         </div>
-        <p className="field-help">{install ? t('export.installHelp') : t('export.installNa')}</p>
-        <div className="buttons">
-          <button
-            type="button"
+        <p className="gn-hint">{install ? t('export.installHelp') : t('export.installNa')}</p>
+        <div className="gn-cluster">
+          <Button
+            variant="secondary"
             data-testid="export-install"
             disabled={!install}
             onClick={() =>
@@ -202,22 +206,20 @@ export function ExportsPanel({ primary, source }: { primary?: boolean; source?: 
             }
           >
             {t('export.installPdf')}
-          </button>
+          </Button>
         </div>
-      </fieldset>
+      </div>
       )}
       <p className="sr-only" role="status" aria-live="polite" data-testid="export-status">
         {status?.text ?? ''}
       </p>
-      {status ? (
-        <p className={status.kind === 'error' ? 'status-error' : 'status-ok'} role={status.kind === 'error' ? 'alert' : undefined}>
-          {status.text}
-        </p>
-      ) : null}
+      {status ? <Callout kind={status.kind === 'error' ? 'error' : 'ok'}>{status.text}</Callout> : null}
       {source ? null : (
-        <button type="button" className="link" onClick={() => store.setUi({ dialog: 'about' })}>
-          {t('about.open')}
-        </button>
+        <div>
+          <Button sm onClick={() => store.setUi({ dialog: 'about' })}>
+            {t('about.open')}
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -226,24 +228,26 @@ export function ExportsPanel({ primary, source }: { primary?: boolean; source?: 
 /** A number input that is not tied to the document (export settings). */
 function PlainNumber({ label, unit, value, onChange, min, max }: { label: string; unit?: string; value: number; onChange: (n: number) => void; min: number; max: number }) {
   const t = useT();
+  const id = useId();
   const bad = !(value >= min && value <= max);
   return (
-    <div className={`field${bad ? ' has-error' : ''}`}>
-      <label className="field-label">
-        {label}
-        {unit ? <span className="unit"> ({unit})</span> : null}
+    <Field id={id} label={label} error={bad ? t('error.range', { min, max }) : undefined}>
+      <span className="gn-inwrap">
         <input
+          id={id}
           type="number"
+          className={`gn-input gn-mono${unit ? ' gn-has-unit' : ''}`}
           inputMode="decimal"
           value={Number.isFinite(value) ? value : ''}
           min={min}
           max={max}
           step={1}
           aria-invalid={bad ? true : undefined}
+          aria-describedby={bad ? `${id}-err` : undefined}
           onChange={(e) => onChange(e.target.value === '' ? NaN : Number(e.target.value))}
         />
-      </label>
-      {bad ? <p className="field-error" role="alert">{t('error.range', { min, max })}</p> : null}
-    </div>
+        {unit ? <span className="gn-unit" aria-hidden="true">{unit}</span> : null}
+      </span>
+    </Field>
   );
 }

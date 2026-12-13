@@ -1,0 +1,80 @@
+/* instruments.css: the instruments panel and stage, the solver (orientation finder from a shadow measurement) panel and stage.
+   Built from kit components only (choice cards, fields, callouts, chips); the few shapes the kit does not have are below, on tokens. */
+
+.inst-panel { display: flex; flex-direction: column; gap: 20px; min-inline-size: 0; }
+.inst-panel p { margin: 0; }
+/* Sub-groups: a rule, then an overline title (kit 5.3). */
+.inst-group { display: flex; flex-direction: column; gap: 12px; min-inline-size: 0; padding-block-start: 20px; border-block-start: 1px solid var(--line); }
+.inst-group > h3 { margin: 0; }
+.inst-grouphead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.inst-count { font-size: 12px; color: var(--ink-3); }
+.inst-fields { display: flex; flex-direction: column; gap: 16px; }
+.inst-fields .gn-field, .inst-fields .gn-check-field, .inst-group .gn-field { margin: 0; }
+.inst-place { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.inst-place .gn-hint { flex: 1 0 100%; margin: 0; }
+.inst-coords { font-size: 12px; color: var(--ink-2); }
+.inst-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.inst-actions > .gn-btn--sm { align-self: flex-start; }
+
+/* Long explanations fold into "Learn more" (kit 5.3). */
+.inst-more > summary { display: inline-flex; align-items: center; gap: 4px; padding-block: 2px; list-style: none; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--ink-2); border-radius: var(--r-1); }
+.inst-more > summary::-webkit-details-marker { display: none; }
+.inst-more > summary:hover { color: var(--ink); }
+.inst-more[open] > summary > .gn-ic { transform: rotate(180deg); }
+.inst-more > p { margin: 8px 0 0; }
+.inst-more--steps > summary { font-size: 13px; font-weight: 600; color: var(--ink); }
+.inst-steps { margin: 8px 0 12px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+
+/* Measured values: label on the start side, value in gn-mono on the end side, one rule between rows. */
+.inst-kv { margin: 0; display: flex; flex-direction: column; }
+.inst-kv > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; padding-block: 8px; border-block-end: 1px solid var(--line); }
+.inst-kv > div:first-child { border-block-start: 1px solid var(--line); }
+.inst-kv dt { font-size: 12px; line-height: 1.4; color: var(--ink-2); }
+.inst-kv dd { margin: 0; font-size: 13px; font-weight: 500; text-align: end; white-space: nowrap; }
+
+/* Tables (stake-out, residuals): flat, numbers in gn-mono and aligned on the end side. */
+.inst-panel, .inst-panel > *, .inst-group, .inst-stake { min-inline-size: 0; }
+.inst-tablewrap { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-1); }
+.inst-table { inline-size: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.inst-table caption { caption-side: top; padding: 8px 10px; text-align: start; font-size: 12px; font-weight: 600; border-block-end: 1px solid var(--line); }
+.inst-table th, .inst-table td { padding: 6px 10px; text-align: start; font-weight: 400; border-block-end: 1px solid var(--line); }
+.inst-table thead th { font-size: 11px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.inst-table .num { text-align: end; }
+.inst-table tbody tr:last-child > * { border-block-end: 0; }
+
+/* Observation list of the solver: one flat card per mark. */
+.inst-obs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.inst-obs { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+.inst-obs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--h-compact); }
+.inst-obs-title { font-size: 13px; font-weight: 600; }
+.inst-obs .gn-grid2 { gap: 12px; }
+.inst-obs input[type="date"], .inst-obs input[type="time"] { padding-inline: 8px; font-size: 12px; }
+
+.inst-errors { margin: 4px 0 0; padding-inline-start: 16px; }
+.inst-callout-title { margin: 0 0 2px; font-weight: 600; }
+.inst-subtitle { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+.inst-plain { margin: 0; padding-inline-start: 16px; font-size: 13px; line-height: 1.5; }
+
+/* Diagram of the measure: tokens only. Axes in ink, the shadow in the shadow colour (its label in sun ink, since text is never on --sun). */
+.solver-diagram { display: block; inline-size: 100%; max-inline-size: 22rem; block-size: auto; margin: 8px 0; }
+.solver-diagram .sd-frame { fill: var(--paper); stroke: var(--line-strong); stroke-width: 1; }
+.solver-diagram .sd-axis { stroke: var(--ink); stroke-width: 1.5; fill: none; stroke-linecap: round; }
+.solver-diagram .sd-head { fill: var(--ink); }
+.solver-diagram .sd-foot { fill: var(--ink); }
+.solver-diagram .sd-tip { fill: var(--d-shadow); stroke: var(--paper); stroke-width: 1.2; }
+.solver-diagram .sd-ray { stroke: var(--d-shadow); stroke-width: 2; stroke-linecap: round; fill: none; }
+.solver-diagram .sd-guide { stroke: var(--d-mark); stroke-width: 1; stroke-dasharray: 3 2.2; fill: none; }
+.solver-diagram .sd-t { fill: var(--ink-2); font-family: var(--font-ui); font-size: 10px; font-weight: 500; }
+.solver-diagram .sd-t--foot { fill: var(--ink); }
+.solver-diagram .sd-t--tip { fill: var(--sun-ink); }
+.solver-diagram .sd-t--mono { font-family: var(--font-mono); font-weight: 400; }
+
+/* Stage of the instruments and of the solver. */
+.inst-stage { display: flex; flex-direction: column; flex: 1 1 auto; min-inline-size: 0; min-block-size: 0; background: var(--canvas); }
+.inst-stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 16px 24px 0; }
+.inst-stage-head > * { margin: 0; }
+.inst-stage-empty { margin: auto; max-inline-size: 28rem; }
+.inst-stage-empty > p { margin: 0; }
+
+/* Long labels (translations, pseudo-locale) wrap inside the 320 px column instead of pushing it wide. */
+.inst-panel .gn-btn { max-inline-size: 100%; block-size: auto; min-block-size: var(--ctl-h, 36px); white-space: normal; text-align: start; }

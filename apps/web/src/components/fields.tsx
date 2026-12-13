@@ -3,6 +3,7 @@ import { removePath, type JsonValue } from '@adlucem/document';
 import { useT } from '../i18n/index.ts';
 import { useDocValue, useStore } from '../state/hooks.tsx';
 import { formatFieldNumber, parseNumber } from '../state/parsers.ts';
+import { Checkbox, NumberInput, SelectInput, Switch, TextArea, TextInput, describedBy } from './controls.tsx';
 
 /** Kernel error text without the "command rejected: <path>" prefix. */
 export function friendlyKernelMessage(error: string, path: string): string {
@@ -23,20 +24,20 @@ interface FieldShellProps {
 
 export function FieldShell({ id, label, unit, error, help, children, after }: FieldShellProps) {
   return (
-    <div className={`field${error ? ' has-error' : ''}`}>
-      <label htmlFor={id} className="field-label">
+    <div className={`gn-field${error ? ' has-error' : ''}`}>
+      <label htmlFor={id} className="gn-label">
         {label}
-        {unit ? <span className="unit"> ({unit})</span> : null}
+        {unit ? <span className="gn-mono"> ({unit})</span> : null}
       </label>
-      <div className="field-control">{children}</div>
+      <div className="gn-control">{children}</div>
       {after}
       {help ? (
-        <p className="field-help" id={`${id}-help`}>
+        <p className="gn-hint" id={`${id}-help`}>
           {help}
         </p>
       ) : null}
       {error ? (
-        <p className="field-error" id={`${id}-err`} role="alert">
+        <p className="gn-error" id={`${id}-err`} role="alert">
           {error}
         </p>
       ) : null}
@@ -134,7 +135,7 @@ export function NumberField(props: NumberFieldProps) {
   const sliderEl = slider ? (
     <input
       type="range"
-      className="slider"
+      className="gn-range"
       aria-label={t('field.slider', { label })}
       min={slider.min}
       max={slider.max}
@@ -152,18 +153,15 @@ export function NumberField(props: NumberFieldProps) {
   ) : null;
 
   return (
-    <FieldShell id={id} label={label} unit={unit} error={error} help={help}>
-      <input
+    <FieldShell id={id} label={label} error={error} help={help}>
+      <NumberInput
         id={id}
         data-path={path}
-        className="num"
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        spellCheck={false}
+        unit={unit}
+        unitId={`${id}-unit`}
         value={draft}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={[help ? `${id}-help` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined}
+        invalid={Boolean(error)}
+        aria-describedby={describedBy(id, { hint: help, error, unit })}
         onChange={(e) => onText(e.target.value)}
         onKeyDown={onKey}
         onBlur={() => {
@@ -188,11 +186,11 @@ export function SelectField({ path, label, options, help, onChange, value: value
   const id = `s-${useId()}`;
   return (
     <FieldShell id={id} label={label} help={help}>
-      <select
+      <SelectInput
         id={id}
         data-path={path}
         value={value ?? ''}
-        aria-describedby={help ? `${id}-help` : undefined}
+        aria-describedby={describedBy(id, { hint: help })}
         onChange={(e) => {
           if (onChange) onChange(e.target.value);
           else store.set(path, e.target.value, { label: path });
@@ -203,37 +201,30 @@ export function SelectField({ path, label, options, help, onChange, value: value
             {o.label}
           </option>
         ))}
-      </select>
+      </SelectInput>
     </FieldShell>
   );
 }
 
-export function CheckField({ path, label, help, onChange, checked: checkedProp, disabled }: { path: string; label: string; help?: string; onChange?: (v: boolean) => void; checked?: boolean; disabled?: boolean }) {
+export function CheckField({ path, label, help, onChange, checked: checkedProp, disabled, variant = 'check' }: { path: string; label: string; help?: string; onChange?: (v: boolean) => void; checked?: boolean; disabled?: boolean; variant?: 'check' | 'switch' }) {
   const store = useStore();
   const docValue = useDocValue<boolean>(path);
   const checked = checkedProp ?? Boolean(docValue);
   const id = `c-${useId()}`;
+  const Control = variant === 'switch' ? Switch : Checkbox;
   return (
-    <div className="field check">
-      <input
-        id={id}
-        data-path={path}
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        aria-describedby={help ? `${id}-help` : undefined}
-        onChange={(e) => {
-          if (onChange) onChange(e.target.checked);
-          else store.set(path, e.target.checked, { label: path });
-        }}
-      />
-      <label htmlFor={id}>{label}</label>
-      {help ? (
-        <p className="field-help" id={`${id}-help`}>
-          {help}
-        </p>
-      ) : null}
-    </div>
+    <Control
+      id={id}
+      data-path={path}
+      label={label}
+      hint={help}
+      checked={checked}
+      disabled={disabled}
+      onChange={(e) => {
+        if (onChange) onChange(e.target.checked);
+        else store.set(path, e.target.checked, { label: path });
+      }}
+    />
   );
 }
 
@@ -248,7 +239,8 @@ export function TextField({ path, label, maxLength, help, multiline }: { path: s
     'data-path': path,
     value: value ?? '',
     maxLength,
-    'aria-invalid': error ? true : undefined,
+    invalid: Boolean(error),
+    'aria-describedby': describedBy(id, { hint: help, error }),
     onBlur: () => store.breakCoalescing(),
   };
   const onText = (text: string): void => {
@@ -261,7 +253,7 @@ export function TextField({ path, label, maxLength, help, multiline }: { path: s
   };
   return (
     <FieldShell id={id} label={label} error={error} help={help}>
-      {multiline ? <textarea rows={3} {...common} onChange={(e) => onText(e.target.value)} /> : <input type="text" {...common} onChange={(e) => onText(e.target.value)} />}
+      {multiline ? <TextArea rows={3} {...common} onChange={(e) => onText(e.target.value)} /> : <TextInput {...common} onChange={(e) => onText(e.target.value)} />}
     </FieldShell>
   );
 }
@@ -309,7 +301,7 @@ export function NumberListField({ path, label, help, min, max, unit }: { path: s
   };
   return (
     <FieldShell id={id} label={label} unit={unit} error={error} help={help ?? t('field.listHelp')}>
-      <input id={id} data-path={path} type="text" value={draft} spellCheck={false} aria-invalid={error ? true : undefined} onChange={(e) => onText(e.target.value)} onBlur={() => store.breakCoalescing()} />
+      <TextInput id={id} data-path={path} className="gn-mono" value={draft} spellCheck={false} invalid={Boolean(error)} aria-describedby={describedBy(id, { hint: help ?? t('field.listHelp'), error })} onChange={(e) => onText(e.target.value)} onBlur={() => store.breakCoalescing()} />
     </FieldShell>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectErrors, docOf, fresh, scrubTo } from './helpers.ts';
+import { collectErrors, docOf, expert, fresh, scrubTo } from './helpers.ts';
 
 const hms = (s: string): number => {
   const [h, m, sec] = s.split(':').map(Number);
@@ -10,6 +10,7 @@ test.describe('time scrubber, date, now and play', () => {
   test('date and slider set the instant in the place time zone; the three times obey the longitude identity', async ({ page }) => {
     const errs = collectErrors(page);
     await fresh(page);
+    await expert(page);
     await page.getByLabel('Date', { exact: true }).fill('2026-01-15');
     await page.getByRole('slider', { name: /Clock time in/ }).fill('720');
     await expect(page.getByTestId('time-local')).toHaveText('12:00');
@@ -36,6 +37,7 @@ test.describe('time scrubber, date, now and play', () => {
 
   test('keyboard on the slider steps the minute; the live region announces the reading after a pause', async ({ page }) => {
     await fresh(page);
+    await expert(page);
     await scrubTo(page, Date.UTC(2026, 5, 21, 10, 0, 0));
     const slider = page.getByRole('slider', { name: /Clock time in/ });
     await slider.focus();
@@ -50,6 +52,7 @@ test.describe('time scrubber, date, now and play', () => {
   test('Now follows the clock in the place time zone', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-03-15T10:00:00Z') });
     await fresh(page);
+    await expert(page);
     await page.getByRole('button', { name: 'Play the day' }).click();
     await page.getByRole('button', { name: 'Pause' }).click();
     await page.getByRole('button', { name: 'Now' }).click();
@@ -64,6 +67,7 @@ test.describe('time scrubber, date, now and play', () => {
 
   test('play the day advances the shadow and pauses; play the year advances the date', async ({ page }) => {
     await fresh(page);
+    await expert(page);
     await scrubTo(page, Date.UTC(2026, 5, 21, 4, 0, 0));
     const read = async () => page.evaluate(() => (window as unknown as { __adlucem: { store: { getTime(): { instantMs: number } } } }).__adlucem.store.getTime().instantMs);
     const t0 = await read();
@@ -87,6 +91,7 @@ test.describe('time scrubber, date, now and play', () => {
   test('screenshot: dial with moving shadow and time bar', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await fresh(page);
+    await expert(page);
     await scrubTo(page, Date.UTC(2026, 5, 21, 10, 0, 0));
     await page.waitForTimeout(300);
     await page.screenshot({ path: '../../docs/screenshots/web-dial-shadow-timebar.png' });

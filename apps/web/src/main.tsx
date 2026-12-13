@@ -7,7 +7,15 @@ import { StoreProvider } from './state/hooks.tsx';
 import { registerModuleCatalogs, registerOfflineIfAvailable } from './state/modules.ts';
 import { AppStore } from './state/store.ts';
 import { createLocalStorageAdapter } from './state/storage.ts';
+import './theme.ts';
+import './styles/fonts.css';
+import './styles/tokens.css';
+import './styles/components.css';
 import './styles/app.css';
+import './styles/shell.css';
+import './styles/guided.css';
+import './styles/dial.css';
+import './styles/instruments.css';
 
 initI18n();
 registerModuleCatalogs();

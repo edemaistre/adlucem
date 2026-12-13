@@ -18,9 +18,9 @@ test.describe('guided flow', () => {
     await page.getByLabel('Longitude', { exact: true }).fill('2.3522 E');
     // 2 wall: choose a vertical wall, 3..7 next
     await page.getByTestId('step-next').click();
-    await expect(page.getByTestId('step-title')).toContainText('Wall or plane');
+    await expect(page.getByTestId('step-title')).toContainText('What will the dial be fixed on?');
     await page.getByTestId('preset-verticalDirect').check();
-    for (const name of ['Size and shape', 'Lines', 'Gnomon', 'Preview', 'Export']) {
+    for (const name of ['What size and shape should the plate be?', 'Which lines should the dial carry?', 'What will cast the shadow?', 'Does the dial look right?', 'Ready to print?']) {
       await page.getByTestId('step-next').click();
       await expect(page.getByTestId('step-title')).toContainText(name);
     }
@@ -68,7 +68,7 @@ test.describe('guided flow', () => {
     await page.getByTestId('step-next').click();
     await expect(page.getByTestId('step-title')).toBeFocused();
     await page.getByTestId('step-back').click();
-    await expect(page.getByTestId('step-title')).toContainText('Place');
+    await expect(page.getByTestId('step-title')).toContainText('Which place is the dial for?');
     await expect(page.getByLabel('Latitude', { exact: true })).toHaveValue('10');
     await expert(page);
     await expect(page.getByLabel('Latitude', { exact: true })).toHaveValue('10');
@@ -82,7 +82,8 @@ test.describe('guided flow', () => {
     await fresh(page);
     await page.getByTestId('step-preview').click();
     await expect(page.getByText(/Summary of the dial/)).toBeVisible();
-    await expect(page.getByTestId('step-title')).toContainText('Preview');
+    await expect(page.getByTestId('step-title')).toContainText('Does the dial look right?');
+    await expect(page.getByTestId('step-preview')).toHaveAttribute('aria-current', 'step');
     await page.getByTestId('step-gnomon').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('style-angle')).toContainText('degrees');

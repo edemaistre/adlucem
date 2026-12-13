@@ -21,7 +21,7 @@ export default defineConfig({
   projects: engines.map((name) => ({ name, use: all[name as keyof typeof all] })),
   webServer: {
     cwd: '..',
-    command: `pnpm exec vite build --outDir ${OUT} --emptyOutDir && pnpm exec vite preview --outDir ${OUT} --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `pnpm exec vite build --outDir ${OUT} --emptyOutDir && pnpm exec vite preview --bypass-lock --outDir ${OUT} --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 180_000,
