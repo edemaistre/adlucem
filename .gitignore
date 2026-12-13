@@ -8,3 +8,4 @@ playwright-report
 .vite
 apps/web/dist-offline-e2e
 apps/web/.cache
+.cache/

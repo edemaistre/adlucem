@@ -1,7 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+
+/** Scratch space inside the repository (git-ignored), so tests never write outside the project folder. */
+function scratchRoot(): string {
+  const dir = join(process.cwd(), '.cache', 'test-tmp');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
 
 const BIN = '/opt/homebrew/bin';
 export const haveQpdf = existsSync(`${BIN}/qpdf`);
@@ -9,7 +15,7 @@ export const havePdfinfo = existsSync(`${BIN}/pdfinfo`);
 export const havePdftoppm = existsSync(`${BIN}/pdftoppm`);
 
 export function tmpFile(name: string, data: Uint8Array): { dir: string; path: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'gnomon-exp-'));
+  const dir = mkdtempSync(join(scratchRoot(), 'gnomon-exp-'));
   const path = join(dir, name);
   writeFileSync(path, data);
   return { dir, path };

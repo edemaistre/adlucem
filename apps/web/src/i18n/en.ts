@@ -427,7 +427,7 @@ export const en = {
   'guided.stepsNav': 'Steps',
   'guided.stepOf': 'Step {n} of {total}',
   'guided.welcomeTitle': 'Make a sundial in seven steps',
-  'guided.welcomeText': 'Gnomon draws a sundial that is correct for your place and your wall, then prints it at true size on ordinary paper. Each choice redraws the dial. The starting values already give a dial you can print, so you can go straight to Export.',
+  'guided.welcomeText': 'Gnomon draws a sundial computed for the place and wall you enter, then prints it at true size on ordinary paper. Each choice redraws the dial. The starting values already give a dial you can print, so you can go straight to Export.',
   'guided.skipToExport': 'Skip to the last step (print)',
   'guided.back': 'Back',
   'guided.next': 'Next: {name}',

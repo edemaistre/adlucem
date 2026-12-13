@@ -4,7 +4,7 @@ Verdict requested: SELF-CERTIFIED, PENDING OWNER REVIEW (written 2026-12-12 from
 
 ## Summary
 
-- `packages/gnomonics` renders any `DialDocument` to a Drawing IR and simulates the shadow at an instant, as pure functions: `render(doc)`, `renderDetailed(doc)`, `simulate(doc, instant)`.
+- `packages/gnomonics` renders a valid `DialDocument` to a Drawing IR and simulates the shadow at an instant, as pure functions: `render(doc)`, `renderDetailed(doc)`, `simulate(doc, instant)`.
 - Two independent code paths: the general shadow-geometry path (`general.ts`) and closed forms (`closedform.ts`: vector form, trigonometric form, textbook cases, ray-plane intersection, equivalent location), plus a brute-force ray cast in `test/helpers.ts`.
 - Line families: hour lines (1 minute steps, longitude shift), declination lines, mean and civil analemmas (full or half-year, daylight saving), noon mark, noon of another place, Babylonian, Italian, unequal and sidereal hours, azimuth, altitude, horizon, furniture, numerals, border.
 - `packages/drawing` has exact clipping (rect, circle, ellipse, polygon), adaptive curve sampling with a stated tolerance, the IR invariants checker and a canonical serialiser.

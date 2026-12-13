@@ -35,6 +35,8 @@ Resume rule: a new session given only the words `continue the overnight run` rea
 
 (updated at each commit, newest first)
 
+- 2026-12-13 02:00 FINAL. Run complete; `MORNING_REPORT.md` written at the repository root. Full suite 81 files, 1035 tests green (01:52). Extras audited (`docs/gates/EXTRAS-AUDIT.md`), coverage in `docs/gates/COVERAGE.md`. Gates 1 to 3 SELF-CERTIFIED, PENDING OWNER REVIEW. Next run: see section 7 of the report.
+
 - 2026-12-13 01:30 Gate 3 rerun after the kernel changes: J2 now asserts the civil-hour numerals (PASS), artifacts regenerated (old ones archived), journeys 7 of 7 on chromium, firefox, webkit, feature specs 212 passed and 4 skipped on 3 engines twice, lint and typecheck clean, vitest 1,008 passed. The 9 a11y-i18n failures seen in a full run did not reproduce.
 - 2026-12-13 00:50 Gate 3 committed (journeys 15/15 on chromium, firefox, webkit; scale truth measured; J2 and J5 PARTIAL, audit defects D1 to D3). Running: extras workflow (equatorial preset, numeral placement, DST numerals fixes; test-quality fixes; analemmatic, solver, shepherd, bifilar, equatorial ring kernels; then web integration). Feature cut-off 03:47, then hardening and MORNING_REPORT.md.
 
@@ -53,4 +55,4 @@ None for the owner during the run. Owner items go to `docs/MORNING_REVIEW.md`.
 
 ## Known issues
 
-None yet.
+See section 6 of `MORNING_REPORT.md`.

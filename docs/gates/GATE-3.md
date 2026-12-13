@@ -4,7 +4,7 @@ Verdict requested: SELF-CERTIFIED, PENDING OWNER REVIEW (written 2026-12-13 from
 
 ## Summary
 
-- A guided and an expert web application (`apps/web`) draws a dial from the Drawing IR, exports a tiled true-scale PDF, SVG, DXF, CSV, gnomon template and install sheet, shares by link, works offline after one visit and runs in English and French.
+- A guided and an expert web application (`apps/web`) draws a dial from the Drawing IR, exports a tiled true-scale PDF, SVG, DXF, CSV, gnomon template and install sheet, shares by link, reloads and exports offline after one visit (journey J4, headless Chromium, Firefox and WebKit) and runs in English and French.
 - Five scripted journeys (`apps/web/e2e/journey-*.spec.ts`) were run on Chromium, Firefox and WebKit, each engine in its own run, against the production build served on port 4173. All 15 runs were repeated on 2026-12-13 01:20 after the kernel changes (numeral placement, equatorial preset, 12-hour folding, daylight-saving numerals) and passed again. J2 now passes in full: with civil time and daylight saving the numerals carry the civil clock hour (`docs/conventions.md` section 7).
 - Scale truth is measured on the files the real application downloaded in the browser, with readers that share no code with the exporters (pdfjs-dist, poppler `pdftotext -bbox`, a 600 dpi `pdftoppm` raster, and own SVG and DXF parsers in `tools/validation/src/gate3-parsers.ts`). The ruler error is at most 0.0087 mm (limit 0.05), coordinates agree with the IR within 6.3e-5 mm (limit 1e-4), sheets reassemble within 3.1e-5 mm (limit 0.1).
 - Interactions to a print-ready PDF: 10 for the full walkthrough, 4 for the shortest path (limit 12). Drag redraw p95 0.70 ms in Chromium. LCP 1,412 ms median (limit 2.5 s). Initial JavaScript 183.7 kB gzipped in `dist` (limit 350 kB). Accessibility, string externalisation, pseudo-locale, right-to-left and console checks pass.
@@ -107,3 +107,10 @@ Exact commands used for this report, all from `apps/web` unless noted:
 - Have one person who has never made a dial complete the first journey unaided in under two minutes.
 - Confirm the daylight-saving numeral rule (deviation 1).
 - The desktop tracer bullet on macOS, Windows and Linux is still to be run.
+
+## Notes added by the honesty pass (2026-12-13 about 02:00)
+
+- Figures in this report are snapshots from the times stated in each section. The test counts differ between sections (821 tests, then 1,008) because they were taken at different times; a later run on 2026-12-13 counted 1,023 tests. Only the latest figures are current.
+- The initial JavaScript figure of 183.7 kB gzipped belongs to the journey build of 00:43. A `pnpm build` at 02:00 reports `dist/assets/index-BpLSbBqq.js` at 215.41 kB gzipped, still under the 350 kB limit, which `bundle.budget.test.ts` enforces.
+- The drag timing in the REDRAW row was measured without instrumentation. Under `vitest --coverage` the jsdom drag test for the Lyon civil-time dial measured a p95 of 22.2 ms (limit 20) and failed; run alone without coverage it passes. Coverage instrumentation slows the code, so that failure is not a measure of the application, and it is not counted as a defect. See `docs/gates/COVERAGE.md`.
+- The Firefox and WebKit runs are headless Playwright builds with software rendering. "Passes on three engines" means those builds, not the browsers installed on the owner's machine.

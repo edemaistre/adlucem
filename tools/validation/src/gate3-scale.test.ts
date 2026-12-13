@@ -5,8 +5,7 @@
  *
  * Regenerate the files with the journeys: see docs/gates/GATE-3.md, "Run commands".
  */
-import { existsSync, readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { render } from '../../../packages/gnomonics/src/index.ts';
@@ -26,6 +25,13 @@ import {
   scaleTruth,
   scaleViolations,
 } from './gate3-parsers.ts';
+
+/** Scratch space inside the repository (git-ignored), so tests never write outside the project folder. */
+function scratchRoot(): string {
+  const dir = join(process.cwd(), '.cache', 'test-tmp');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
 
 const ARTIFACTS = join(process.cwd(), 'docs', 'gates', 'gate3-artifacts');
 const ENGINES = ['chromium', 'firefox', 'webkit'] as const;
@@ -70,7 +76,7 @@ describe('the measuring instruments detect errors', () => {
     const text = Buffer.from(good).toString('latin1');
     // put a scale in front of the content of every page: the ruler becomes 99.8 mm long
     const bad = Buffer.from(text.replace(/(\/Length \d+ >>\nstream\n)/g, '$10.998 0 0 0.998 0 0 cm\n'), 'latin1');
-    const dir = mkdtempSync(join(tmpdir(), 'gate3-canary-'));
+    const dir = mkdtempSync(join(scratchRoot(), 'gate3-canary-'));
     const goodPath = join(dir, 'good.pdf');
     const badPath = join(dir, 'bad.pdf');
     writeFileSync(goodPath, good);

@@ -1,0 +1,56 @@
+# STATE (rolling handoff)
+
+Resume rule: a new session given only the words `continue the overnight run` reads `docs/OVERNIGHT_ORDER.md`, `docs/MASTER_PLAN.md`, this file and `docs/DECISIONS.md`, then continues from "Next" below.
+
+## Clock
+
+- Run started: 2026-12-12 22:59:06 CET (epoch 1797112746). Budget 8 h, so hard end 2026-12-13 06:59 CET.
+- 80% mark (stop adding features, make green, write final report): 2026-12-13 03:47 CET.
+
+## Restatement (one page)
+
+**Mission, in my words.** Build Gnomon (working codename), a local-first web application in which a person designs a correct plane sundial for any place and any wall, sees the shadow move, and exports a true-scale drawing. Tonight covers Phases 1 to 3 of the master plan: an astronomy kernel with a known error, a plane-dial kernel proven against classical formulas with one Drawing IR in millimetres, and the web application on top. Everything runs on localhost, nothing leaves the machine.
+
+**Three risks I consider most serious.**
+1. Sign and frame conventions (azimuth origin, wall declination, hemisphere, hour-angle direction). A single flipped sign yields a dial that looks plausible and is wrong. Mitigation: `docs/conventions.md` written first, oracles written independently of the implementation, physical ray-casting cross-checks, southern-hemisphere and mirror property tests.
+2. Reference data. The astronomy gates need independent references (JPL Horizons) and openly licensed series data, which must be fetched and not recalled. Mitigation: fixtures fetched with provenance; if a source is unreachable the criterion is marked PROVISIONAL.
+3. Scope against the clock. The Phase 3 feature list is long for one night. Mitigation: a running app on `main` from the first hour, vertical slices, a hard 80% cut-off, honest PASS / FAIL / PARTIAL marking in the reports.
+
+**Section 9 decisions (adopted defaults).** Name: keep codename Gnomon (not final). Licence: undecided, permissive dependencies only, nothing published. Cloud: none. Persona: beginner, experts never blocked. Languages: English and French. Kernel language: TypeScript. Paid services: none. Thresholds: stand as written.
+
+## Phase 0 and step plan (ten lines)
+
+1. Scaffold the monorepo (pnpm workspaces, strict TypeScript, Vitest, fast-check, Playwright, Vite and React). Done when `pnpm test` and `pnpm build` pass.
+2. Conventions and decision records. Written before kernel code.
+3. Walking skeleton: low-precision Sun, horizontal dial, SVG in the browser. Commit.
+4. Astronomy kernel to Gate 1 (parallel agent, own package and `tools/validation`).
+5. Plane-dial kernel, document schema and Drawing IR to Gate 2 (parallel agents, own packages).
+6. Exporters (SVG, DXF, tiled PDF, CSV) against the IR contract (parallel agent).
+7. Phase 3 application in the order of section 3 of the overnight order.
+8. Gate 3 journeys against the local production build, screenshots in `docs/screenshots/`.
+9. Extras only while green: analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring.
+10. Harden, final report `MORNING_REPORT.md`.
+
+## Current status
+
+(updated at each commit, newest first)
+
+- 2026-12-13 01:30 Gate 3 rerun after the kernel changes: J2 now asserts the civil-hour numerals (PASS), artifacts regenerated (old ones archived), journeys 7 of 7 on chromium, firefox, webkit, feature specs 212 passed and 4 skipped on 3 engines twice, lint and typecheck clean, vitest 1,008 passed. The 9 a11y-i18n failures seen in a full run did not reproduce.
+- 2026-12-13 00:50 Gate 3 committed (journeys 15/15 on chromium, firefox, webkit; scale truth measured; J2 and J5 PARTIAL, audit defects D1 to D3). Running: extras workflow (equatorial preset, numeral placement, DST numerals fixes; test-quality fixes; analemmatic, solver, shepherd, bifilar, equatorial ring kernels; then web integration). Feature cut-off 03:47, then hardening and MORNING_REPORT.md.
+
+- 2026-12-13 00:35 Committed: kernel (Gates 1 and 2 self-certified, audits done, hardening done), web application Phase 3 (core and modules, 786 unit tests green, lint and typecheck clean). Running: Gate 3 workflow (UX review, five journeys on chromium, firefox, webkit, final run and audit). Next after it: extras in the order of the overnight order (analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring), each with an oracle test; feature cut-off 03:47.
+
+- 2026-12-12 23:30 Two workflows running in parallel: kernel (astro Gate 1, gnomonics+drawing Gate 2, document, exporters; then self-audits of Gates 1 and 2) and web (core app, feature modules). Skeleton, API contracts and Dial Document types committed. Agents do not commit; the orchestrator commits when typecheck, lint and tests are green.
+- 2026-12-12 23:10 Walking skeleton committed (horizontal dial in browser, Playwright installed for chromium, firefox, webkit).
+
+## Next
+
+Wait for both workflows, commit when green, then: journeys (Gate 3), Gate 3 report, extras (analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring), hardening, MORNING_REPORT.md. Hard stop for features 03:47.
+
+## Open questions
+
+None for the owner during the run. Owner items go to `docs/MORNING_REVIEW.md`.
+
+## Known issues
+
+None yet.

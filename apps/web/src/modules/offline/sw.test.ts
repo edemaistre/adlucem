@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildAssetManifest, writeOfflineFiles } from '../../../vite.offline-plugin.ts';
+
+/** Scratch space inside the repository (git-ignored), so tests never write outside the project folder. */
+function scratchRoot(): string {
+  const dir = join(process.cwd(), '.cache', 'test-tmp');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
 
 interface Helpers {
   hashString(s: string): string;
@@ -98,7 +104,7 @@ describe('sw.js pure helpers', () => {
 
 describe('vite.offline-plugin', () => {
   function fixture(): string {
-    const dir = mkdtempSync(join(tmpdir(), 'gnomon-offline-'));
+    const dir = mkdtempSync(join(scratchRoot(), 'gnomon-offline-'));
     mkdirSync(join(dir, 'assets'));
     writeFileSync(join(dir, 'index.html'), '<html></html>');
     writeFileSync(join(dir, 'assets', 'app.js'), 'console.log(1)');
