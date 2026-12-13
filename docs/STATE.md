@@ -35,6 +35,7 @@ Resume rule: a new session given only the words `continue the overnight run` rea
 
 (updated at each commit, newest first)
 
+- 2026-12-13 01:30 Gate 3 rerun after the kernel changes: J2 now asserts the civil-hour numerals (PASS), artifacts regenerated (old ones archived), journeys 7 of 7 on chromium, firefox, webkit, feature specs 212 passed and 4 skipped on 3 engines twice, lint and typecheck clean, vitest 1,008 passed. The 9 a11y-i18n failures seen in a full run did not reproduce.
 - 2026-12-13 00:50 Gate 3 committed (journeys 15/15 on chromium, firefox, webkit; scale truth measured; J2 and J5 PARTIAL, audit defects D1 to D3). Running: extras workflow (equatorial preset, numeral placement, DST numerals fixes; test-quality fixes; analemmatic, solver, shepherd, bifilar, equatorial ring kernels; then web integration). Feature cut-off 03:47, then hardening and MORNING_REPORT.md.
 
 - 2026-12-13 00:35 Committed: kernel (Gates 1 and 2 self-certified, audits done, hardening done), web application Phase 3 (core and modules, 786 unit tests green, lint and typecheck clean). Running: Gate 3 workflow (UX review, five journeys on chromium, firefox, webkit, final run and audit). Next after it: extras in the order of the overnight order (analemmatic, shadow-point solver, shepherd's dial, bifilar, equatorial ring), each with an oracle test; feature cut-off 03:47.

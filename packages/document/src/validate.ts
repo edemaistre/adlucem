@@ -333,6 +333,7 @@ function validateLayout(c: Collector, v: unknown, path: string): void {
   if (n) {
     checkEnum(c, n['style'], join(np, 'style'), NUMERAL_STYLES);
     checkNumber(c, n['heightMm'], join(np, 'heightMm'), positiveMm);
+    if (optional(n, 'fold12')) checkBoolean(c, n['fold12'], join(np, 'fold12'));
   }
 
   const fp = join(path, 'frames');

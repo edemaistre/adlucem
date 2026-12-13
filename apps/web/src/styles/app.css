@@ -187,3 +187,17 @@ th[scope='col'] { white-space: nowrap; }
   .toolbar button { min-block-size: 34px; }
   .layers { margin-inline-start: 0; }
 }
+
+/* instruments area and wall orientation solver */
+.instrument-stage { display: flex; flex-direction: column; gap: 0.6rem; min-inline-size: 0; }
+.stage-title { font-size: 1.05rem; margin: 0; }
+.table-wrap { overflow-x: auto; max-inline-size: 100%; }
+.data-table { border-collapse: collapse; inline-size: 100%; font-size: 0.85rem; }
+.data-table caption { text-align: start; font-weight: 600; padding: 0.3rem 0; }
+.data-table th, .data-table td { border: 1px solid var(--soft); padding: 0.25rem 0.5rem; text-align: start; font-variant-numeric: tabular-nums; }
+.stake-summary { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; margin: 0.4rem 0; }
+.stake-summary dt { color: #3d3d3d; }
+.stake-summary dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: end; }
+.solver-diagram { inline-size: 100%; max-inline-size: 22rem; block-size: auto; display: block; margin: 0.4rem 0; }
+.explain summary { cursor: pointer; font-weight: 600; }
+.solver-results h3, .solver-results h4 { margin: 0.6rem 0 0.2rem; }

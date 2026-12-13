@@ -179,11 +179,12 @@ describe('D.2 createDocument presets', () => {
     }
   });
 
-  it('equatorial: the plane normal is along the polar axis (|a . n| = 1) and the gnomon is perpendicular', () => {
+  it('equatorial: the plane normal is along the polar axis (|a . n| = 1) and the style stands perpendicular to the plate', () => {
     for (const lat of [-80, -45, -10, 0, 12, 45.76, 70, 89]) {
       const doc = createDocument({ preset: 'equatorial', place: place(lat), epochYear: 2026 });
       expect(Math.abs(axisAlongNormal(lat, doc.plane.normalAzimuthDeg, doc.plane.tiltDeg)), `latitude ${lat}`).toBeCloseTo(1, 12);
-      expect(doc.caster.kind).toBe('perpendicular');
+      // A polar style whose line is along the plane normal: it is perpendicular to the plate and its foot is the dial centre.
+      expect(doc.caster).toMatchObject({ kind: 'polarStyle', footMm: [0, 0], standOffMm: 0 });
       expect(doc.outline.kind).toBe('circle');
     }
   });
@@ -208,7 +209,14 @@ describe('D.2 createDocument presets', () => {
       expect(doc.caster).toMatchObject({ kind: 'polarStyle', footMm: [0, 0], nodusAlongStyleMm: Math.round(0.3 * size * 10) / 10 });
     }
     const eq = createDocument({ preset: 'equatorial', place: place(45), sizeMm: 200, epochYear: 2026 });
-    expect(eq.caster).toEqual({ kind: 'perpendicular', footMm: [0, 0], heightMm: 60 });
+    // Equatorial: 0.15 x size, so that the summer solstice circle (radius z cot 23.44 deg, about 2.3 z) lies inside the plate radius 0.5 x size.
+    expect(eq.caster).toEqual({ kind: 'polarStyle', footMm: [0, 0], standOffMm: 0, nodusAlongStyleMm: 30 });
+    for (const size of [100, 300, 417.3, 1000]) {
+      const e = createDocument({ preset: 'equatorial', place: place(45), sizeMm: size, epochYear: 2026 });
+      if (e.caster.kind !== 'polarStyle') throw new Error('equatorial caster must be a polar style');
+      expect(e.caster.nodusAlongStyleMm).toBe(Math.round(0.15 * size * 10) / 10);
+      expect(e.caster.nodusAlongStyleMm / Math.tan((23.44 * Math.PI) / 180)).toBeLessThan(size / 2);
+    }
   });
 
   it('outline, hours, numerals and layout defaults', () => {

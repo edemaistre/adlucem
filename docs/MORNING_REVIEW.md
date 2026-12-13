@@ -11,7 +11,7 @@ Copied from the `[owner]` items of the master plan gates, plus decisions to conf
 - [owner] Print one dial, check the calibration ruler (200 mm within ±0.5 mm), assemble it. On the first sunny day compare with true solar time (target ±2 minutes) and log the result. Must be logged before Gate 5.
 - [owner] One person who has never made a dial completes the first journey unaided in under two minutes.
 - [owner] Not run tonight: the desktop tracer bullet on macOS, Windows and Linux.
-- [owner] Gate 3 journey J2: `time.daylightSaving` is described in `packages/document/src/types.ts` as "number the hours with daylight saving applied", but in the kernel it changes only the civil analemmas; hour lines and numerals are identical with and without it. Decide whether numerals should follow it or the field description should change (`docs/gates/GATE-3.md`, deviation 1).
+- [owner] Gate 3 journey J2 is resolved by the kernel change (numerals carry the civil clock hour with daylight saving, see the next section); J2 now PASSes. Please confirm the rule (`docs/gates/GATE-3.md`, deviation 1).
 
 ## Exporters (packages/exporters)
 - [owner] Print one tiled PDF from the exporters at 100% (A4 or Letter), measure the printed calibration ruler (the Gate 3 item covers 200 mm over two sheets: the ruler on each sheet is 100 mm between the outer ticks), and assemble two sheets with the registration crosses.
@@ -48,3 +48,14 @@ Copied from the `[owner]` items of the master plan gates, plus decisions to conf
 - Gate 1 G1.3 is not fully closed: within 0.02 degree of a pole (2.2 km) the azimuth differs from Horizons by up to 0.04 degree inside the EOP data, 0.34 degree outside it, and by degrees at exactly 90 degrees, because the IERS C04 and the Horizons EOP files differ by 3 to 30 mas of pole position. Elevation agrees to 0.0002 degree. Details in docs/error-budget.md section 4.
 - UT1-UTC and polar motion after 2026-11-09 are extrapolations (stated uncertainty 0.31 s at one year, 1.8 s cap). Refresh `tools/validation/raw/eopc04.1962-now.txt` with `generate-eop-data.ts --refetch` before relying on dates after about mid-2027.
 - `standardOffsetMinutes` is still wrong in the year of a permanent change of standard time and for negative or double daylight saving (now 20 zones, America/Anchorage added). No rule on Intl offsets fixes it (three were measured); the earlier owner question about an extra data source stands.
+- [owner] Analemmatic dial (kernel only, not wired in the UI): hour points are read from the shadow direction of the stick, not from the tip; check the construction against a book (Waugh, Savoie) before building a garden dial. Source: packages/gnomonics/src/instruments/analemmatic/README.md.
+## Kernel fixes after Gate 3 (FIX-EQ, FIX-NUM, FIX-DST)
+- [owner] Civil clock labels: with civil time and daylight saving, an uncorrected dial in Paris labels the apparent-noon line XIV (the watch shows about 13:41), and the longitude-corrected dial labels it XIII. Confirm this is the wanted reading of "daylight-saving numerals" (rule in `docs/conventions.md` section 7); with daylight saving off the numerals stay the apparent hours.
+- [owner] Equatorial preset now has a style perpendicular to the plate of 0.15 x size and draws one declination line (the face is lit only in the summer half of the year). Check against a book dial if a real equatorial dial is fabricated.
+- [owner] Numerals may be drawn smaller than the document height (down to 60 percent) when they would not fit; the web UI could show `RenderInfo.warnings`.
+
+## Bifilar dial (extra instrument)
+
+- [owner] Check the bifilar dial against a published design (Michnik or Foster-Mayall: height ratio and numbering) before fabricating one; the derivation and the physical ray-cast test cover the geometry, not the literature. Files: packages/gnomonics/src/instruments/bifilar/ (README.md there). Exports are not wired into gnomonics index.ts.
+- [owner] Equatorial ring (kernel only, exports not wired): check the reading conventions against a real ring dial or Waugh/Rohr (pattern orientation, 30 degrees per hour of the pinhole variant, rod date as lit-strip edge). Not verified against a book; the ray-cast oracle confirms the geometry only. Not wired into the web app.
+- [owner] Solver (packages/gnomonics/src/instruments/solver): on a horizontal surface the tilt is 0 and the azimuth is the direction opposite to the user-drawn v axis; check that the web wording for this case is clear, and that the u/v explanation in the solver README matches what a person on site can measure.

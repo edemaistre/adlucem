@@ -38,15 +38,17 @@ createDocument({ preset, place, sizeMm?, language?, epochYear, wallDeclinationDe
 | verticalDeclining | 180 + D (D = 30 by default), 90 | polar style at the centre | as above | 7 to 17 |
 | inclinedDeclining | 180 + D, 90 - r (D = 30, r = 20) | polar style at the centre | as above | 7 to 17 |
 | polar | 180 (south 0), tilt = abs(latitude): plane parallel to the axis | polar style, stand-off 0.25 size | square, centre (0, 0) | 8 to 16 |
-| equatorial | 0 (south 180), tilt = 90 - abs(latitude): normal along the axis | perpendicular gnomon | circle, centre (0, 0) | 5 to 19 |
+| equatorial | 0 (south 180), tilt = 90 - abs(latitude): normal along the axis | polar style perpendicular to the plate, 0.15 size | circle, centre (0, 0) | 5 to 19 |
 | meridian | as verticalDirect | perpendicular gnomon, height 0.2 size | 0.4 size by size | none; noon analemma and noon mark |
 
 Rules for the sizes (`sizeMm`, default 300, is the largest plate dimension):
 
 - Style foot is the dial centre, plane coordinates (0, 0).
-- `nodusAlongStyleMm` (and the perpendicular gnomon height) is `0.3 x sizeMm`, rounded to 0.1 mm.
+- `nodusAlongStyleMm` (and the perpendicular gnomon height of the meridian preset) is `0.3 x sizeMm`, rounded to 0.1 mm.
+- Equatorial rule: the caster is a polar style, not a perpendicular gnomon, and its nodus distance is `0.15 x sizeMm` (`EQUATORIAL_NODUS_FRACTION`). Reason: the plane normal is the polar axis, so a style along the axis is perpendicular to the plate and its foot is the dial centre; the hour lines are then the shadow of the style, radial rays from the foot, 15 degrees apart exactly. With a perpendicular gnomon the hour line is the locus of the nodus shadow, which on this plane lies at radius `z cot(delta)` and so only beyond `z cot 23.44 deg` (about `2.3 z`, 208 mm for the old 0.3 size gnomon, outside a 150 mm plate radius): no hour line, declination line or numeral fell on the plate. With `0.15 x sizeMm` the summer solstice circle (radius about `2.3 x 0.15 x size = 0.345 x size`) is inside the plate (radius `0.5 x size`) at every latitude. The face is lit only while the Sun is on its side of the equator (summer half year of the hemisphere): the winter solstice and equinox lines never fall on it, one declination line (the solstice of the lit half) is drawn.
+- Meridian preset: no hour lines by design (`hours.enabled` false); it draws the noon analemma, the noon mark and the declination lines.
 - `standOffMm` is 0 when the style meets the plane at the centre. It is `0.15 x sizeMm` when the style is nearly parallel to the plane (`|a . n| < sin 5 deg`, for example a horizontal dial within about 5 degrees of the equator), and `0.25 x sizeMm` for the polar preset.
-- Numerals: Roman, height `0.05 x sizeMm` (at least 4 mm). Border offset `0.02 x sizeMm`. Hour lines every 30 minutes, apparent time, declination lines for the solstices and equinoxes.
+- Numerals: Roman, height `0.05 x sizeMm` (at least 4 mm; the renderer may shrink them down to 60 percent of the requested height to fit, see the numeral placement rule in the gnomonics README). `layout.numerals.fold12` (optional, default false) labels the hours 13 to 24 as 1 to 12. Border offset `0.02 x sizeMm`. Hour lines every 30 minutes, apparent time, declination lines for the solstices and equinoxes.
 - The title is `<preset label>, <place name>` in the chosen language (`PRESET_LABELS` has English and French labels).
 
 Declining presets keep the plate centred on the style foot; for a large declination the user is expected to move the outline.

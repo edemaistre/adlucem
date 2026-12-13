@@ -11,6 +11,7 @@ import {
   type Paper,
   type PdfLabels,
 } from '@gnomon/exporters';
+import type { DrawingIR } from '@gnomon/drawing';
 import { translatePlural, useLocale, useT, type TFunction } from '../i18n/index.ts';
 import { buildInstallInfo } from '../state/modules.ts';
 import { useDoc, useRenderNow, useStore, useTime } from '../state/hooks.tsx';
@@ -43,19 +44,30 @@ interface ExportFile {
   extra?: string;
 }
 
-export function ExportsPanel({ primary }: { primary?: boolean }) {
+/** Export something other than the document's dial (the instruments area): the same buttons, the same export functions. */
+export interface ExportSource {
+  ir: DrawingIR;
+  title: string;
+  baseName: string;
+}
+
+export function ExportsPanel({ primary, source }: { primary?: boolean; source?: ExportSource }) {
   const t = useT();
   const locale = useLocale();
   const store = useStore();
   const doc = useDoc();
   const time = useTime();
-  const { ir, info, error } = useRenderNow();
+  const rendered = useRenderNow();
+  const ir = source ? source.ir : rendered.ir;
+  const info = source ? null : rendered.info;
+  const error = source ? null : rendered.error;
+  const title = source ? source.title : doc.meta.title;
   const [paper, setPaper] = useState<PaperChoice>(() => (typeof navigator !== 'undefined' && /^en-(US|CA)/i.test(navigator.language) ? 'Letter' : 'A4'));
   const [customW, setCustomW] = useState(210);
   const [customH, setCustomH] = useState(297);
   const [overlap, setOverlap] = useState(10);
   const [status, setStatus] = useState<Status | null>(null);
-  const base = slugify(doc.meta.title);
+  const base = source ? source.baseName : slugify(doc.meta.title);
 
   const paperValue: Paper = paper === 'custom' ? { name: 'custom', widthMm: customW, heightMm: customH } : paper;
 
@@ -83,7 +95,7 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
 
   const exportPdf = (): void =>
     run('PDF', () => {
-      const res = exportPdfDetailed(ir, { mode: 'tiled', paper: paperValue, overlapMm: overlap, title: doc.meta.title, labels: pdfLabels(t), creationDate: pdfCreation });
+      const res = exportPdfDetailed(ir, { mode: 'tiled', paper: paperValue, overlapMm: overlap, title, labels: pdfLabels(t), creationDate: pdfCreation });
       return { name: `${base}.pdf`, data: res.data as BlobPart, mime: 'application/pdf', size: res.data.length, extra: res.plan ? translatePlural(locale, 'export.sheets', res.plan.count) : undefined };
     });
 
@@ -131,7 +143,7 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
         <button type="button" className={primary ? 'primary' : undefined} data-testid="export-pdf" onClick={exportPdf} disabled={!!error || !plan}>
           {t('export.pdf')}
         </button>
-        <button type="button" data-testid="export-svg" disabled={!!error} onClick={() => run('SVG', () => { const s = exportSvg(ir, { title: doc.meta.title }); return { name: `${base}.svg`, data: s, mime: 'image/svg+xml', size: s.length }; })}>
+        <button type="button" data-testid="export-svg" disabled={!!error} onClick={() => run('SVG', () => { const s = exportSvg(ir, { title }); return { name: `${base}.svg`, data: s, mime: 'image/svg+xml', size: s.length }; })}>
           {t('export.svg')}
         </button>
         <button type="button" data-testid="export-dxf" disabled={!!error} onClick={() => run('DXF', () => { const s = exportDxf(ir); return { name: `${base}.dxf`, data: s, mime: 'application/dxf', size: s.length }; })}>
@@ -141,6 +153,7 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
           {t('export.csv')}
         </button>
       </div>
+      {source ? null : (
       <fieldset className="group">
         <legend>{t('export.extras')}</legend>
         <p className="field-help">{tpl ? t('export.templateHelp', { base: fmtNum(locale, tpl.baseMm, 1), angle: fmtNum(locale, tpl.styleAngleDeg, 1) }) : t('export.templateNa')}</p>
@@ -192,6 +205,7 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
           </button>
         </div>
       </fieldset>
+      )}
       <p className="sr-only" role="status" aria-live="polite" data-testid="export-status">
         {status?.text ?? ''}
       </p>
@@ -200,9 +214,11 @@ export function ExportsPanel({ primary }: { primary?: boolean }) {
           {status.text}
         </p>
       ) : null}
-      <button type="button" className="link" onClick={() => store.setUi({ dialog: 'about' })}>
-        {t('about.open')}
-      </button>
+      {source ? null : (
+        <button type="button" className="link" onClick={() => store.setUi({ dialog: 'about' })}>
+          {t('about.open')}
+        </button>
+      )}
     </div>
   );
 }

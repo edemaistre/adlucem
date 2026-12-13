@@ -20,10 +20,17 @@ export interface RenderOptions {
 }
 
 export interface NumeralAnchor {
+  /** Apparent-time hour of the hour line the numeral belongs to. */
   hours: number;
   text: string;
+  /** Hour the numeral shows before rounding to a whole hour (equal to `hours` unless civil time with daylight saving relabels the line). */
+  labelHours: number;
   positionMm: V2;
   angleDeg: number;
+  /** Text height used, mm: the requested height, or less when the numeral had to shrink to fit (never below 60 percent of it). */
+  heightMm: number;
+  /** Estimated text width, mm: NUMERAL_WIDTH_PER_CHAR x heightMm per character. */
+  widthMm: number;
 }
 
 export interface RenderInfo {
@@ -39,6 +46,8 @@ export interface RenderInfo {
   nodusFootMm: V2;
   zoneMeridianDeg: number | null;
   anchors: NumeralAnchor[];
+  /** Human readable notes about things the renderer had to leave out or change (for example a numeral dropped for lack of room). */
+  warnings: string[];
 }
 
 export interface RenderResult {
@@ -66,6 +75,21 @@ function roman(n: number): string {
   for (const [v, s] of ROMAN) while (r >= v) { out += s; r -= v; }
   return out;
 }
+
+/**
+ * Numeral placement rule (conventions.md section 7, "Numerals").
+ * Text width is estimated, not measured: NUMERAL_WIDTH_PER_CHAR x heightMm per character (the average advance of Helvetica capitals and
+ * digits is about 0.6 em). The text box of a numeral is centred on its position horizontally and runs from 0.2 h below to h above the
+ * position (the position is the baseline; the allowance covers renderers that centre the text instead). A numeral is accepted only when
+ * its box lies inside the outline inset by the border offset (plus the border stroke), and at least NUMERAL_GAP_FRACTION x h away from
+ * every other numeral box. It starts on its hour line at the end farthest from the centre and moves inward along the line until it fits;
+ * if no position on the line fits, all numerals shrink together in 5 percent steps down to NUMERAL_MIN_FRACTION of the requested height;
+ * at that height a numeral that still does not fit is dropped and `RenderInfo.warnings` says so.
+ */
+export const NUMERAL_WIDTH_PER_CHAR = 0.6;
+export const NUMERAL_MIN_FRACTION = 0.6;
+export const NUMERAL_GAP_FRACTION = 0.15;
+const NUMERAL_BORDER_STROKE_MM = 0.3;
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 function hhmm(t: number): string {
@@ -119,7 +143,18 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
   const tz = tzRaw ? guardedTimeZone(tzRaw, doc.place.longitudeDeg) : null;
   const zoneMeridianDeg = doc.time.zoneMeridianDeg ?? (tz ? (15 * tz.standardOffsetMinutes(doc.place.timeZone, Date.UTC(doc.time.epochYear, 0, 1))) / 60 : null);
   const lonDeg = doc.place.longitudeDeg;
-  const anchors: NumeralAnchor[] = [];
+  const warnings: string[] = [];
+
+  // Civil clock hour shown by the watch when the dial reads apparent hour t (conventions.md section 7, "Civil clock labels"). Only with
+  // civil time and daylight saving: the numeral and the subdivision label of a straight hour line carry the clock hour. The summer-time
+  // shift is the largest shift of the zone in the epoch year; the line at apparent hour t is the civil standard hour t - (lon - zm)/15
+  // when not longitude corrected (mean Sun, equation of time 0), and exactly the civil standard hour t when it is (its hour angle already
+  // carries the shift).
+  const clockCapable = doc.time.basis === 'civil' && doc.time.daylightSaving && tz !== null && zoneMeridianDeg !== null;
+  const dstShiftHours = clockCapable ? summerShiftHours(tz!, doc.place.timeZone, doc.time.epochYear) : 0;
+  const clockLabels = clockCapable && dstShiftHours > 0; // a zone with no summer time keeps the apparent-hour numerals
+  const clockHourOf = (t: number): number => (clockLabels ? t - (lines.hours.longitudeCorrected ? 0 : (lonDeg - zoneMeridianDeg!) / 15) + dstShiftHours : t);
+  const candidates: NumeralCandidate[] = [];
 
   // ---- outline (cut layer) and border (engrave layer)
   emitOutline(em, doc.outline, tol);
@@ -137,7 +172,7 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
       if (lines2.length === 0) continue;
       const whole = Math.abs(t - Math.round(t)) < 1e-9;
       const half = Math.abs(t * 2 - Math.round(t * 2)) < 1e-9;
-      const label = `${hhmm(t)} ${longShift !== 0 ? 'longitude-corrected ' : ''}apparent solar time`;
+      const label = `${hhmm(t)} ${longShift !== 0 ? 'longitude-corrected ' : ''}apparent solar time${clockLabels ? `, civil clock ${hhmm(clockHourOf(t))}` : ''}`;
       let firstKept: Pt[][] | null = null;
       for (const [k, rl] of lines2.entries()) {
         const prov: Provenance = {
@@ -149,8 +184,8 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
         if (k === 0) firstKept = kept;
       }
       if (whole && firstKept && firstKept.length > 0) {
-        const anchor = numeralAnchor(firstKept, ctx.caster.centre ?? ctx.caster.foot, doc.layout.numerals.heightMm, t, doc.layout.numerals.style);
-        if (anchor) anchors.push(anchor);
+        const lh = clockHourOf(t);
+        candidates.push({ hours: t, labelHours: lh, text: numeralText(lh, doc.layout.numerals.style, doc.layout.numerals.fold12 === true), end: farthestEnd(firstKept, ctx.caster.centre ?? ctx.caster.foot) });
       }
     }
   }
@@ -266,12 +301,19 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
   const info = emitFurniture(em, ctx, doc, bounds);
 
   // ---- numerals and user text
+  const anchors: NumeralAnchor[] = [];
   if (doc.layout.numerals.enabled) {
+    const margin = (doc.layout.border.enabled ? doc.layout.border.offsetMm : 0) + NUMERAL_BORDER_STROKE_MM;
+    anchors.push(...placeNumerals(candidates, region, margin, doc.layout.numerals.heightMm, warnings));
     for (const a of anchors) {
       em.entities.push({
         id: em.uid(`numeral-${hhmm(a.hours)}`), type: 'text', layer: 'text',
-        provenance: { kind: 'numeral', family: 'hour', label: `Numeral ${a.text}`, hours: a.hours, hourAngleDeg: (a.hours - 12) * 15 + longShift },
-        position: a.positionMm, text: a.text, heightMm: doc.layout.numerals.heightMm, angleDeg: a.angleDeg, anchor: 'middle',
+        provenance: {
+          kind: 'numeral', family: 'hour',
+          label: clockLabels ? `Numeral ${a.text} (civil clock ${hhmm(a.labelHours)}, apparent hour ${hhmm(a.hours)})` : `Numeral ${a.text}`,
+          hours: a.hours, hourAngleDeg: (a.hours - 12) * 15 + longShift,
+        },
+        position: a.positionMm, text: a.text, heightMm: a.heightMm, angleDeg: a.angleDeg, anchor: 'middle',
       });
     }
   }
@@ -282,7 +324,7 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
 
   return {
     ir: { version: 1, bounds, entities: em.entities },
-    info: { region, sizeMm, ...info, zoneMeridianDeg, anchors },
+    info: { region, sizeMm, ...info, zoneMeridianDeg, anchors, warnings },
   };
 }
 
@@ -327,23 +369,115 @@ function hourGeomPoints(g: HourGeom, b: [number, number, number, number]): Pt[] 
   return [[o[0] - g.dir[0] * far, o[1] - g.dir[1] * far], [o[0] + g.dir[0] * far, o[1] + g.dir[1] * far]];
 }
 
-function numeralAnchor(kept: Pt[][], ref: V2, heightMm: number, hours: number, style: 'arabic' | 'roman'): NumeralAnchor | null {
-  let best: { p: Pt; q: Pt; d: number } | null = null;
+interface NumeralCandidate {
+  hours: number;
+  labelHours: number;
+  text: string;
+  /** End of the kept hour line farthest from the centre, and the next point along the line. */
+  end: { p: Pt; q: Pt; len: number } | null;
+}
+
+/** Largest shift (hours) of the zone's clock from its standard time in the year, sampled mid-month. */
+function summerShiftHours(tz: TimeZoneProvider, zone: string, year: number): number {
+  let best = 0;
+  for (let m = 0; m < 12; m++) {
+    const t = Date.UTC(year, m, 15, 12);
+    best = Math.max(best, (tz.utcOffsetMinutes(zone, t) - tz.standardOffsetMinutes(zone, t)) / 60);
+  }
+  return best;
+}
+
+/** Numeral text of a clock hour: rounded to the nearest whole hour, optionally folded to 1 to 12, Roman for 1 to 39. */
+export function numeralText(hours: number, style: 'arabic' | 'roman', fold12: boolean): string {
+  let h = Math.round(hours);
+  if (fold12) h = ((((h - 1) % 12) + 12) % 12) + 1;
+  return style === 'roman' && h >= 1 && h <= 39 ? roman(h) : String(h);
+}
+
+function farthestEnd(kept: Pt[][], ref: V2): { p: Pt; q: Pt; len: number } | null {
+  let best: { p: Pt; q: Pt; len: number; d: number } | null = null;
   for (const piece of kept) {
-    const ends: [Pt, Pt][] = [[piece[0]!, piece[1]!], [piece[piece.length - 1]!, piece[piece.length - 2]!]];
-    for (const [p, q] of ends) {
+    if (piece.length < 2) continue;
+    const ends: [Pt, Pt, Pt][] = [[piece[0]!, piece[1]!, piece[piece.length - 1]!], [piece[piece.length - 1]!, piece[piece.length - 2]!, piece[0]!]];
+    for (const [p, q, far] of ends) {
       const d = Math.hypot(p[0] - ref[0], p[1] - ref[1]);
-      if (!best || d > best.d) best = { p, q, d };
+      if (!best || d > best.d) best = { p, q, len: Math.hypot(far[0] - p[0], far[1] - p[1]), d };
     }
   }
-  if (!best) return null;
-  const dir = norm2([best.q[0] - best.p[0], best.q[1] - best.p[1]]);
-  const len = Math.hypot(best.q[0] - best.p[0], best.q[1] - best.p[1]);
-  const inset = Math.min(heightMm * 1.2, len / 2);
-  const pos: V2 = [best.p[0] + dir[0] * inset, best.p[1] + dir[1] * inset];
-  const h = Math.round(hours);
-  const text = style === 'roman' && h >= 1 && h <= 39 ? roman(h) : String(h);
-  return { hours, text, positionMm: pos, angleDeg: 0 };
+  return best ? { p: best.p, q: best.q, len: best.len } : null;
+}
+
+/** Region shrunk by `d` mm on every side; null when nothing is left. A polygon that cannot be inset keeps its outline. */
+function insetRegion(r: ClipRegion, d: number): ClipRegion | null {
+  switch (r.kind) {
+    case 'rect':
+      return r.maxX - r.minX > 2 * d && r.maxY - r.minY > 2 * d ? { kind: 'rect', minX: r.minX + d, minY: r.minY + d, maxX: r.maxX - d, maxY: r.maxY - d } : null;
+    case 'circle':
+      return r.r > d ? { ...r, r: r.r - d } : null;
+    case 'ellipse':
+      return r.rx > d && r.ry > d ? { ...r, rx: r.rx - d, ry: r.ry - d } : null;
+    case 'polygon': {
+      const ins = insetPolygon(r.points, d);
+      return ins ? { kind: 'polygon', points: ins } : r;
+    }
+  }
+}
+
+type Box = [number, number, number, number];
+
+/** Text box of a numeral (see NUMERAL_WIDTH_PER_CHAR): centred on x, from 0.2 h below to h above the position. */
+function numeralBox(pos: V2, chars: number, h: number): Box {
+  const w = NUMERAL_WIDTH_PER_CHAR * h * chars;
+  return [pos[0] - w / 2, pos[1] - 0.2 * h, pos[0] + w / 2, pos[1] + h];
+}
+
+function boxInside(b: Box, region: ClipRegion): boolean {
+  const xm = (b[0] + b[2]) / 2;
+  const ym = (b[1] + b[3]) / 2;
+  const pts: Pt[] = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [xm, b[1]], [xm, b[3]], [b[0], ym], [b[2], ym]];
+  return pts.every((p) => pointInRegion(p, region, 0));
+}
+
+const boxesOverlap = (a: Box, b: Box, gap: number): boolean => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap;
+
+/**
+ * Place the numerals (rule at NUMERAL_WIDTH_PER_CHAR): inside the outline, not overlapping each other, one common height. Returns the
+ * anchors of the numerals that fit and adds a warning for each one dropped.
+ */
+function placeNumerals(cands: NumeralCandidate[], region: ClipRegion, margin: number, heightMm: number, warnings: string[]): NumeralAnchor[] {
+  const inner = insetRegion(region, margin);
+  const usable = cands.filter((c) => c.end !== null);
+  if (!inner || usable.length === 0) {
+    if (usable.length > 0) warnings.push('Numerals dropped: the outline is too small for the border margin.');
+    return [];
+  }
+  const attempt = (h: number): { placed: NumeralAnchor[]; failed: NumeralCandidate[] } => {
+    const placed: NumeralAnchor[] = [];
+    const boxes: Box[] = [];
+    const failed: NumeralCandidate[] = [];
+    const gap = NUMERAL_GAP_FRACTION * h;
+    for (const c of usable) {
+      const e = c.end!;
+      const dir = norm2([e.q[0] - e.p[0], e.q[1] - e.p[1]]);
+      let found: V2 | null = null;
+      for (let t = 0; t <= e.len + 1e-9 && !found; t += 0.2 * h) {
+        const pos: V2 = [e.p[0] + dir[0] * t, e.p[1] + dir[1] * t];
+        const box = numeralBox(pos, c.text.length, h);
+        if (boxInside(box, inner) && !boxes.some((b) => boxesOverlap(box, b, gap))) {
+          found = pos;
+          boxes.push(box);
+        }
+      }
+      if (found) placed.push({ hours: c.hours, labelHours: c.labelHours, text: c.text, positionMm: found, angleDeg: 0, heightMm: h, widthMm: NUMERAL_WIDTH_PER_CHAR * h * c.text.length });
+      else failed.push(c);
+    }
+    return { placed, failed };
+  };
+  const steps = Math.round((1 - NUMERAL_MIN_FRACTION) / 0.05);
+  let last = attempt(heightMm);
+  for (let k = 1; k <= steps && last.failed.length > 0; k++) last = attempt(heightMm * (1 - 0.05 * k));
+  for (const c of last.failed) warnings.push(`Numeral ${c.text} (hour ${hhmm(c.hours)}) dropped: it does not fit inside the outline without overlapping another numeral at the minimum height ${(heightMm * NUMERAL_MIN_FRACTION).toFixed(1)} mm.`);
+  return last.placed;
 }
 
 /** Zodiac ingresses whose declinations differ by less than this share one line (0.002 degree, under a stroke width on any dial). */
@@ -524,7 +658,7 @@ function insetPolygon(pts: Pt[], d: number): Pt[] | null {
   return out.every((p) => pointInRegion(p, region, 0)) ? out : null;
 }
 
-function emitFurniture(em: Emitter, ctx: DialContext, doc: DialDocument, bounds: [number, number, number, number]): Omit<RenderInfo, 'region' | 'sizeMm' | 'zoneMeridianDeg' | 'anchors'> {
+function emitFurniture(em: Emitter, ctx: DialContext, doc: DialDocument, bounds: [number, number, number, number]): Omit<RenderInfo, 'region' | 'sizeMm' | 'zoneMeridianDeg' | 'anchors' | 'warnings'> {
   const c = ctx.caster;
   const f = doc.lines.furniture;
   const a = ctx.axisPlane;

@@ -162,7 +162,7 @@ export function buildJsonSchema(): Schema {
       }),
       layout: obj({
         language: en(LANGUAGES),
-        numerals: enabledObj({ style: en(NUMERAL_STYLES), heightMm: positive() }),
+        numerals: obj({ enabled: bool(), style: en(NUMERAL_STYLES), heightMm: positive(), fold12: bool() }, ['fold12']),
         frames: { type: 'array', items: ref('textFrame'), maxItems: LIMITS.maxFrames },
         border: enabledObj({ offsetMm: num(0, LIMITS.maxMm) }),
       }),

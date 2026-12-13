@@ -1,0 +1,114 @@
+{
+  "schema": "gnomon.dial",
+  "version": 1,
+  "meta": {
+    "title": "Horizontal dial, Lyon"
+  },
+  "place": {
+    "name": "Paris",
+    "latitudeDeg": 48.8566,
+    "longitudeDeg": 2.3522,
+    "timeZone": "Europe/Paris"
+  },
+  "plane": {
+    "normalAzimuthDeg": 205,
+    "tiltDeg": 90,
+    "rotationDeg": 0
+  },
+  "outline": {
+    "kind": "rect",
+    "widthMm": 300,
+    "heightMm": 300,
+    "centerMm": [
+      0,
+      -90
+    ]
+  },
+  "caster": {
+    "kind": "polarStyle",
+    "footMm": [
+      0,
+      0
+    ],
+    "standOffMm": 0,
+    "nodusAlongStyleMm": 90
+  },
+  "time": {
+    "basis": "civil",
+    "daylightSaving": true,
+    "epochYear": 2026,
+    "leapCycleMean": false
+  },
+  "lines": {
+    "hours": {
+      "enabled": true,
+      "firstHour": 7,
+      "lastHour": 17,
+      "stepMinutes": 30,
+      "longitudeCorrected": false
+    },
+    "declination": {
+      "enabled": true,
+      "sets": [
+        "solstices",
+        "equinoxes"
+      ]
+    },
+    "analemmas": {
+      "enabled": true,
+      "hours": [
+        12
+      ],
+      "branches": "full"
+    },
+    "babylonian": {
+      "enabled": false
+    },
+    "italian": {
+      "enabled": false
+    },
+    "unequal": {
+      "enabled": false
+    },
+    "sidereal": {
+      "enabled": false
+    },
+    "azimuth": {
+      "enabled": false,
+      "valuesDeg": []
+    },
+    "altitude": {
+      "enabled": false,
+      "valuesDeg": []
+    },
+    "horizon": {
+      "enabled": false
+    },
+    "noonMark": {
+      "enabled": false
+    },
+    "noonOtherPlace": {
+      "enabled": false,
+      "longitudeDeg": 0
+    },
+    "furniture": {
+      "centreMark": true,
+      "substyleLine": true,
+      "nodusFoot": true,
+      "styleOutline": false
+    }
+  },
+  "layout": {
+    "language": "en",
+    "numerals": {
+      "enabled": true,
+      "style": "roman",
+      "heightMm": 15
+    },
+    "frames": [],
+    "border": {
+      "enabled": true,
+      "offsetMm": 6
+    }
+  }
+}

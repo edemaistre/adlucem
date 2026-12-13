@@ -40,17 +40,17 @@
 <polyline data-id="foot-v" points="0,82.4921 0,79.4921" fill="none" stroke="#111111" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round"><title>Foot of the nodus [nodusFoot]</title></polyline>
 </g>
 <g id="layer-text" inkscape:groupmode="layer" inkscape:label="text">
-<text data-id="numeral-07:00" x="-134.6638" y="82.746" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral VII [numeral]</title>VII</text>
-<text data-id="numeral-08:00" x="-139.1514" y="184.2344" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral VIII [numeral]</title>VIII</text>
-<text data-id="numeral-09:00" x="-97.4619" y="223.5005" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral IX [numeral]</title>IX</text>
-<text data-id="numeral-10:00" x="-56.029" y="222.5447" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral X [numeral]</title>X</text>
-<text data-id="numeral-11:00" x="-25.9537" y="222.1216" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XI [numeral]</title>XI</text>
-<text data-id="numeral-12:00" x="0" y="222" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XII [numeral]</title>XII</text>
-<text data-id="numeral-13:00" x="25.9537" y="222.1216" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XIII [numeral]</title>XIII</text>
-<text data-id="numeral-14:00" x="56.029" y="222.5447" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XIV [numeral]</title>XIV</text>
-<text data-id="numeral-15:00" x="97.4619" y="223.5005" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XV [numeral]</title>XV</text>
-<text data-id="numeral-16:00" x="139.1514" y="184.2344" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XVI [numeral]</title>XVI</text>
-<text data-id="numeral-17:00" x="134.6638" y="82.746" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XVII [numeral]</title>XVII</text>
+<text data-id="numeral-07:00" x="-129.5518" y="79.6049" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral VII [numeral]</title>VII</text>
+<text data-id="numeral-08:00" x="-124.6866" y="165.0832" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral VIII [numeral]</title>VIII</text>
+<text data-id="numeral-09:00" x="-99.8602" y="229.0003" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral IX [numeral]</title>IX</text>
+<text data-id="numeral-10:00" x="-57.4939" y="228.3631" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral X [numeral]</title>X</text>
+<text data-id="numeral-11:00" x="-26.65" y="228.0811" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XI [numeral]</title>XI</text>
+<text data-id="numeral-12:00" x="0" y="228" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XII [numeral]</title>XII</text>
+<text data-id="numeral-13:00" x="24.2129" y="207.223" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XIII [numeral]</title>XIII</text>
+<text data-id="numeral-14:00" x="57.4939" y="228.3631" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XIV [numeral]</title>XIV</text>
+<text data-id="numeral-15:00" x="99.8602" y="229.0003" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XV [numeral]</title>XV</text>
+<text data-id="numeral-16:00" x="130.1109" y="172.2649" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XVI [numeral]</title>XVI</text>
+<text data-id="numeral-17:00" x="124.4397" y="76.4637" font-size="15" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#111111" xml:space="preserve"><title>Numeral XVII [numeral]</title>XVII</text>
 </g>
 <g id="layer-cut" inkscape:groupmode="layer" inkscape:label="cut">
 <polygon data-id="outline" points="-150,240 150,240 150,-60 -150,-60" fill="none" stroke="#ff0000" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><title>Dial plate outline [outline]</title></polygon>

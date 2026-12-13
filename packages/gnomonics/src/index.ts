@@ -14,3 +14,4 @@ export { render, renderDetailed, outlineRegion } from './render.ts';
 export type { RenderOptions, RenderResult, RenderInfo, NumeralAnchor } from './render.ts';
 export { simulate } from './simulate.ts';
 export type { ShadowState } from './simulate.ts';
+export * as instruments from './instruments/index.ts';

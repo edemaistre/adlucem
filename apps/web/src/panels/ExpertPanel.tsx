@@ -1,5 +1,7 @@
 import { insertItem, removePath, setPath, type DeclinationSet, type DialDocument } from '@gnomon/document';
 import { CheckField, NumberField, NumberListField, SelectField, TextField } from '../components/fields.tsx';
+import { Suspense } from 'react';
+import { InstrumentsPanel, SolverPanel } from '../instruments/lazy.tsx';
 import { Tabs } from '../components/Tabs.tsx';
 import { useT } from '../i18n/index.ts';
 import { addFrame, outlineSize, setCasterKind, setOutlineKind } from '../state/actions.ts';
@@ -280,7 +282,7 @@ function StepSelect() {
   );
 }
 
-export const EXPERT_TABS = ['place', 'plane', 'outline', 'caster', 'time', 'lines', 'layout', 'exports'] as const;
+export const EXPERT_TABS = ['place', 'plane', 'outline', 'caster', 'time', 'lines', 'layout', 'instruments', 'solver', 'exports'] as const;
 
 export function ExpertPanel() {
   const t = useT();
@@ -303,6 +305,16 @@ export function ExpertPanel() {
       {tab === 'lines' ? <LinesTab /> : null}
       {tab === 'layout' ? <LayoutTab /> : null}
       {tab === 'exports' ? <ExportsPanel /> : null}
+      {tab === 'instruments' ? (
+        <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
+          <InstrumentsPanel />
+        </Suspense>
+      ) : null}
+      {tab === 'solver' ? (
+        <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
+          <SolverPanel />
+        </Suspense>
+      ) : null}
     </Tabs>
   );
 }

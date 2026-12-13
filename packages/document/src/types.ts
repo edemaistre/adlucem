@@ -91,7 +91,13 @@ export interface TextFrame {
 
 export interface LayoutSpec {
   language: 'en' | 'fr';
-  numerals: { enabled: boolean; style: 'arabic' | 'roman'; heightMm: number };
+  numerals: {
+    enabled: boolean;
+    style: 'arabic' | 'roman';
+    heightMm: number;
+    /** Label the hours 13 to 24 as 1 to 12 (a 12 hour face). Default false (hours labelled 5 to 19 as they are). */
+    fold12?: boolean;
+  };
   frames: TextFrame[];
   border: { enabled: boolean; offsetMm: number };
 }

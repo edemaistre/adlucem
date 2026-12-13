@@ -10,6 +10,7 @@ import { pseudoize } from './pseudo.ts';
 import { installCatalog } from '../modules/install/catalog.ts';
 import { view3dCatalog } from '../modules/view3d/catalog.ts';
 import { watchCatalog } from '../modules/watch/catalog.ts';
+import { IDENTICAL_KEY_ALLOWLIST, englishLookingFrench, frIdenticalToEnglish, looksEnglish } from '../../e2e/language-check.ts';
 
 const SRC = join(process.cwd(), 'apps/web/src');
 
@@ -173,5 +174,47 @@ describe('interpolation, plural, locales', () => {
     expect(translate('fr', 'zz.mod', { x: 1 })).toBe('Module FR 1');
     expect(translate('en', 'app.title')).toBe('Gnomon');
     expect(allKeys('en')).toContain('zz.mod');
+  });
+});
+
+describe('French catalogue is French (leak detector)', () => {
+  const allEn = { ...en, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>;
+  const allFr = { ...fr, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>;
+
+  it('the repository catalogue has no French value identical to English outside the allowlist', () => {
+    expect(frIdenticalToEnglish(allEn, allFr)).toEqual([]);
+  });
+  it('the repository catalogue has no French value that reads as English', () => {
+    expect(englishLookingFrench(allFr)).toEqual([]);
+  });
+  it('every allowlist entry is a real key that is still identical (no stale entries) and has a reason', () => {
+    for (const [k, reason] of Object.entries(IDENTICAL_KEY_ALLOWLIST)) {
+      expect(k in allEn, `${k} is not a catalogue key`).toBe(true);
+      expect(allFr[k], `${k} is on the allowlist but French differs from English`).toBe(allEn[k]);
+      expect(reason.length, k).toBeGreaterThan(10);
+    }
+  });
+
+  // The detector must be able to fail: feed it leaks.
+  it('detector fails on an English value copied into the French catalogue', () => {
+    const e = { 'a.title': 'Download the file', 'a.ok': 'PDF', 'a.n': '{count} mm' };
+    const leaked = { ...e };
+    const found = frIdenticalToEnglish(e, leaked);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('a.title');
+    expect(frIdenticalToEnglish(e, { ...e, 'a.title': 'Télécharger le fichier' })).toEqual([]);
+    expect(frIdenticalToEnglish(e, leaked, { 'a.title': 'test only' })).toEqual([]);
+  });
+  it('detector fails on a leaked English sentence that is not a copy of the English value', () => {
+    const e = { 'a.help': 'Pick the wall and press next' };
+    const f = { 'a.help': 'Choose the wall that you want to draw on and then continue' };
+    expect(frIdenticalToEnglish(e, f)).toEqual([]);
+    expect(englishLookingFrench(f)).toHaveLength(1);
+    expect(englishLookingFrench({ ...f, 'a.help': 'Choisissez le mur sur lequel dessiner, puis continuez' })).toEqual([]);
+  });
+  it('heuristic separates English and French sentences', () => {
+    for (const s of ['This is not the file you are looking for', 'The dial is drawn for your place', 'Export the sheets without a margin', 'Download {name} and print it at full size']) expect(looksEnglish(s), s).toBe(true);
+    for (const s of ['Ce cadran est dessiné pour votre lieu', 'Télécharger le fichier', 'Choisir le mur', 'Hauteur du style au-dessus du plan', 'Latitude nord positive, longitude est positive', 'Cadran horizontal pour Lyon']) expect(looksEnglish(s), s).toBe(false);
+    expect(looksEnglish('Download the file')).toBe(false);
   });
 });

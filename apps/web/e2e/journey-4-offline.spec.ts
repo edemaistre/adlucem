@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { parsePdf, rulerFromPdfjs } from '../../../tools/validation/src/gate3-parsers.ts';
+import { watchExternalRequests } from './network-watch.ts';
 import { PAPER_SELECT, download, endScreenshot, engineOf, saveArtifact, typePlace, GL_DRIVER_NOTE, watchConsole } from './journey-helpers.ts';
 
 /**
@@ -39,12 +40,10 @@ test('J4 offline reload, then build and export a dial', async ({ page, context }
   });
   info.annotations.push({ type: 'cache', description: JSON.stringify(cached) });
 
-  const outsideRequests: string[] = [];
+  // every request of the page from here on, offline included, is checked against the app origin (see journey-4-network-guard.spec.ts for the proof that this can fail)
+  const network = watchExternalRequests(page, new URL(page.url()).origin);
   await context.setOffline(true);
   try {
-    page.on('requestfinished', (r) => {
-      if (!/^http:\/\/127\.0\.0\.1:4173\//.test(r.url())) outsideRequests.push(r.url());
-    });
     await page.reload();
     await page.getByTestId('dial').waitFor();
     expect(await page.evaluate(() => navigator.onLine)).toBe(false);
@@ -87,7 +86,8 @@ test('J4 offline reload, then build and export a dial', async ({ page, context }
   } finally {
     await context.setOffline(false);
   }
-  expect(outsideRequests).toEqual([]);
+  info.annotations.push({ type: 'network', description: `external requests attempted offline: ${network.attempted().length}, failed: ${network.failed().length}` });
+  expect(network.external()).toEqual([]);
   if (errs.warnings.length > 0) info.annotations.push({ type: 'console-warnings', description: [...new Set(errs.warnings)].join(' | ').slice(0, 400) });
   expect(errs()).toEqual([]);
 });

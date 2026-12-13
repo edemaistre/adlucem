@@ -22,6 +22,8 @@ import { validateDocument } from './validate.ts';
 export const NODUS_FRACTION = 0.3;
 export const STANDOFF_NEAR_PARALLEL_FRACTION = 0.15;
 export const STANDOFF_POLAR_FRACTION = 0.25;
+/** Equatorial dial: nodus height along the perpendicular style, as a fraction of the plate size (see the plate size rule). */
+export const EQUATORIAL_NODUS_FRACTION = 0.15;
 export const DEFAULT_SIZE_MM = 300;
 
 export type PresetId = 'horizontal' | 'verticalDirect' | 'verticalDeclining' | 'inclinedDeclining' | 'polar' | 'equatorial' | 'meridian';
@@ -226,7 +228,9 @@ export function createDocument(options: CreateDocumentOptions): DialDocument {
       break;
     case 'equatorial':
       plane = { normalAzimuthDeg: hemisphere === 'north' ? 0 : 180, tiltDeg: 90 - absLat, rotationDeg: 0 };
-      caster = { kind: 'perpendicular', footMm: [0, 0], heightMm: nodus };
+      // A polar style perpendicular to the plate (n . a = +-1): the centre is the foot, the hour lines are radial rays 15 degrees apart,
+      // and the nodus height puts the summer solstice circle (radius z cot 23.44 deg, about 2.3 z) inside the plate (see the plate size rule).
+      caster = { kind: 'polarStyle', footMm: [0, 0], standOffMm: 0, nodusAlongStyleMm: round1(EQUATORIAL_NODUS_FRACTION * size) };
       outline = { kind: 'circle', diameterMm: size, centerMm: [0, 0] };
       lines = defaultLines({ first: 5, last: 19, enabled: true });
       break;

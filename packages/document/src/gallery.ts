@@ -116,14 +116,12 @@ function buildGallery(): GalleryEntry[] {
       id: 'equatorial-rome',
       title: { en: 'Equatorial dial, Rome', fr: 'Cadran équatorial, Rome' },
       description: {
-        en: 'A circular plate perpendicular to the Earth axis with a 30 mm perpendicular gnomon: the hour lines are radial, 15 degrees apart, and the summer solstice circle of radius 2.3 times the gnomon height fits on the plate.',
-        fr: "Une plaque circulaire perpendiculaire à l'axe de la Terre avec un gnomon perpendiculaire de 30 mm : les lignes horaires sont radiales, espacées de 15 degrés, et le cercle du solstice d'été, de rayon 2,3 fois la hauteur du gnomon, tient sur la plaque.",
+        en: 'A circular plate perpendicular to the Earth axis with a 45 mm style standing perpendicular to it: the hour lines are radial, 15 degrees apart, and the summer solstice circle of radius 2.3 times the style height fits on the plate.',
+        fr: "Une plaque circulaire perpendiculaire à l'axe de la Terre avec un style de 45 mm perpendiculaire à la plaque : les lignes horaires sont radiales, espacées de 15 degrés, et le cercle du solstice d'été, de rayon 2,3 fois la hauteur du style, tient sur la plaque.",
       },
-      // The preset gnomon (0.3 x size = 90 mm) puts the summer solstice circle (radius z cot 23.44 deg, about 2.3 z) at 208 mm, beyond the 150 mm plate
-      // radius, and the winter and equinox lines never fall on this face, so nothing but the outline would render. 30 mm puts that circle at 69 mm.
-      document: make({ preset: 'equatorial', place: { name: 'Rome', latitudeDeg: 41.9, longitudeDeg: 12.5, timeZone: 'Europe/Rome' } }, (d) => {
-        d.caster = { kind: 'perpendicular', footMm: [0, 0], heightMm: 30 };
-      }),
+      // The preset is a polar style perpendicular to the plate, 0.15 x size = 45 mm: the hour lines are rays from its foot and the summer solstice
+      // circle (radius z cot 23.44 deg, about 2.3 z = 104 mm) lies inside the 150 mm plate radius (README of this package, plate size rule).
+      document: make({ preset: 'equatorial', place: { name: 'Rome', latitudeDeg: 41.9, longitudeDeg: 12.5, timeZone: 'Europe/Rome' } }),
     },
     {
       id: 'meridian-munich',

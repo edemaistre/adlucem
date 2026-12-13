@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { Suspense } from 'react';
+import { InstrumentsStage, SolverStage } from './instruments/lazy.tsx';
 import { Dialog } from './components/Dialog.tsx';
 import { PUBLIC_LOCALES, setLocale, useLocale, useT, type Locale } from './i18n/index.ts';
 import { AboutDialog } from './panels/AboutDialog.tsx';
@@ -87,6 +89,7 @@ export function App() {
   const ui = useUi();
   useClock();
   useUndoShortcuts();
+  const stage = ui.mode === 'expert' && (ui.expertTab === 'instruments' || ui.expertTab === 'solver') ? ui.expertTab : null;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -99,9 +102,15 @@ export function App() {
           {ui.mode === 'guided' ? <GuidedFlow /> : <ExpertPanel />}
         </aside>
         <main id="main" tabIndex={-1} className="stage" aria-label={t('app.stage')}>
-          <ViewTabs />
+          {stage === null ? (
+            <ViewTabs />
+          ) : (
+            <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
+              {stage === 'instruments' ? <InstrumentsStage /> : <SolverStage />}
+            </Suspense>
+          )}
         </main>
-        <TimeBar />
+        {stage === null ? <TimeBar /> : null}
       </div>
       <footer className="app-footer">
         <small>{t('app.footer')}</small>

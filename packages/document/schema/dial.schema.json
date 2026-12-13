@@ -676,6 +676,9 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "maximum": 1000000
+            },
+            "fold12": {
+              "type": "boolean"
             }
           },
           "required": [

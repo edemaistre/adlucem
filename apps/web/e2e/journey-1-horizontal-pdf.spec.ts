@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { render } from '@gnomon/gnomonics';
 import type { DialDocument } from '@gnomon/document';
-import { canonicalStringify } from '@gnomon/drawing';
 import { scaleTruth, scaleViolations } from '../../../tools/validation/src/gate3-parsers.ts';
 import { PAPER_SELECT, documentOfPage, download, endScreenshot, engineOf, irOfPage, saveArtifact, typePlace, watchConsole } from './journey-helpers.ts';
 import { fresh } from './helpers.ts';
+import { compareIr } from './ir-compare.ts';
 
 /**
  * J1: a horizontal dial for a place to a tiled PDF, A4 and A3, downloaded in the browser. The files are kept under
@@ -35,10 +35,16 @@ test('J1 horizontal dial for Lyon to tiled PDFs on A4 and A3, true scale', async
   expect(doc.place.latitudeDeg).toBe(45.764);
   const pageIr = await irOfPage(page);
   const nodeIr = render(doc);
-  // the page and the kernel run in Node draw the same IR (the engine's own maths against V8's: exact or within 1e-9 mm)
-  const sameBytes = canonicalStringify(pageIr) === canonicalStringify(nodeIr);
-  info.annotations.push({ type: 'ir', description: `page IR equals the Node IR byte for byte: ${sameBytes}; ${pageIr.entities.length} entities` });
-  expect(pageIr.entities.length).toBe(nodeIr.entities.length);
+  // The page and the kernel run in Node draw the same IR. Canonical bytes are compared first; if the engine's own libm (Chromium, Firefox,
+  // WebKit) differs from Node's in the last digits, the structure, ids, provenance and strings must still be byte identical and every
+  // number within 1e-9 mm (the kernel's own tolerance for this comparison, as in J3).
+  const cmp = compareIr(pageIr, nodeIr);
+  info.annotations.push({
+    type: 'ir',
+    description: `page IR against Node IR: ${cmp.identical ? 'identical canonical bytes' : `${cmp.numericDiffs} numbers differ, largest gap ${cmp.maxAbs.toExponential(2)} mm, at ${cmp.samples.slice(0, 3).join(', ')}; every other byte identical`}; ${pageIr.entities.length} entities`,
+  });
+  expect(cmp.structural).toEqual([]);
+  expect(cmp.maxAbs).toBeLessThanOrEqual(1e-9);
 
   const pdfs: { name: string; path: string; bytes: Uint8Array }[] = [];
   const sheetsOf = async (): Promise<number> => Number(/needs (\d+) sheets/.exec((await page.getByTestId('scale-statement').textContent())!)?.[1] ?? '1');

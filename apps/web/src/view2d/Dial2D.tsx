@@ -80,11 +80,20 @@ function fitView(b: Box, cw: number, ch: number): View {
   return { cx: (b[0] + b[2]) / 2, cy: -(b[1] + b[3]) / 2, w };
 }
 
-export function Dial2D() {
+/** Another drawing to show in place of the document's dial (the instruments area). The moving shadow is not drawn for it. */
+export interface DialSource {
+  ir: DrawingIR;
+  error: string | null;
+}
+
+export function Dial2D({ source }: { source?: DialSource } = {}) {
   const t = useT();
   const store = useStore();
   const ui = useUi();
-  const { ir, info, error } = useRender();
+  const rendered = useRender();
+  const ir = source ? source.ir : rendered.ir;
+  const info = source ? null : rendered.info;
+  const error = source ? source.error : rendered.error;
   const wrapRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 640, h: 560 });
@@ -243,7 +252,7 @@ export function Dial2D() {
         >
           <DialLayers ir={ir} hidden={ui.hiddenLayers} />
           {shown ? <HighlightView e={shown} minw={minw} /> : null}
-          <ShadowLayer k={k} />
+          {source ? null : <ShadowLayer k={k} />}
         </svg>
         {shown ? <ProvenanceCard entity={shown} /> : null}
       </div>

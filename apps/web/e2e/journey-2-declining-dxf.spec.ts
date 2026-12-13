@@ -8,6 +8,8 @@ import { fresh } from './helpers.ts';
 
 /**
  * J2: a wall dial that declines 25 degrees west, with analemmas, civil time and daylight-saving numerals, exported to DXF.
+ * With civil time and daylight saving on in a zone with summer time, the numerals carry the civil clock hour (conventions.md section 7),
+ * checked against an expectation computed in the test from Intl; the civil analemmas also change with the option.
  */
 test('J2 declining wall dial with analemmas and daylight-saving numerals to DXF', async ({ page }, info) => {
   const engine = engineOf(info);
@@ -44,14 +46,45 @@ test('J2 declining wall dial with analemmas and daylight-saving numerals to DXF'
   expect(analemmas.every((e) => e.provenance.timeBasis === 'civil')).toBe(true);
   expect(numerals.length).toBeGreaterThan(5);
 
-  // daylight saving changes the civil analemmas (a summer branch one hour later) and nothing else: the kernel numbers the
-  // hour lines of apparent time with the same numerals either way. Both facts are asserted so that a change shows up.
+  // Rule (docs/conventions.md section 7, "Civil clock labels"): with civil time and daylight saving on, in a zone with a summer shift d > 0,
+  // the numeral of the hour line at apparent hour t is the watch hour c(t) = t - (lon - zm) / 15 + d (t + d when longitude corrected),
+  // rounded to the nearest whole hour (half rounds up). The expectation below is computed here from Intl alone: the zone offsets of
+  // the epoch year give the standard meridian zm and the summer shift d. Nothing of the renderer is reused.
+  const zone = doc.place.timeZone;
+  const offsetHours = (month: number): number => {
+    const when = new Date(Date.UTC(doc.time.epochYear, month, 15, 12));
+    const name = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'longOffset' }).formatToParts(when).find((p) => p.type === 'timeZoneName')!.value;
+    const m = /GMT([+-])(\d{2}):(\d{2})/.exec(name);
+    return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) + Number(m[3]) / 60) : 0;
+  };
+  const offsets = Array.from({ length: 12 }, (_, m) => offsetHours(m));
+  const standard = Math.min(...offsets);
+  const summerShift = Math.max(...offsets) - standard;
+  expect(summerShift).toBe(1); // Paris has summer time: the rule applies
+  const zoneMeridianDeg = standard * 15;
+  const lonShiftHours = doc.lines.hours.longitudeCorrected ? 0 : (doc.place.longitudeDeg - zoneMeridianDeg) / 15;
+  const roman = (n: number): string => {
+    const table: [number, string][] = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+    let rest = n;
+    let out = '';
+    for (const [v, r] of table) while (rest >= v) { out += r; rest -= v; }
+    return out;
+  };
+  const expectedCivilNumeral = (t: number): string => roman(Math.floor(t - lonShiftHours + summerShift + 0.5));
+  const apparentNumeral = (t: number): string => roman(Math.round(t));
+  const numeralEntities = (d: DrawingIR): { t: number; text: string }[] =>
+    d.entities.flatMap((e) => (e.type === 'text' && e.provenance.kind === 'numeral' ? [{ t: e.provenance.hours as number, text: e.text }] : []));
+  const shown = numeralEntities(ir);
+  expect(shown.length).toBeGreaterThan(5);
+  expect(shown.map((n) => n.text)).toEqual(shown.map((n) => expectedCivilNumeral(n.t)));
+  // the same dial with the option off keeps the apparent hour, so the option is what changes the numerals, and the analemmas
   const without = render({ ...doc, time: { ...doc.time, daylightSaving: false } } as DialDocument);
-  const textsOf = (d: DrawingIR): string[] => d.entities.flatMap((e) => (e.type === 'text' ? [`${e.text}@${e.position.map((v) => v.toFixed(3)).join(',')}`] : []));
+  const shownWithout = numeralEntities(without);
+  expect(shownWithout.map((n) => n.text)).toEqual(shownWithout.map((n) => apparentNumeral(n.t)));
+  expect(shown.map((n) => n.text)).not.toEqual(shownWithout.map((n) => n.text));
   const analemmaOf = (d: DrawingIR): string => canonicalStringify(d.entities.filter((e) => e.layer === 'analemma'));
   expect(analemmaOf(ir)).not.toEqual(analemmaOf(without));
-  expect(textsOf(ir)).toEqual(textsOf(without));
-  info.annotations.push({ type: 'daylight-saving', description: `numerals ${textsOf(ir).slice(0, 4).join(' ')} unchanged by the option; analemma geometry changes with it` });
+  info.annotations.push({ type: 'daylight-saving', description: `civil numerals ${shown.slice(0, 4).map((n) => n.text).join(' ')} (apparent ${shownWithout.slice(0, 4).map((n) => n.text).join(' ')} without the option), zone shift ${summerShift} h, zone meridian ${zoneMeridianDeg} deg; analemma geometry also changes` });
 
   const nodeIr = render(doc);
   const same = canonicalStringify(ir) === canonicalStringify(nodeIr);
