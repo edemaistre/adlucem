@@ -5,12 +5,13 @@ import { useRender, useShadow, useStore, useUi } from '../state/hooks.tsx';
 import { contentBox, nearestEntity, type Box } from './geometry.ts';
 import { ProvenanceCard } from './ProvenanceCard.tsx';
 
-const TONE: Record<string, string> = { ink: '#141414', accent: '#a31515', muted: '#6b6b6b' };
-const LAYER_COLOUR: Record<string, string> = { cut: '#141414', engrave: '#141414', construction: '#6b6b6b', furniture: '#141414' };
+// Screen colours are CSS custom properties defined on :root in styles/app.css, so a theme only overrides variables. The exports never read them.
+const TONE: Record<string, string> = { ink: 'var(--dial-ink)', accent: 'var(--dial-accent)', muted: 'var(--dial-muted)' };
+const LAYER_COLOUR: Record<string, string> = { cut: 'var(--dial-cut)', engrave: 'var(--dial-engrave)', construction: 'var(--dial-construction)', furniture: 'var(--dial-furniture)' };
 /** Analemmas share the kernel's accent tone with the declination lines; the screen gives them their own colour so the two families can be told apart. */
-const ANALEMMA_COLOUR = '#00695c';
+const ANALEMMA_COLOUR = 'var(--dial-analemma)';
 /** Colour shown next to each layer name in the toolbar, which doubles as the legend of the drawing. */
-const LAYER_SWATCH: Record<string, string> = { hours: '#141414', declination: '#a31515', analemma: ANALEMMA_COLOUR, furniture: '#141414', construction: '#6b6b6b', text: '#141414', cut: '#141414', engrave: '#141414' };
+const LAYER_SWATCH: Record<string, string> = { hours: 'var(--dial-ink)', declination: 'var(--dial-accent)', analemma: ANALEMMA_COLOUR, furniture: 'var(--dial-furniture)', construction: 'var(--dial-construction)', text: 'var(--dial-ink)', cut: 'var(--dial-cut)', engrave: 'var(--dial-engrave)' };
 const pts = (e: { points: [number, number][] }): string => {
   let s = '';
   for (const [x, y] of e.points) s += `${+x.toFixed(3)},${+(-y).toFixed(3)} `;
@@ -20,7 +21,9 @@ const colourOf = (e: Entity): string => (e.layer === 'analemma' && e.style?.tone
 const widthOf = (e: Entity): string => `max(${e.style?.strokeMm ?? (e.layer === 'cut' ? 0.35 : 0.25)}px, var(--minw))`;
 
 const EntityView = memo(function EntityView({ e }: { e: Entity }) {
-  const common = { 'data-eid': e.id, stroke: colourOf(e), style: { strokeWidth: widthOf(e) }, strokeDasharray: e.style?.dash?.join(' ') } as const;
+  const colour = colourOf(e);
+  // The attribute states the colour for readers of the markup; the style property is what browsers resolve var() from.
+  const common = { 'data-eid': e.id, className: `dial-e dial-layer-${e.layer}`, stroke: colour, style: { stroke: colour, strokeWidth: widthOf(e) }, strokeDasharray: e.style?.dash?.join(' ') } as const;
   if (e.type === 'polyline') {
     // A closed polyline carries its closing segment: a polygon draws it, a polyline would leave the last edge out.
     return e.closed ? <polygon {...common} fill="none" points={pts(e)} /> : <polyline {...common} fill="none" points={pts(e)} />;
@@ -33,8 +36,10 @@ const EntityView = memo(function EntityView({ e }: { e: Entity }) {
       transform={`translate(${e.position[0]} ${-e.position[1]}) rotate(${-(e.angleDeg ?? 0)})`}
       fontSize={e.heightMm}
       textAnchor={anchor}
+      className={`dial-e dial-layer-${e.layer}`}
       fill={colourOf(e)}
       stroke="#fff"
+      style={{ fill: colourOf(e), stroke: 'var(--dial-halo)' }}
       strokeWidth={e.heightMm * 0.24}
       strokeLinejoin="round"
       paintOrder="stroke"
@@ -62,8 +67,8 @@ const ShadowLayer = memo(function ShadowLayer({ k }: { k: number }) {
   const style = sh.styleShadowMm;
   return (
     <g className="shadow" data-testid="shadow" pointerEvents="none">
-      {style ? <line x1={style.from[0]} y1={-style.from[1]} x2={style.to[0]} y2={-style.to[1]} stroke="#0b4a9e" strokeOpacity={0.75} strokeWidth={Math.max(1.2, 3 / k)} strokeLinecap="round" /> : null}
-      <circle cx={tip[0]} cy={-tip[1]} r={Math.max(1.6, 5 / k)} fill="#0b4a9e" stroke="#fff" strokeWidth={Math.max(0.3, 1 / k)} />
+      {style ? <line x1={style.from[0]} y1={-style.from[1]} x2={style.to[0]} y2={-style.to[1]} stroke="var(--dial-shadow)" style={{ stroke: 'var(--dial-shadow)' }} strokeOpacity={0.75} strokeWidth={Math.max(1.2, 3 / k)} strokeLinecap="round" /> : null}
+      <circle cx={tip[0]} cy={-tip[1]} r={Math.max(1.6, 5 / k)} fill="var(--dial-shadow)" stroke="var(--dial-shadow-halo)" style={{ fill: 'var(--dial-shadow)', stroke: 'var(--dial-shadow-halo)' }} strokeWidth={Math.max(0.3, 1 / k)} />
     </g>
   );
 });
@@ -226,7 +231,7 @@ export function Dial2D({ source }: { source?: DialSource } = {}) {
           {layersPresent.map((l) => (
             <label key={l} className="inline">
               <input type="checkbox" checked={!ui.hiddenLayers.includes(l)} onChange={() => store.toggleLayer(l)} />
-              <span className="swatch" style={{ background: LAYER_SWATCH[l] ?? '#141414' }} aria-hidden="true" />
+              <span className="swatch" style={{ background: LAYER_SWATCH[l] ?? 'var(--dial-ink)' }} aria-hidden="true" />
               {t(`layer.${l}`)}
             </label>
           ))}
@@ -267,7 +272,7 @@ export function Dial2D({ source }: { source?: DialSource } = {}) {
 }
 
 function HighlightView({ e, minw }: { e: Entity; minw: number }) {
-  const common = { stroke: '#0b4a9e', strokeOpacity: 0.5, strokeWidth: minw * 3.2, fill: 'none', pointerEvents: 'none' as const };
+  const common = { stroke: 'var(--dial-highlight)', style: { stroke: 'var(--dial-highlight)' }, strokeOpacity: 0.5, strokeWidth: minw * 3.2, fill: 'none', pointerEvents: 'none' as const };
   if (e.type === 'polyline') return e.closed ? <polygon {...common} points={pts(e)} /> : <polyline {...common} points={pts(e)} />;
   if (e.type === 'circle') return <circle {...common} cx={e.center[0]} cy={-e.center[1]} r={e.radiusMm} />;
   return <circle {...common} cx={e.position[0]} cy={-e.position[1]} r={e.heightMm} />;

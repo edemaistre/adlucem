@@ -10,6 +10,7 @@ import { GuidedFlow } from './panels/GuidedFlow.tsx';
 import { NoticeBar } from './panels/Notice.tsx';
 import { TimeBar } from './panels/TimeBar.tsx';
 import { ViewTabs } from './panels/ViewTabs.tsx';
+import { THEMES, setTheme, useTheme, type Theme } from './theme.ts';
 import { useClock } from './state/clock.ts';
 import { useCanUndoRedo, useStore, useUi } from './state/hooks.tsx';
 
@@ -39,10 +40,12 @@ function Header() {
   const store = useStore();
   const ui = useUi();
   const locale = useLocale();
+  const theme = useTheme();
   const { canUndo, canRedo } = useCanUndoRedo();
   return (
     <header className="app-header">
       <div className="brand">
+        <span className="brand-mark" aria-hidden="true" />
         <h1>{t('app.title')}</h1>
         <p className="tagline">{t('app.tagline')}</p>
       </div>
@@ -67,6 +70,16 @@ function Header() {
         <button type="button" onClick={() => store.setUi({ dialog: 'about' })} data-testid="open-about">
           {t('about.open')}
         </button>
+        <div className="field inline-field theme-field">
+          <label htmlFor="theme" className="field-label">{t('theme.label')}</label>
+          <select id="theme" value={theme} onChange={(e) => setTheme(e.target.value as Theme)} data-testid="theme">
+            {THEMES.map((n) => (
+              <option key={n} value={n}>
+                {t(`theme.${n}`)}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="field inline-field">
           <label htmlFor="locale" className="field-label">{t('lang.label')}</label>
           <select id="locale" value={locale} onChange={(e) => setLocale(e.target.value as Locale)} data-testid="locale">

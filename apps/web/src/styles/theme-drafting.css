@@ -1,0 +1,402 @@
+/* Drafting look: a drafting-office sheet. Cool technical paper, a faint blueprint grid behind the dial, ink-blue and graphite,
+   hairline rules, square corners, monospaced values, small tick and registration marks as decoration.
+   Scoped under html[data-theme="drafting"]; it overrides variables and adds rules only. Light only, no network, system fonts only.
+
+   Fonts (system stacks, nothing is downloaded):
+     text      ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif
+     values    ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace
+
+   Palette (named variables, all declared on the html element):
+     --d-paper      #f7f9fc  sheet                 --d-sheet-2  #eef3f9  wash, header, table heads
+     --d-graphite   #1c2430  text                  --d-graphite-2 #475467  secondary text
+     --d-navy       #0f3b82  accent, links, focus  --d-navy-deep #0a2a5e  hover, pressed
+     --d-rule       #5d6b82  control borders       --d-hairline #c3cfdf  panel rules
+     --d-cyan       #067a9e  engraving ink         --d-red      #b3261e  declination ink
+     --d-teal       #00695c  analemma ink          --d-pencil   #66758c  construction ink */
+html[data-theme="drafting"] {
+  --d-paper: #f7f9fc;
+  --d-sheet-2: #eef3f9;
+  --d-white: #ffffff;
+  --d-graphite: #1c2430;
+  --d-graphite-2: #475467;
+  --d-navy: #0f3b82;
+  --d-navy-deep: #0a2a5e;
+  --d-rule: #5d6b82;
+  --d-hairline: #c3cfdf;
+  --d-grid-minor: rgba(15, 59, 130, 0.075);
+  --d-grid-major: rgba(15, 59, 130, 0.17);
+  --d-mark: rgba(15, 59, 130, 0.55);
+  --d-cyan: #067a9e;
+  --d-red: #b3261e;
+  --d-teal: #00695c;
+  --d-pencil: #66758c;
+  --d-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --d-corner: linear-gradient(var(--d-mark), var(--d-mark));
+
+  /* Chrome palette */
+  --ink: var(--d-graphite);
+  --muted: var(--d-graphite-2);
+  --line: var(--d-rule);
+  --soft: var(--d-hairline);
+  --paper: var(--d-paper);
+  --wash: var(--d-sheet-2);
+  --accent: var(--d-navy);
+  --accent-ink: #ffffff;
+  --accent-strong: var(--d-navy-deep);
+  --danger: #a4161a;
+  --ok: #17603a;
+  --radius: 0;
+  --radius-lg: 0;
+  --btn-bg: #ffffff;
+  --btn-bg-hover: #e4edf8;
+  --field-bg: #ffffff;
+  --focus-halo: #ffffff;
+  --selected-bg: #e1ecf9;
+  --card-bg: #ffffff;
+  --card-shadow: 3px 3px 0 rgba(15, 59, 130, 0.16);
+  --backdrop: rgba(10, 30, 70, 0.42);
+
+  /* Notices */
+  --error-bg: #fdecea;
+  --error-ink: #6b0f12;
+  --info-bg: #e3eefb;
+  --info-ink: #0a3366;
+  --warn-bg: #fff3d1;
+  --warn-line: #7a5a00;
+  --warn-ink: #3a2a00;
+  --strong-ink: #2b3644;
+
+  /* Page: cool paper grain over a very fine millimetre grid */
+  --header-bg: var(--d-sheet-2);
+  --body-bg: var(--d-paper);
+  --body-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.06 0 0 0 0 0.23 0 0 0 0 0.51 0 0 0 0.55 -0.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(var(--d-grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--d-grid-minor) 1px, transparent 1px);
+  --header-image: none;
+
+  /* Type */
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-body);
+  --font-mono: var(--d-mono);
+  --heading-weight: 700;
+  --heading-tracking: 0.02em;
+
+  /* Dial, in blueprint inks. Each layer is distinct in hue or lightness against the plate. */
+  --dial-ink: #1a44a3;
+  --dial-accent: var(--d-red);
+  --dial-muted: var(--d-pencil);
+  --dial-analemma: var(--d-teal);
+  --dial-cut: #0a1426;
+  --dial-engrave: var(--d-cyan);
+  --dial-construction: var(--d-pencil);
+  --dial-furniture: #3b4757;
+  --dial-halo: #ffffff;
+  --dial-shadow: #6d28d9;
+  --dial-shadow-halo: #ffffff;
+  --dial-highlight: #0088b8;
+  --dial-plate-fill: rgba(255, 255, 255, 0.82);
+  --canvas-bg: #eef3f9;
+  --canvas-grid-image:
+    linear-gradient(var(--d-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--d-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--d-grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--d-grid-minor) 1px, transparent 1px);
+  --canvas-grid-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+
+  color-scheme: light;
+}
+
+/* ---------- Page ---------- */
+html[data-theme="drafting"] body {
+  background-size: 240px 240px, 20px 20px, 20px 20px;
+  background-attachment: scroll;
+  font-size: 1rem;
+}
+html[data-theme="drafting"] h1,
+html[data-theme="drafting"] h2,
+html[data-theme="drafting"] h3,
+html[data-theme="drafting"] h4 { font-weight: var(--heading-weight); }
+html[data-theme="drafting"] h2 { font-size: 1.1rem; padding-block-end: 0.35rem; border-block-end: 1px solid var(--d-hairline); }
+html[data-theme="drafting"] h3 {
+  font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--d-navy-deep);
+}
+html[data-theme="drafting"] h4 { font-size: 0.9375rem; }
+html[data-theme="drafting"] legend {
+  font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--d-navy-deep); font-weight: 700;
+}
+html[data-theme="drafting"] a { color: var(--d-navy); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+html[data-theme="drafting"] a:hover { color: var(--d-navy-deep); text-decoration-thickness: 2px; }
+html[data-theme="drafting"] code,
+html[data-theme="drafting"] kbd,
+html[data-theme="drafting"] samp { font-family: var(--d-mono); background: var(--d-sheet-2); padding: 0 0.25em; border: 1px solid var(--d-hairline); }
+html[data-theme="drafting"] :focus-visible { outline: 3px solid var(--d-navy); outline-offset: 3px; box-shadow: 0 0 0 2px var(--focus-halo); }
+
+/* Registration crosses in the page corners (wide screens only, so they never touch content on a phone) */
+@media (min-width: 881px) {
+  html[data-theme="drafting"] body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background-image:
+      var(--d-corner), var(--d-corner), var(--d-corner), var(--d-corner),
+      var(--d-corner), var(--d-corner), var(--d-corner), var(--d-corner);
+    background-repeat: no-repeat;
+    background-size: 14px 1px, 1px 14px, 14px 1px, 1px 14px, 14px 1px, 1px 14px, 14px 1px, 1px 14px;
+    background-position:
+      left 3px top 3px, left 3px top 3px,
+      right 3px top 3px, right 3px top 3px,
+      left 3px bottom 3px, left 3px bottom 3px,
+      right 3px bottom 3px, right 3px bottom 3px;
+  }
+}
+
+/* ---------- Header: title block with a sundial emblem ---------- */
+html[data-theme="drafting"] .app-header {
+  position: relative; padding-block: 0.6rem 0.85rem; background-color: var(--d-sheet-2);
+  border-block-end: 2px solid var(--d-navy);
+  box-shadow: 0 3px 0 -1px var(--d-paper), 0 4px 0 -1px var(--d-hairline);
+}
+/* tick scale along the lower edge of the header */
+html[data-theme="drafting"] .app-header::after {
+  content: ''; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 8px; pointer-events: none;
+  background-image:
+    repeating-linear-gradient(90deg, var(--d-mark) 0 1px, transparent 1px 50px),
+    repeating-linear-gradient(90deg, var(--d-mark) 0 1px, transparent 1px 10px);
+  background-size: 100% 8px, 100% 4px;
+  background-repeat: no-repeat;
+  background-position: left bottom, left bottom;
+}
+html[data-theme="drafting"] .brand {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.7rem; align-items: center;
+}
+html[data-theme="drafting"] .brand-mark {
+  display: block; grid-row: 1 / span 2; inline-size: 44px; block-size: 44px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none'%3E%3Ccircle cx='22' cy='22' r='20' stroke='%230f3b82' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='22' r='14' stroke='%230f3b82' stroke-width='0.7'/%3E%3Cg stroke='%230f3b82' stroke-width='1.1'%3E%3Cpath d='M22 2v6'/%3E%3Cpath d='M22 2v6' transform='rotate(30 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(60 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(90 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(120 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(150 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(180 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(210 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(240 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(270 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(300 22 22)'/%3E%3Cpath d='M22 2v6' transform='rotate(330 22 22)'/%3E%3C/g%3E%3Cpath d='M22 22L22 9' stroke='%230a2a5e' stroke-width='2.2' stroke-linecap='square'/%3E%3Cpath d='M22 22L32 31' stroke='%23b3261e' stroke-width='1.8' stroke-linecap='square'/%3E%3Ccircle cx='22' cy='22' r='2.2' fill='%23ffffff' stroke='%230a2a5e' stroke-width='1.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+html[data-theme="drafting"] .brand h1 {
+  font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.22em; color: var(--d-navy-deep); line-height: 1.1;
+}
+html[data-theme="drafting"] .tagline {
+  font-family: var(--d-mono); font-size: 0.8125rem; letter-spacing: 0.02em; color: var(--d-graphite-2); margin-block-start: 0.15rem;
+}
+html[data-theme="drafting"] .field-label { letter-spacing: 0.01em; }
+html[data-theme="drafting"] .inline-field .field-label {
+  font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--d-graphite-2);
+}
+
+/* ---------- Buttons ---------- */
+html[data-theme="drafting"] button {
+  border-color: var(--d-rule); border-radius: 0; font-weight: 500; letter-spacing: 0.01em;
+  background: var(--btn-bg); transition: none;
+}
+html[data-theme="drafting"] button:hover:not(:disabled) { background: var(--btn-bg-hover); border-color: var(--d-navy); }
+html[data-theme="drafting"] button[aria-pressed='true'],
+html[data-theme="drafting"] button[aria-current='step'],
+html[data-theme="drafting"] button.primary {
+  background: var(--d-navy); color: #fff; border-color: var(--d-navy-deep);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+}
+html[data-theme="drafting"] button.primary { font-weight: 600; letter-spacing: 0.02em; }
+html[data-theme="drafting"] button.primary:hover:not(:disabled),
+html[data-theme="drafting"] button[aria-pressed='true']:hover:not(:disabled),
+html[data-theme="drafting"] button[aria-current='step']:hover:not(:disabled) { background: var(--d-navy-deep); color: #fff; border-color: var(--d-navy-deep); }
+html[data-theme="drafting"] button:focus-visible { box-shadow: 0 0 0 2px var(--focus-halo); }
+html[data-theme="drafting"] button:disabled { opacity: 1; background: var(--d-sheet-2); color: #5b6573; border-style: dashed; border-color: var(--d-rule); }
+html[data-theme="drafting"] button.link { background: none; box-shadow: none; border: none; color: var(--d-navy); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+html[data-theme="drafting"] button.link:hover:not(:disabled) { background: none; color: var(--d-navy-deep); text-decoration-thickness: 2px; }
+html[data-theme="drafting"] .mode button[aria-pressed='true'] { box-shadow: inset 0 -3px 0 var(--d-cyan); }
+
+/* ---------- Inputs ---------- */
+html[data-theme="drafting"] input[type='text'],
+html[data-theme="drafting"] input[type='search'],
+html[data-theme="drafting"] input[type='number'],
+html[data-theme="drafting"] input[type='date'],
+html[data-theme="drafting"] select,
+html[data-theme="drafting"] textarea {
+  border-radius: 0; border-color: var(--d-rule); border-block-end-width: 2px; background: #fff;
+}
+html[data-theme="drafting"] input[type='number'],
+html[data-theme="drafting"] input[type='date'],
+html[data-theme="drafting"] input[type='time'] { font-family: var(--d-mono); font-variant-numeric: tabular-nums; }
+html[data-theme="drafting"] input:hover:not(:disabled):not([type='range']),
+html[data-theme="drafting"] select:hover:not(:disabled),
+html[data-theme="drafting"] textarea:hover:not(:disabled) { border-color: var(--d-navy); }
+html[data-theme="drafting"] input[type='checkbox'],
+html[data-theme="drafting"] input[type='radio'] { accent-color: var(--d-navy); }
+html[data-theme="drafting"] input[type='checkbox'] { border-radius: 0; }
+html[data-theme="drafting"] .field-label .unit { font-family: var(--d-mono); font-size: 0.875rem; }
+html[data-theme="drafting"] .field-help { font-size: 0.875rem; }
+html[data-theme="drafting"] .field.has-error input[type='text'],
+html[data-theme="drafting"] .field.has-error input[type='number'],
+html[data-theme="drafting"] .field.has-error textarea { border-color: var(--danger); background: #fff8f7; }
+
+/* Sliders: a rule with graduations and a square index mark */
+html[data-theme="drafting"] input[type='range'] { -webkit-appearance: none; appearance: none; background: transparent; accent-color: var(--d-navy); }
+html[data-theme="drafting"] input[type='range']::-webkit-slider-runnable-track {
+  block-size: 10px; border: 1px solid var(--d-rule); background-color: #fff;
+  background-image: repeating-linear-gradient(90deg, var(--d-mark) 0 1px, transparent 1px 12px);
+  background-size: 100% 5px; background-repeat: no-repeat; background-position: left bottom;
+}
+html[data-theme="drafting"] input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; inline-size: 14px; block-size: 22px; margin-block-start: -7px;
+  background: var(--d-navy); border: 1px solid #fff; box-shadow: 0 0 0 1px var(--d-navy-deep); border-radius: 0;
+}
+html[data-theme="drafting"] input[type='range']::-moz-range-track {
+  block-size: 8px; border: 1px solid var(--d-rule); background-color: #fff;
+  background-image: repeating-linear-gradient(90deg, var(--d-mark) 0 1px, transparent 1px 12px);
+  background-size: 100% 4px; background-repeat: no-repeat; background-position: left bottom;
+}
+html[data-theme="drafting"] input[type='range']::-moz-range-thumb {
+  inline-size: 12px; block-size: 20px; background: var(--d-navy); border: 1px solid #fff; outline: 1px solid var(--d-navy-deep); border-radius: 0;
+}
+html[data-theme="drafting"] input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--d-navy-deep), 0 0 0 4px #fff, 0 0 0 6px var(--d-navy); }
+
+/* ---------- Panels with corner brackets ---------- */
+html[data-theme="drafting"] .controls,
+html[data-theme="drafting"] .timebar,
+html[data-theme="drafting"] .welcome {
+  background-color: var(--d-white);
+  background-image:
+    var(--d-corner), var(--d-corner), var(--d-corner), var(--d-corner),
+    var(--d-corner), var(--d-corner), var(--d-corner), var(--d-corner);
+  background-repeat: no-repeat;
+  background-size: 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px, 12px 1px, 1px 12px;
+  background-position:
+    left 3px top 3px, left 3px top 3px,
+    right 3px top 3px, right 3px top 3px,
+    left 3px bottom 3px, left 3px bottom 3px,
+    right 3px bottom 3px, right 3px bottom 3px;
+  border: 1px solid var(--d-rule);
+}
+html[data-theme="drafting"] .controls { padding: 0.95rem 0.95rem 1rem; box-shadow: 4px 4px 0 rgba(15, 59, 130, 0.1); }
+html[data-theme="drafting"] .timebar { padding: 0.95rem; box-shadow: 4px 4px 0 rgba(15, 59, 130, 0.1); }
+html[data-theme="drafting"] .welcome { background-color: var(--d-sheet-2); border-inline-start: 4px solid var(--d-navy); padding: 0.75rem 0.9rem; }
+html[data-theme="drafting"] .welcome-title { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.875rem; color: var(--d-navy-deep); }
+html[data-theme="drafting"] fieldset { border-color: var(--d-hairline); border-radius: 0; background: transparent; }
+html[data-theme="drafting"] fieldset.group.nested { background: var(--d-sheet-2); }
+html[data-theme="drafting"] .layers { border: none; }
+
+/* ---------- Tabs: file-divider tabs on a rule ---------- */
+html[data-theme="drafting"] .tablist { border-block-end: 2px solid var(--d-navy); gap: 0.2rem; padding-block-end: 0; }
+html[data-theme="drafting"] .tablist [role='tab'] {
+  background: var(--d-sheet-2); color: var(--d-graphite); border: 1px solid var(--d-hairline); border-block-end: none;
+  box-shadow: none; margin-block-end: -2px; min-block-size: 36px; font-weight: 500;
+}
+html[data-theme="drafting"] .tablist [role='tab']:hover:not(:disabled) { background: #fff; border-color: var(--d-navy); color: var(--d-navy-deep); }
+html[data-theme="drafting"] .tablist [role='tab'][aria-selected='true'] {
+  background: var(--d-navy); color: #fff; border-color: var(--d-navy-deep); box-shadow: inset 0 3px 0 var(--d-cyan); font-weight: 600;
+}
+html[data-theme="drafting"] .tablist [role='tab'][aria-selected='true']:hover:not(:disabled) { background: var(--d-navy-deep); color: #fff; border-color: var(--d-navy-deep); }
+html[data-theme="drafting"] .tablist [role='tab']:focus-visible { z-index: 1; position: relative; }
+
+/* Guided-flow stepper: numbered index squares */
+html[data-theme="drafting"] .stepper .n { border-radius: 0; font-family: var(--d-mono); font-size: 0.8125rem; border-width: 1px; }
+html[data-theme="drafting"] .step-nav { border-block-start: 1px dashed var(--d-rule); }
+html[data-theme="drafting"] .step-intro { font-size: 1rem; }
+html[data-theme="drafting"] .radio { border: 1px solid transparent; }
+html[data-theme="drafting"] .radio:has(input:checked) { background: var(--d-sheet-2); border-color: var(--d-navy); border-inline-start-width: 4px; }
+
+/* ---------- Dial canvas: plate on blueprint grid with rulers and registration marks ---------- */
+html[data-theme="drafting"] .canvas {
+  border: 1px solid var(--d-navy); border-radius: 0; background-color: var(--canvas-bg);
+  background-position: center center; box-shadow: 4px 4px 0 rgba(15, 59, 130, 0.12);
+}
+html[data-theme="drafting"] .canvas::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background-image:
+    var(--d-corner), var(--d-corner), var(--d-corner), var(--d-corner),
+    var(--d-corner), var(--d-corner), var(--d-corner), var(--d-corner);
+  background-repeat: no-repeat;
+  background-size: 18px 1.5px, 1.5px 18px, 18px 1.5px, 1.5px 18px, 18px 1.5px, 1.5px 18px, 18px 1.5px, 1.5px 18px;
+  background-position:
+    left 10px top 10px, left 10px top 10px,
+    right 10px top 10px, right 10px top 10px,
+    left 10px bottom 10px, left 10px bottom 10px,
+    right 10px bottom 10px, right 10px bottom 10px;
+}
+html[data-theme="drafting"] .canvas::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.8;
+  background-image:
+    repeating-linear-gradient(90deg, var(--d-mark) 0 1px, transparent 1px 50px),
+    repeating-linear-gradient(90deg, var(--d-mark) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(180deg, var(--d-mark) 0 1px, transparent 1px 50px),
+    repeating-linear-gradient(180deg, var(--d-mark) 0 1px, transparent 1px 10px);
+  background-size: 100% 10px, 100% 5px, 10px 100%, 5px 100%;
+  background-repeat: no-repeat;
+  background-position: left top, left top, left top, left top;
+}
+html[data-theme="drafting"] .prov-card { border-color: var(--d-navy); border-inline-start-width: 4px; background: #fff; }
+html[data-theme="drafting"] .prov-card dd { font-family: var(--d-mono); font-size: 0.875rem; }
+html[data-theme="drafting"] .placeholder { border-style: dashed; background: var(--d-sheet-2); }
+html[data-theme="drafting"] .render-error { border: 1px solid var(--danger); border-inline-start-width: 4px; }
+html[data-theme="drafting"] .toolbar .sep { background: var(--d-hairline); }
+html[data-theme="drafting"] .swatch { border-radius: 0; block-size: 0.28rem; inline-size: 1.05rem; }
+html[data-theme="drafting"] label.inline { font-size: 0.9375rem; }
+html[data-theme="drafting"] .dial-layers polygon.dial-layer-cut { fill: var(--dial-plate-fill); }
+
+/* ---------- Time bar and readouts ---------- */
+html[data-theme="drafting"] .time-date { font-family: var(--d-mono); font-size: 0.9375rem; }
+html[data-theme="drafting"] .readout > div { border-inline-start: 2px solid var(--d-cyan); background: var(--d-sheet-2); padding-block: 0.25rem; padding-inline: 0.55rem; }
+html[data-theme="drafting"] .readout dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+html[data-theme="drafting"] .readout dd { font-family: var(--d-mono); font-weight: 600; font-size: 0.9375rem; color: var(--d-graphite); }
+
+/* ---------- Instruments, tables, solver ---------- */
+html[data-theme="drafting"] .data-table,
+html[data-theme="drafting"] .lib-table { font-family: var(--d-mono); background: #fff; }
+html[data-theme="drafting"] .data-table th,
+html[data-theme="drafting"] .data-table td,
+html[data-theme="drafting"] .lib-table th,
+html[data-theme="drafting"] .lib-table td { border-color: var(--d-hairline); }
+html[data-theme="drafting"] .data-table thead th,
+html[data-theme="drafting"] .lib-table thead th {
+  background: var(--d-sheet-2); font-family: var(--font-body); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--d-navy-deep); border-block-end: 2px solid var(--d-navy);
+}
+html[data-theme="drafting"] .data-table tbody tr:nth-child(even) td { background: #f6f9fd; }
+html[data-theme="drafting"] .data-table caption { font-family: var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8125rem; color: var(--d-navy-deep); }
+html[data-theme="drafting"] .stake-summary dd { font-family: var(--d-mono); }
+html[data-theme="drafting"] .stake-summary { border-block: 1px solid var(--d-hairline); padding-block: 0.3rem; }
+html[data-theme="drafting"] .stage-title { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9375rem; color: var(--d-navy-deep); }
+html[data-theme="drafting"] .solver-diagram { border: 1px solid var(--d-hairline); background: #fff; background-image: linear-gradient(var(--d-grid-minor) 1px, transparent 1px), linear-gradient(90deg, var(--d-grid-minor) 1px, transparent 1px); background-size: 16px 16px; padding: 0.3rem; }
+html[data-theme="drafting"] .explain summary { color: var(--d-navy-deep); }
+html[data-theme="drafting"] .gallery li { border-color: var(--d-hairline); border-radius: 0; background: #fff; border-block-start: 3px solid var(--d-navy); }
+html[data-theme="drafting"] .topview { border: 1px solid var(--d-hairline); background: #fff; }
+
+/* ---------- Notices, warnings, errors: coloured rule at the start edge ---------- */
+html[data-theme="drafting"] .notice { border-block-end: 1px solid var(--d-rule); border-inline-start: 5px solid transparent; }
+html[data-theme="drafting"] .notice.error { border-inline-start-color: var(--danger); }
+html[data-theme="drafting"] .notice.info { border-inline-start-color: var(--d-navy); }
+html[data-theme="drafting"] .scale-statement {
+  border-radius: 0; border: 1px solid var(--warn-line); border-inline-start-width: 5px;
+  background-image: repeating-linear-gradient(135deg, rgba(122, 90, 0, 0.07) 0 6px, transparent 6px 12px);
+}
+html[data-theme="drafting"] .field-error { border-inline-start: 3px solid var(--danger); padding-inline-start: 0.4rem; }
+html[data-theme="drafting"] .status-ok { color: var(--ok); }
+
+/* ---------- Dialogs ---------- */
+html[data-theme="drafting"] .dialog { border: 1px solid var(--d-navy); border-block-start: 4px solid var(--d-navy); box-shadow: 6px 6px 0 rgba(15, 59, 130, 0.2); }
+html[data-theme="drafting"] .dialog-head { border-block-end: 1px solid var(--d-hairline); padding-block-end: 0.4rem; }
+
+/* ---------- Footer: title-block strip ---------- */
+html[data-theme="drafting"] .app-footer {
+  margin-inline: 1rem; margin-block-end: 1rem; padding: 0.5rem 0.7rem; border: 1px solid var(--d-hairline); border-block-start: 2px solid var(--d-navy);
+  background: rgba(255, 255, 255, 0.7); font-size: 0.875rem; color: var(--d-graphite-2);
+}
+@media (max-width: 880px) {
+  html[data-theme="drafting"] .app-header { padding-block: 0.45rem 0.7rem; }
+  html[data-theme="drafting"] .brand-mark { inline-size: 32px; block-size: 32px; }
+  html[data-theme="drafting"] .brand h1 { font-size: 1.05rem; letter-spacing: 0.18em; }
+  html[data-theme="drafting"] .brand { column-gap: 0.5rem; }
+  html[data-theme="drafting"] .app-footer { margin-inline: 0.6rem; }
+  html[data-theme="drafting"] .controls,
+  html[data-theme="drafting"] .timebar { box-shadow: none; }
+  html[data-theme="drafting"] .canvas { box-shadow: none; }
+  html[data-theme="drafting"] .tablist [role='tab'] { padding-inline: 0.6rem; }
+}
+@media (max-width: 480px) {
+  html[data-theme="drafting"] .brand h1 { letter-spacing: 0.12em; }
+}
+
+/* The plate fill is opaque on the cut polygon. In the instrument previews that polygon is drawn after the hour lines, so it blends with multiply inside an isolated svg: lines drawn earlier stay visible and the plate colour is unchanged elsewhere. */
+html[data-theme="drafting"] .canvas svg { isolation: isolate; }
+html[data-theme="drafting"] .dial-layers polygon.dial-layer-cut { mix-blend-mode: multiply; }

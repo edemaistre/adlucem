@@ -21,6 +21,11 @@ export const en = {
   'lang.label': 'Language',
   'lang.en': 'English',
   'lang.fr': 'Français',
+  'theme.label': 'Look',
+  'theme.default': 'Default',
+  'theme.drafting': 'Drafting',
+  'theme.stone': 'Stone',
+  'theme.studio': 'Studio',
 
   'notice.restoreFailed': 'The saved document could not be read and was set aside. A new document was started.',
   'notice.shareFailed': 'The shared link could not be opened. It may have been cut off when it was copied. Ask for the link again, or open a saved .gnomon.json file from Documents.',

@@ -64,6 +64,7 @@ describe('catalogue', () => {
       ['numerals.', ['arabic', 'roman']],
       ['anchor.', ['start', 'middle', 'end']],
       ['lang.', ['en', 'fr']],
+      ['theme.', ['default', 'drafting', 'stone', 'studio']],
       ['expert.tab.', ['place', 'plane', 'outline', 'caster', 'time', 'lines', 'layout', 'exports']],
       ['guided.step.', ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export']],
       ['guided.intro.', ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export']],
