@@ -24,9 +24,9 @@ afterEach(() => {
   setLocale('en', false);
 });
 
-/** New dial, Save and Share lose their text under a width breakpoint (shell.css): the name must then still come from aria-label. */
+/** Share loses their text under a width breakpoint (shell.css): the name must then still come from aria-label. */
 describe('top bar buttons that collapse to an icon on narrow windows', () => {
-  for (const [lang, names] of [['en', { 'new-dial': 'New dial', 'save-dial': 'Save', share: 'Share' }], ['fr', { 'new-dial': 'Nouveau', 'save-dial': 'Enregistrer', share: 'Partager' }]] as const) {
+  for (const [lang, names] of [['en', { share: 'Share' }], ['fr', { share: 'Partager' }]] as const) {
     it(`keeps an accessible name and a hideable text span (${lang})`, () => {
       setLocale(lang, false);
       const store = new AppStore(createDocument({ preset: 'horizontal', place: { name: 'Lyon', latitudeDeg: 45.76, longitudeDeg: 4.84, elevationM: 200, timeZone: 'Europe/Paris' }, epochYear: 2026 }));

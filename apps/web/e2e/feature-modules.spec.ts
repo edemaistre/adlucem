@@ -75,7 +75,7 @@ test.describe('feature modules inside the shell', () => {
 
   test('module strings follow the language switch', async ({ page }) => {
     await fresh(page);
-    await page.getByTestId('locale').selectOption('fr');
+    await page.getByTestId('account-menu').click(); await page.getByTestId('locale-fr').click(); await page.keyboard.press('Escape');
     await page.getByTestId('view-watch').click();
     await expect(page.getByText(/Équation du temps|Equation du temps/).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /Pourquoi/ })).toBeVisible();
@@ -83,7 +83,7 @@ test.describe('feature modules inside the shell', () => {
 
   test('about and data dialog lists the libraries and the clean-room statement', async ({ page }) => {
     await fresh(page);
-    await page.getByTestId('document-menu').click();
+    await page.getByTestId('account-menu').click();
     await page.getByTestId('open-about').click();
     const dlg = page.getByRole('dialog');
     await expect(dlg.getByRole('heading', { name: 'About and data' })).toBeVisible();
@@ -94,7 +94,7 @@ test.describe('feature modules inside the shell', () => {
     await page.screenshot({ path: '../../docs/screenshots/web-about-and-data.png' });
     await page.keyboard.press('Escape');
     await expect(dlg).toBeHidden();
-    await expect(page.getByTestId('document-menu')).toBeFocused();
+    await expect(page.getByTestId('account-menu')).toBeFocused();
     expect((await docOf(page)).schema).toBe('gnomon.dial');
   });
 });

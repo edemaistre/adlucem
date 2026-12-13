@@ -91,7 +91,7 @@ test.describe('save, open, share, gallery, new', () => {
     expect(n).toBeGreaterThanOrEqual(10);
     const enTitles = await items.locator('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
     await page.keyboard.press('Escape');
-    await page.getByTestId('locale').selectOption('fr');
+    await page.getByTestId('account-menu').click(); await page.getByTestId('locale-fr').click(); await page.keyboard.press('Escape');
     await openDocs(page);
     const frTitles = await page.getByTestId('gallery').getByRole('listitem').locator('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
     expect(frTitles).toHaveLength(n);
@@ -101,21 +101,23 @@ test.describe('save, open, share, gallery, new', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
     await page.getByTestId('undo').click();
     await expect(page.getByTestId('redo')).toBeEnabled();
-    await page.getByTestId('locale').selectOption('en');
+    await page.getByTestId('account-menu').click(); await page.getByTestId('locale-en').click(); await page.keyboard.press('Escape');
     await page.getByTestId('redo').click();
     await expect(page.getByTestId('dial').locator('polyline').first()).toBeVisible();
   });
 
-  test('new dial from a preset keeps the place and the previous dial returns with undo', async ({ page }) => {
+  test('new dial from a preset starts from the default place and the previous dial returns with undo', async ({ page }) => {
     await fresh(page);
     await expert(page);
     await page.getByLabel('Latitude', { exact: true }).fill('-33.9');
     const before = await docOf(page);
-    await openDocs(page);
-    await page.getByLabel('Preset', { exact: true }).selectOption('polar');
-    await page.getByTestId('new-from-preset').click();
+    await page.getByTestId('document-menu').click();
+    await page.getByTestId('menu-new').click();
+    await page.getByTestId('new-type-polar').click();
+    await page.getByTestId('new-start').click();
+    await expect(page.getByRole('dialog')).toBeHidden();
     const d = await docOf(page);
-    expect(d.place).toEqual(before.place);
+    expect(d.place).not.toEqual(before.place);
     expect(d.plane).not.toEqual(before.plane);
     await page.getByTestId('undo').click();
     expect(await docOf(page)).toEqual(before);

@@ -14,19 +14,21 @@ test.describe('i18n', () => {
   test('French, persisted choice, html lang and the dial text follow', async ({ page }) => {
     const errs = collectErrors(page);
     await fresh(page);
-    await page.getByTestId('locale').selectOption('fr');
+    await page.getByTestId('account-menu').click(); await page.getByTestId('locale-fr').click(); await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.getByTestId('mode-expert')).toHaveText('Expert');
     await expect(page.getByTestId('document-menu')).toBeVisible();
     await page.getByTestId('document-menu').click();
-    await expect(page.getByRole('menuitem', { name: 'Enregistrer ou ouvrir…' })).toBeVisible();
+    await expect(page.getByTestId('open-documents')).toHaveText('Enregistrer ou ouvrir…');
     await page.keyboard.press('Escape');
     await expect(page.getByText('Latitude', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Heure civile', { exact: false }).first()).toBeAttached().catch(() => undefined);
     await page.reload();
     await page.getByTestId('dial').waitFor();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-    await expect(page.getByTestId('locale')).toHaveValue('fr');
+    await page.getByTestId('account-menu').click();
+    await expect(page.getByTestId('locale-fr')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
     await page.screenshot({ path: '../../docs/screenshots/web-french-guided.png' });
     expect(errs).toEqual([]);
   });
@@ -34,7 +36,9 @@ test.describe('i18n', () => {
   test('pseudo-locale en-XA expands every string and nothing is cut off at the sides', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await fresh(page);
-    await expect(page.getByTestId('locale').locator('option')).toHaveCount(2);
+    await page.getByTestId('account-menu').click();
+    await expect(page.locator('[data-testid^="locale-"]')).toHaveCount(2);
+    await page.keyboard.press('Escape');
     // the pseudo-locale is a test aid and is not offered in the language menu
     await page.evaluate(() => (window as unknown as { __adlucem: { setLocale(l: string, persist?: boolean): void } }).__adlucem.setLocale('en-XA', false));
     await expect(page.getByTestId('mode-expert')).toContainText('[');
@@ -152,8 +156,8 @@ test.describe('accessibility', () => {
     ['expert lines tab', async (p: Page) => { await expert(p); await p.getByTestId('rail-lines').click(); }],
     ['export dialog', async (p: Page) => { await expert(p); await p.getByTestId('open-export').click(); }],
     ['documents dialog', async (p: Page) => { await p.getByTestId('document-menu').click(); await p.getByTestId('open-documents').click(); }],
-    ['about dialog', async (p: Page) => { await p.getByTestId('document-menu').click(); await p.getByTestId('open-about').click(); }],
-    ['french guided preview', async (p: Page) => { await p.getByTestId('locale').selectOption('fr'); await p.getByTestId('step-preview').click(); }],
+    ['about dialog', async (p: Page) => { await p.getByTestId('account-menu').click(); await p.getByTestId('open-about').click(); }],
+    ['french guided preview', async (p: Page) => { await p.getByTestId('account-menu').click(); await p.getByTestId('locale-fr').click(); await p.keyboard.press('Escape'); await p.getByTestId('step-preview').click(); }],
     ['night shadow state', async (p: Page) => { await scrubTo(p, Date.UTC(2026, 5, 21, 23, 30, 0)); }],
   ] as const) {
     test(`axe: no serious or critical issue on ${name}`, async ({ page }) => {

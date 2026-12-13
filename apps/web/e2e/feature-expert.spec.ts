@@ -134,25 +134,28 @@ test.describe('state, expert panel and place input', () => {
     await none.close();
   });
 
-  test('wall orientation helper: bearing, declination and reclination stay consistent', async ({ page }) => {
+  test('wall orientation helper: one direction field at a time, bearing and declination stay consistent', async ({ page }) => {
     await fresh(page);
     await expert(page);
     await page.getByTestId('rail-plane').click();
+    await page.getByTestId('orient-method-declination').click();
     await field(page, 'Wall declination (from south, west positive)').fill('30');
     let d = await docOf(page);
     expect(d.plane.normalAzimuthDeg).toBe(210);
-    await expect(field(page, 'Compass bearing of the wall normal')).toHaveValue('210');
-    await field(page, 'Reclination (from the vertical)').fill('20');
+    await field(page, 'Tilt from the horizontal').fill('70');
     d = await docOf(page);
     expect(d.plane.tiltDeg).toBe(70);
-    await expect(field(page, 'Tilt from the horizontal')).toHaveValue('70');
+    await page.getByTestId('orient-method-bearing').click();
+    await expect(field(page, 'Compass bearing of the wall normal')).toHaveValue('210');
     await field(page, 'Compass bearing of the wall normal').fill('90');
+    await page.getByTestId('orient-method-declination').click();
     await expect(field(page, 'Wall declination (from south, west positive)')).toHaveValue('-90');
     await expect(page.locator('svg.topview')).toBeVisible();
     // southern hemisphere uses the other rule
     await page.getByTestId('rail-place').click();
     await field(page, 'Latitude').fill('34 S');
     await page.getByTestId('rail-plane').click();
+    await page.getByTestId('orient-method-declination').click();
     await expect(field(page, 'Wall declination (from north, east positive)')).toHaveValue('90');
   });
 

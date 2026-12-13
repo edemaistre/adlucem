@@ -30,7 +30,9 @@ test('J5 the whole flow in French, start screen to PDF', async ({ page }, info) 
 
   // start screen
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect(page.getByTestId('locale')).toHaveValue('fr');
+  await page.getByTestId('account-menu').click();
+  await expect(page.getByTestId('locale-fr')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(T('fr', 'app.title'));
   await expect(page.getByTestId('mode-guided')).toHaveText(T('fr', 'mode.guided'));
   await expect(page.getByTestId('mode-expert')).toHaveText(T('fr', 'mode.expert'));
@@ -83,7 +85,7 @@ test('J5 the whole flow in French, start screen to PDF', async ({ page }, info) 
   await page.getByTestId('open-documents').click();
   counted += await frenchOnly(page, 'documents dialog', leaks);
   await page.keyboard.press('Escape');
-  await page.getByTestId('document-menu').click();
+  await page.getByTestId('account-menu').click();
   await page.getByTestId('open-about').click();
   counted += await frenchOnly(page, 'about dialog', leaks);
   await page.keyboard.press('Escape');

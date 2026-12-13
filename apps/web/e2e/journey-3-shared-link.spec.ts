@@ -57,6 +57,7 @@ test('J3 a shared link reproduces an identical Drawing IR and identical exports'
   await page.getByLabel('Place name', { exact: true }).fill('Marseille');
   await page.getByTestId('step-next').click();
   await page.getByTestId('preset-verticalDeclining').check();
+  await page.getByTestId('orient-method-declination').click();
   await page.locator('input[id^="decl-"]').fill('-18');
   await page.getByTestId('step-size').click();
   await page.locator('[data-path="meta.title"]').fill('Shared dial journey');

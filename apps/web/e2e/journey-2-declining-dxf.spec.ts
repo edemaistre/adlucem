@@ -20,6 +20,7 @@ test('J2 declining wall dial with analemmas and daylight-saving numerals to DXF'
   await page.getByTestId('step-next').click();
   await page.getByTestId('preset-verticalDeclining').check();
   // the wall declination field of the orientation panel (from the south, west positive)
+  await page.getByTestId('orient-method-declination').click();
   await page.locator('input[id^="decl-"]').fill('25');
   await page.getByTestId('step-lines').click();
   await expect(page.getByTestId('step-title')).toContainText('Which lines should the dial carry?');

@@ -242,7 +242,7 @@ test.describe('Find my wall orientation', () => {
 
   test('French: the tab, the explanation and the result are in French', async ({ page }) => {
     await fresh(page);
-    await page.getByTestId('locale').selectOption('fr');
+    await page.getByTestId('account-menu').click(); await page.getByTestId('locale-fr').click(); await page.keyboard.press('Escape');
     await expert(page);
     await page.getByTestId('rail-solver').click();
     await expect(page.getByText('Que mesurer')).toBeVisible();
@@ -280,7 +280,7 @@ test.describe('instruments: accessibility and pseudo-locale', () => {
     await page.getByTestId('solver-run').click();
     await page.getByTestId('solver-results').waitFor();
     await scan(page, 'solver results');
-    await page.getByTestId('locale').selectOption('fr');
+    await page.getByTestId('account-menu').click(); await page.getByTestId('locale-fr').click(); await page.keyboard.press('Escape');
     await scan(page, 'solver results fr');
   });
   test('pseudo-locale: the instruments panel does not overflow its column', async ({ page }) => {

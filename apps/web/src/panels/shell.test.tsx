@@ -98,21 +98,36 @@ describe('the panel', () => {
 });
 
 describe('the top bar', () => {
-  it('has the document menu (current dial, new, save, documents, delete, about, erase), icon buttons with names, one primary button', () => {
+  it('has the dial menu (current dial and its actions, My dials, new, files, delete), icon buttons with names, one primary button', () => {
     const store = mount(<TopBar />);
     act(() => store.setUi({ mode: 'expert' }));
     const docBtn = host.querySelector('[data-testid=document-menu]') as HTMLButtonElement;
-    expect(docBtn.getAttribute('aria-haspopup')).toBe('menu');
+    expect(docBtn.getAttribute('aria-haspopup')).toBe('dialog');
     expect(docBtn.textContent).toContain('Lyon');
     act(() => docBtn.click());
-    const items = [...host.querySelectorAll('[role=menuitem]')];
-    expect(items.map((i) => i.getAttribute('data-testid'))).toEqual(['menu-current', 'menu-rename', 'menu-new', 'menu-save', 'open-documents', 'menu-delete', 'open-about', 'menu-erase']);
-    act(() => (items[4] as HTMLButtonElement).click());
+    const panel = host.querySelector('[role=dialog]')!;
+    expect(panel.getAttribute('aria-label')).toBe('Document menu');
+    for (const id of ['menu-current', 'menu-rename', 'menu-duplicate', 'menu-export', 'menu-share', 'menu-new', 'open-documents', 'menu-delete']) expect(panel.querySelector(`[data-testid=${id}]`), id).not.toBeNull();
+    expect(panel.textContent).toContain('Saved automatically in this browser');
+    expect(panel.textContent).toContain('My dials');
+    act(() => (panel.querySelector('[data-testid=open-documents]') as HTMLButtonElement).click());
     expect(store.getUi().dialog).toBe('documents');
-    expect(host.querySelector('[role=menu]')).toBeNull();
+    expect(host.querySelector('[role=dialog]')).toBeNull();
     expect(host.querySelector('[data-testid=undo]')!.getAttribute('aria-label')).toBe('Undo');
     expect(host.querySelector('[data-testid=redo]')!.getAttribute('aria-label')).toBe('Redo');
     expect(host.querySelectorAll('.gn-btn--primary')).toHaveLength(1);
+  });
+  it('the account menu (top right) holds language, theme, data and erase, and says there is no sign-in', () => {
+    const store = mount(<TopBar />);
+    const btn = host.querySelector('[data-testid=account-menu]') as HTMLButtonElement;
+    expect(btn.getAttribute('aria-label')).toBe('Settings and data');
+    act(() => btn.click());
+    const panel = host.querySelector('[role=dialog]')!;
+    expect(panel.textContent).toContain('Local profile');
+    expect(panel.textContent).toContain('No account needed');
+    for (const id of ['locale-en', 'locale-fr', 'theme-light', 'theme-dark', 'theme-system', 'account-files', 'open-about', 'menu-erase']) expect(panel.querySelector(`[data-testid=${id}]`), id).not.toBeNull();
+    act(() => (panel.querySelector('[data-testid=menu-erase]') as HTMLButtonElement).click());
+    expect(store.getUi().dialog).toBe('erase');
   });
   it('Export is primary in Expert, secondary in Guided', () => {
     const store = mount(<TopBar />);
@@ -125,12 +140,12 @@ describe('the top bar', () => {
     act(() => store.setUi({ step: 6 }));
     expect(exp().className).not.toContain('gn-btn--primary');
   });
-  it('the theme menu offers Light, Dark and System as radios', () => {
+  it('the theme setting offers Light, Dark and System, one on', () => {
     mount(<TopBar />);
-    act(() => (host.querySelector('[data-testid=theme]') as HTMLButtonElement).click());
-    const radios = [...host.querySelectorAll('[role=menuitemradio]')];
-    expect(radios.map((r) => r.textContent)).toEqual(['Light', 'Dark', 'System']);
-    expect(radios.filter((r) => r.getAttribute('aria-checked') === 'true')).toHaveLength(1);
+    act(() => (host.querySelector('[data-testid=account-menu]') as HTMLButtonElement).click());
+    const opts = ['light', 'dark', 'system'].map((c) => host.querySelector(`[data-testid=theme-${c}]`) as HTMLButtonElement);
+    expect(opts.map((o) => o.textContent)).toEqual(['Light', 'Dark', 'System']);
+    expect(opts.filter((o) => o.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
   });
   it('the Export button opens the export dialog (shared state read by App)', () => {
     function Probe() {
