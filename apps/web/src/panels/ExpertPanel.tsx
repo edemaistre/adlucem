@@ -9,6 +9,7 @@ import { addFrame, outlineSize, setCasterKind, setOutlineKind, wallAnglesOf } fr
 import { fmtNum } from '../state/format.ts';
 import { formatCoordinate } from '../state/parsers.ts';
 import { useDoc, useDocValue, useExportDialog, useRenderNow, useStore, useUi } from '../state/hooks.tsx';
+import { DialTypePicker } from './DialTypePicker.tsx';
 import { OrientationPanel } from './OrientationPanel.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
 
@@ -439,7 +440,12 @@ export function ExpertPanel() {
       </div>
       <div className="gn-panel__body" role="region" aria-labelledby="panel-title" tabIndex={-1}>
         {tab === 'place' ? <PlacePanel /> : null}
-        {tab === 'plane' ? <OrientationPanel /> : null}
+        {tab === 'plane' ? (
+          <>
+            <DialTypePicker compact />
+            <OrientationPanel />
+          </>
+        ) : null}
         {tab === 'outline' ? <OutlineTab /> : null}
         {tab === 'caster' ? <CasterTab /> : null}
         {tab === 'time' ? <TimeTab /> : null}

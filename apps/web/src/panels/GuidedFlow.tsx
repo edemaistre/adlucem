@@ -1,19 +1,19 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { PRESET_IDS, PRESET_LABELS, type PresetId } from '@adlucem/document';
+import { type PresetId } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Icon } from '../components/icons.tsx';
 import { CheckField, NumberField, SelectField, TextField } from '../components/fields.tsx';
 import { intlTag, useLocale, useT, type TFunction } from '../i18n/index.ts';
-import { applyPreset, setCasterKind, setOutlineKind } from '../state/actions.ts';
+import { setCasterKind, setOutlineKind } from '../state/actions.ts';
 import { useDoc, useDocValue, useRenderNow, useShadow, useStore, useTime, useUi } from '../state/hooks.tsx';
 import { fmtNum } from '../state/format.ts';
 import { formatClock } from '../state/parsers.ts';
 import { isoDateInZone, secondsOfDay } from '../state/time.ts';
 import { ExportsPanel } from './ExportsPanel.tsx';
+import { DialTypePicker } from './DialTypePicker.tsx';
 import { OrientationPanel } from './OrientationPanel.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
 import { TimeBar } from './TimeBar.tsx';
-import { DialTypeArt } from '../components/DialTypeArt.tsx';
 import { ViewTabs } from './ViewTabs.tsx';
 
 export const GUIDED_STEPS = ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export'] as const;
@@ -39,30 +39,10 @@ function rich(t: TFunction, key: string, vars: Record<string, string | number>, 
 }
 
 function WallStep() {
-  const t = useT();
-  const locale = useLocale();
-  const store = useStore();
   const ui = useUi();
-  const lang = locale === 'fr' ? 'fr' : 'en';
   return (
     <div className="gn-stack">
-      <fieldset className="gn-guided__fieldset">
-        <legend className="gn-over">{t('guided.wall.choose')}</legend>
-        <div className="gn-guided__presets">
-          {PRESET_IDS.map((p) => (
-            <div className="gn-guided__preset" key={p}>
-              <input type="radio" name="preset" id={`preset-${p}`} checked={ui.presetId === p} onChange={() => applyPreset(store, p)} data-testid={`preset-${p}`} />
-              <label htmlFor={`preset-${p}`} className="gn-choice">
-                <DialTypeArt preset={p} width={84} />
-                <span className="gn-guided__preset-text">
-                  <span className="gn-guided__preset-title">{PRESET_LABELS[p][lang]}</span>
-                  <span className="gn-hint">{t(`preset.help.${p}`)}</span>
-                </span>
-              </label>
-            </div>
-          ))}
-        </div>
-      </fieldset>
+      <DialTypePicker />
       {ui.presetId && PRESET_WITH_ANGLES.includes(ui.presetId) ? <OrientationPanel showRotation={false} /> : null}
     </div>
   );

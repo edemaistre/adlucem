@@ -3,6 +3,7 @@ import { removePath, type JsonValue } from '@adlucem/document';
 import { useT } from '../i18n/index.ts';
 import { useDocValue, useStore } from '../state/hooks.tsx';
 import { formatFieldNumber, parseNumber } from '../state/parsers.ts';
+import { HelpToggle, useHelp } from './HelpToggle.tsx';
 import { Checkbox, NumberInput, SelectInput, Switch, TextArea, TextInput, describedBy } from './controls.tsx';
 
 /** Kernel error text without the "command rejected: <path>" prefix. */
@@ -23,16 +24,20 @@ interface FieldShellProps {
 }
 
 export function FieldShell({ id, label, unit, error, help, children, after }: FieldShellProps) {
+  const tip = useHelp();
   return (
     <div className={`gn-field${error ? ' has-error' : ''}`}>
-      <label htmlFor={id} className="gn-label">
-        {label}
-        {unit ? <span className="gn-mono"> ({unit})</span> : null}
-      </label>
+      <div className="gn-helprow">
+        <label htmlFor={id} className="gn-label">
+          {label}
+          {unit ? <span className="gn-mono"> ({unit})</span> : null}
+        </label>
+        {help ? <HelpToggle open={tip.open} onToggle={tip.toggle} helpId={`${id}-help`} name={label} /> : null}
+      </div>
       <div className="gn-control">{children}</div>
       {after}
       {help ? (
-        <p className="gn-hint" id={`${id}-help`}>
+        <p className="gn-hint gn-hint--tip" id={`${id}-help`} hidden={!tip.open}>
           {help}
         </p>
       ) : null}

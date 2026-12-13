@@ -5,6 +5,7 @@ import { ToastProvider } from './components/Toast.tsx';
 import { useT } from './i18n/index.ts';
 import { DeleteDialog, EraseDialog, NewDialog, RenameDialog } from './panels/NewAndEraseDialogs.tsx';
 import { AboutDialog } from './panels/AboutDialog.tsx';
+import { WelcomeDialog, shouldShowWelcome } from './panels/WelcomeDialog.tsx';
 import { DocumentsPanel } from './panels/DocumentsPanel.tsx';
 import { ExpertPanel, ExpertRail } from './panels/ExpertPanel.tsx';
 import { ExportsPanel } from './panels/ExportsPanel.tsx';
@@ -54,6 +55,10 @@ function Shell() {
   const [drawer, setDrawer] = useState(false);
   useClock();
   useUndoShortcuts();
+  // First visit: the introduction opens once (not for a shared link, an automated browser or the test URL).
+  useEffect(() => {
+    if (shouldShowWelcome()) store.setUi({ dialog: 'welcome' });
+  }, [store]);
   const expert = ui.mode === 'expert';
   const stage = expert && (ui.expertTab === 'instruments' || ui.expertTab === 'solver') ? ui.expertTab : null;
   // Below 1100 px the panel is a drawer over the drawing: the rail opens it, Escape or the scrim closes it. It is always shown above 1100 px (CSS).
@@ -109,6 +114,7 @@ function Shell() {
       <DeleteDialog open={ui.dialog === 'delete'} onClose={() => store.setUi({ dialog: null })} />
       <EraseDialog open={ui.dialog === 'erase'} onClose={() => store.setUi({ dialog: null })} />
       <AboutDialog open={ui.dialog === 'about'} onClose={() => store.setUi({ dialog: null })} />
+      <WelcomeDialog open={ui.dialog === 'welcome'} onClose={() => store.setUi({ dialog: null })} />
       <Dialog open={ui.dialog === 'documents'} onClose={() => store.setUi({ dialog: null })} title={t('docs.title')} wide>
         <DocumentsPanel onDone={() => store.setUi({ dialog: null })} />
       </Dialog>

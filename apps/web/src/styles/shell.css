@@ -267,3 +267,41 @@ button.gn-avatar:focus-visible { outline: 2px solid var(--focus); outline-offset
 .gn-account__head { flex-direction: row; align-items: center; gap: 12px; }
 .gn-seg--full { display: flex; inline-size: 100%; }
 .gn-seg--full > button { flex: 1 1 0; justify-content: center; }
+
+/* The discreet (?) beside a setting, and the explanation it shows. */
+.gn-helprow { display: flex; align-items: center; gap: 6px; min-inline-size: 0; }
+.gn-helprow > .gn-label { margin: 0; }
+.gn-helprow--check { justify-content: space-between; }
+.gn-helpbtn { position: relative; flex: none; inline-size: 16px; block-size: 16px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink-3); font-size: 10.5px; font-weight: 700; line-height: 1; transition: color var(--dur), border-color var(--dur), background-color var(--dur); }
+.gn-helpbtn::after { content: ''; position: absolute; inset: -8px; }
+.gn-helpbtn:hover { color: var(--sky); border-color: var(--sky); }
+.gn-helpbtn[aria-expanded="true"] { color: var(--sky); border-color: var(--sky); background: var(--sky-soft); }
+.gn-helpbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gn-helpbtn--static { vertical-align: middle; margin-inline-end: 8px; }
+.gn-hint--tip { padding: 8px 10px; border-radius: var(--r-1); background: var(--sky-soft); color: var(--ink-2); }
+.gn-hint--tip[hidden] { display: none; }
+.gn-check-field > .gn-hint--tip { margin-inline-start: 26px; }
+.gn-check-field:has(.gn-switch) > .gn-hint--tip { margin-inline-start: 42px; padding-inline-start: 10px; }
+.gn-check-field > .gn-hint { padding-inline-start: 0; }
+
+/* Introduction on a first visit. */
+.gn-welcome { display: flex; flex-direction: column; gap: 14px; min-block-size: 330px; }
+.gn-welcome__dots { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.gn-welcome__dots li { inline-size: 22px; block-size: 4px; border-radius: 999px; background: var(--line-strong); }
+.gn-welcome__dots li.is-done { background: var(--sky); opacity: .45; }
+.gn-welcome__dots li.is-on { background: var(--sky); }
+.gn-welcome section { display: flex; flex-direction: column; gap: 12px; }
+.gn-welcome__art { align-self: center; inline-size: 190px; }
+.gn-welcome__art--logo { inline-size: auto; padding: 10px; }
+.gn-welcome__h { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.gn-welcome__lead { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.gn-welcome__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gn-welcome__list li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; }
+.gn-welcome__list svg { flex: none; margin-block-start: 2px; color: var(--ok); }
+.gn-welcome__modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gn-welcome__mode { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-2); font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.gn-welcome__mode > svg { color: var(--sky); }
+.gn-welcome__mode > strong { font-size: 14px; color: var(--ink); }
+.gn-welcome__tip { margin: 0; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 520px) { .gn-welcome__modes { grid-template-columns: 1fr; } }
+.gn-welcome__badge { align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--sky-soft); color: var(--sky); font-size: 11px; font-style: normal; font-weight: 600; }

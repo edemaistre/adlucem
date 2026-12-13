@@ -106,8 +106,11 @@ describe('fields', () => {
     expect(sw).toContain('role="switch"');
     expect(sw).toContain('class="gn-switch"');
     const cb = html(<Checkbox id="cb" label="Show" hint="Help" />);
-    expect(cb).toMatch(/<\/label><p class="gn-hint" id="cb-help">Help<\/p>/);
+    // the explanation stays in the page outside the label (it is the field's description), hidden until the (?) is pressed
+    expect(cb).toMatch(/<\/label>[\s\S]*<p class="gn-hint gn-hint--tip" id="cb-help" hidden="">Help<\/p>/);
     expect(cb).toContain('aria-describedby="cb-help"');
+    expect(cb).toContain('aria-controls="cb-help"');
+    expect(cb).toContain('aria-expanded="false"');
   });
 });
 

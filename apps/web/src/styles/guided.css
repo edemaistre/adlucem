@@ -116,3 +116,7 @@
 
 /* Spacing is carried by the gap of the stacks; the margin of the legacy bridge would double it. */
 .gn-guided :where(.gn-field, .gn-check-field), .gn-orient :where(.gn-field, .gn-check-field) { margin-block-end: 0; }
+/* Expert Wall tab: the same type choice as a two-column grid, titles only. */
+.gn-guided__presets--compact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gn-guided__presets--compact .gn-choice { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.gn-guided__presets--compact .gn-guided__preset-text > .gn-hint { display: none; }

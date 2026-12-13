@@ -69,6 +69,10 @@ export function AccountMenu() {
               <Icon name="export" size={16} />
               {t('menu.saveDial')}
             </button>
+            <button type="button" className="gn-pop__item" onClick={() => { close(); store.setUi({ dialog: 'welcome' }); }} data-testid="account-welcome">
+              <Icon name="compass" size={16} />
+              {t('account.welcome')}
+            </button>
             <button type="button" className="gn-pop__item" onClick={() => { close(); store.setUi({ dialog: 'about' }); }} data-testid="open-about">
               <Icon name="info" size={16} />
               {t('about.open')}

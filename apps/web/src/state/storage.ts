@@ -60,6 +60,8 @@ export const DOC_BACKUP_KEY = 'adlucem.doc.v1.rejected';
 export const UI_KEY = 'adlucem.ui.v1';
 /** Screen theme choice: light, dark or system. Names written by the retired looks are ignored when read (any value other than those three is). */
 export const THEME_KEY = 'adlucem.theme';
+/** Set once the introduction has been seen (or skipped): it is not offered again on its own. */
+export const WELCOME_KEY = 'adlucem.welcome.v1';
 
 /** Keys used before the rename of the software from Gnomon to AdLucem. They are read when the new key is missing, and never written. */
 export const LEGACY_DOC_KEY = 'gnomon.doc.v1';

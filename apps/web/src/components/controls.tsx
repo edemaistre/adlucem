@@ -6,6 +6,7 @@
  * the border alone never carries the error), read-only, focus-within (the label turns to ink), indeterminate (native checkbox, sets .indeterminate).
  */
 import { useEffect, useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { HelpToggle, useHelp } from './HelpToggle.tsx';
 import { Icon } from './icons.tsx';
 
 const cx = (...c: (string | false | null | undefined)[]): string => c.filter(Boolean).join(' ');
@@ -25,18 +26,26 @@ export interface FieldProps {
 
 /** Label above, control, hint and error below. The ids of the hint and of the error are `${id}-help` and `${id}-err`: wire them with describedBy(). */
 export function Field({ id, label, hint, error, aside, className, children }: FieldProps) {
+  const tip = useHelp();
+  const name = typeof label === 'string' ? label : undefined;
+  const labelEl = (
+    <span className="gn-helprow">
+      <label htmlFor={id} className="gn-label">{label}</label>
+      {hint ? <HelpToggle open={tip.open} onToggle={tip.toggle} helpId={`${id}-help`} name={name} /> : null}
+    </span>
+  );
   return (
     <div className={cx('gn-field', className)}>
       {aside ? (
         <div className="gn-labelrow">
-          <label htmlFor={id} className="gn-label">{label}</label>
+          {labelEl}
           {aside}
         </div>
       ) : (
-        <label htmlFor={id} className="gn-label">{label}</label>
+        labelEl
       )}
       {children}
-      {hint ? <p className="gn-hint" id={`${id}-help`}>{hint}</p> : null}
+      {hint ? <p className="gn-hint gn-hint--tip" id={`${id}-help`} hidden={!tip.open}>{hint}</p> : null}
       {error ? <p className="gn-error" id={`${id}-err`} role="alert">{error}</p> : null}
     </div>
   );
@@ -100,13 +109,17 @@ function ChoiceBase({ kind, label, hint, indeterminate, className, id: idProp, .
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = Boolean(indeterminate);
   }, [indeterminate]);
+  const tip = useHelp();
   return (
     <div className="gn-check-field">
-      <label className={cx('gn-check', className)} htmlFor={id}>
-        <input ref={ref} id={id} type="checkbox" role={kind === 'switch' ? 'switch' : undefined} className={kind === 'switch' ? 'gn-switch' : undefined} aria-describedby={hint ? `${id}-help` : undefined} {...rest} />
-        <span>{label}</span>
-      </label>
-      {hint ? <p className="gn-hint" id={`${id}-help`}>{hint}</p> : null}
+      <div className="gn-helprow gn-helprow--check">
+        <label className={cx('gn-check', className)} htmlFor={id}>
+          <input ref={ref} id={id} type="checkbox" role={kind === 'switch' ? 'switch' : undefined} className={kind === 'switch' ? 'gn-switch' : undefined} aria-describedby={hint ? `${id}-help` : undefined} {...rest} />
+          <span>{label}</span>
+        </label>
+        {hint ? <HelpToggle open={tip.open} onToggle={tip.toggle} helpId={`${id}-help`} name={typeof label === 'string' ? label : undefined} /> : null}
+      </div>
+      {hint ? <p className="gn-hint gn-hint--tip" id={`${id}-help`} hidden={!tip.open}>{hint}</p> : null}
     </div>
   );
 }
