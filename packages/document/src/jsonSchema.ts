@@ -141,12 +141,17 @@ export function buildJsonSchema(): Schema {
         ],
       },
       lines: obj({
-        hours: enabledObj({
-          firstHour: num(LIMITS.hour.min, LIMITS.hour.max),
-          lastHour: num(LIMITS.hour.min, LIMITS.hour.max),
-          stepMinutes: { enum: [...LIMITS.stepMinutes] },
-          longitudeCorrected: bool(),
-        }),
+        hours: obj(
+          {
+            enabled: bool(),
+            firstHour: num(LIMITS.hour.min, LIMITS.hour.max),
+            lastHour: num(LIMITS.hour.min, LIMITS.hour.max),
+            stepMinutes: { enum: [...LIMITS.stepMinutes] },
+            longitudeCorrected: bool(),
+            hideOutsideSolstices: bool(),
+          },
+          ['hideOutsideSolstices'],
+        ),
         declination: enabledObj({ sets: { type: 'array', items: ref('declinationSet'), maxItems: LIMITS.maxListLength } }),
         analemmas: enabledObj({ hours: hourList, branches: en(ANALEMMA_BRANCHES) }),
         babylonian: enabledObj(),

@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { PRESET_IDS, PRESET_LABELS, type PresetId } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
-import { Icon, type IconName } from '../components/icons.tsx';
+import { Icon } from '../components/icons.tsx';
 import { CheckField, NumberField, SelectField, TextField } from '../components/fields.tsx';
 import { intlTag, useLocale, useT, type TFunction } from '../i18n/index.ts';
 import { applyPreset, setCasterKind, setOutlineKind } from '../state/actions.ts';
@@ -13,22 +13,13 @@ import { ExportsPanel } from './ExportsPanel.tsx';
 import { OrientationPanel } from './OrientationPanel.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
 import { TimeBar } from './TimeBar.tsx';
+import { DialTypeArt } from '../components/DialTypeArt.tsx';
 import { ViewTabs } from './ViewTabs.tsx';
 
 export const GUIDED_STEPS = ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export'] as const;
 export type GuidedStep = (typeof GUIDED_STEPS)[number];
 
 const PRESET_WITH_ANGLES: readonly PresetId[] = ['verticalDeclining', 'inclinedDeclining'];
-const PRESET_ICON: Record<PresetId, IconName> = {
-  horizontal: 'floor',
-  verticalDirect: 'wall',
-  verticalDeclining: 'compass',
-  inclinedDeclining: 'tilt',
-  polar: 'north',
-  equatorial: 'lines',
-  meridian: 'clock',
-};
-
 /**
  * A translated sentence in which some variables are measured values: they come out in a gn-mono span.
  * The markers survive the interpolation of `t`, then the text is cut on them. The visible text is unchanged.
@@ -62,7 +53,7 @@ function WallStep() {
             <div className="gn-guided__preset" key={p}>
               <input type="radio" name="preset" id={`preset-${p}`} checked={ui.presetId === p} onChange={() => applyPreset(store, p)} data-testid={`preset-${p}`} />
               <label htmlFor={`preset-${p}`} className="gn-choice">
-                <Icon name={PRESET_ICON[p]} size={22} />
+                <DialTypeArt preset={p} width={84} />
                 <span className="gn-guided__preset-text">
                   <span className="gn-guided__preset-title">{PRESET_LABELS[p][lang]}</span>
                   <span className="gn-hint">{t(`preset.help.${p}`)}</span>
@@ -121,6 +112,7 @@ function LinesStep() {
           options={[60, 30, 20, 15, 10, 5].map((m) => ({ value: String(m), label: t('lines.stepOption', { minutes: m }) }))}
           onChange={(s) => store.set('lines.hours.stepMinutes', Number(s))}
         />
+        <CheckField path="lines.hours.hideOutsideSolstices" label={t('f.lines.hours.hideOutsideSolstices')} help={t('help.lines.hours.hideOutsideSolstices')} />
       </section>
       <section className="gn-guided__group">
         <CheckField path="lines.declination.enabled" label={t('f.lines.declination.enabled')} help={t('help.guided.declination')} />
@@ -214,19 +206,19 @@ function GapCard() {
   const onWatch = ui.view === 'watch';
   return (
     <section className="gn-card gn-guided__gap" aria-label={t('guided.gap.card')} data-testid="gap-card">
-      {sh ? (
-        <p className="gn-guided__sentence" data-testid="gap-sentence">
-          {sh.sunlit ? rich(t, 'guided.gap.reading', { watch, dial: formatClock(sh.apparentTimeHours) }, ['watch', 'dial'], 'dial') : rich(t, 'guided.gap.dark', { watch }, ['watch'])}
-        </p>
-      ) : null}
-      <div className="gn-guided__gapfoot">
+      <div className="gn-guided__gaptext">
+        {sh ? (
+          <p className="gn-guided__sentence" data-testid="gap-sentence">
+            {sh.sunlit ? rich(t, 'guided.gap.reading', { watch, dial: formatClock(sh.apparentTimeHours) }, ['watch', 'dial'], 'dial') : rich(t, 'guided.gap.dark', { watch }, ['watch'])}
+          </p>
+        ) : null}
         <span className="gn-hint">
           {fmtDate}, {zone}
         </span>
-        <Button sm onClick={() => store.setUi({ view: onWatch ? '2d' : 'watch' })} data-testid="why-gap">
-          {onWatch ? t('guided.gap.back') : t('guided.gap.why')}
-        </Button>
       </div>
+      <Button sm onClick={() => store.setUi({ view: onWatch ? '2d' : 'watch' })} data-testid="why-gap">
+        {onWatch ? t('guided.gap.back') : t('guided.gap.why')}
+      </Button>
     </section>
   );
 }

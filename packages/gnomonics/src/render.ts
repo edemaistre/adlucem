@@ -5,8 +5,8 @@
 import type { DialDocument, OutlineSpec, DeclinationSet } from '@adlucem/document';
 import type { TimeZoneProvider } from '@adlucem/astro';
 import { clipPolyline, pointInRegion, regionBounds, sampleCurve, type ClipRegion, type DrawingIR, type Entity, type Layer, type Pt, type Provenance, type Style } from '@adlucem/drawing';
-import { buildContext, dateSun, defaultTimeZoneProvider, guardedTimeZone, type DialContext } from './context.ts';
-import { declinationSampler, generalHourLine, generalHourLines, litHourAngles, nodusShadowAzAlt, sunsetHourAngle, type HourGeom } from './general.ts';
+import { buildContext, dateSun, defaultTimeZoneProvider, guardedTimeZone, solsticeBand, type DialContext } from './context.ts';
+import { clipHourToSolsticeBand, declinationSampler, generalHourLine, generalHourLines, litHourAngles, nodusShadowAzAlt, sunsetHourAngle, type HourGeom } from './general.ts';
 import { rowAt, siderealAt, siderealRows, yearTable, zodiacDeclinations, DOY_DEC21, DOY_JUN21, type DateRow } from './tables.ts';
 import { D2R, R2D, norm2, type V2 } from './vec.ts';
 
@@ -90,6 +90,9 @@ export const NUMERAL_WIDTH_PER_CHAR = 0.6;
 export const NUMERAL_MIN_FRACTION = 0.6;
 export const NUMERAL_GAP_FRACTION = 0.15;
 const NUMERAL_BORDER_STROKE_MM = 0.3;
+/** Option "hide outside the solstice lines": clear gap between the cut end of an hour line and its numeral box, and how far out (in numeral heights) the search goes. */
+const NUMERAL_BEYOND_GAP_FRACTION = 0.35;
+const NUMERAL_BEYOND_SEARCH_FRACTION = 3;
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 function hhmm(t: number): string {
@@ -162,6 +165,8 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
 
   // ---- hour lines of apparent time (style edge on polar-style dials), optionally shifted by the longitude difference
   const longShift = lines.hours.longitudeCorrected && zoneMeridianDeg !== null ? lonDeg - zoneMeridianDeg : 0;
+  const hideOutside = lines.hours.hideOutsideSolstices === true;
+  const solBand = hideOutside ? solsticeBand(doc.time.epochYear, doc.time.leapCycleMean) : null;
   if (lines.hours.enabled && lines.hours.stepMinutes >= 1) {
     const step = lines.hours.stepMinutes / 60;
     const count = Math.min(2000, Math.round((lines.hours.lastHour - lines.hours.firstHour) / step));
@@ -174,18 +179,28 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
       const half = Math.abs(t * 2 - Math.round(t * 2)) < 1e-9;
       const label = `${hhmm(t)} ${longShift !== 0 ? 'longitude-corrected ' : ''}apparent solar time${clockLabels ? `, civil clock ${hhmm(clockHourOf(t))}` : ''}`;
       let firstKept: Pt[][] | null = null;
+      let firstCut: [V2, V2] | null = null;
       for (const [k, rl] of lines2.entries()) {
         const prov: Provenance = {
           kind: 'hour', family: 'hour', label: rl.edge !== 0 && lines2.length > 1 ? `${label} (${rl.edge > 0 ? 'plus' : 'minus'} reading edge)` : label,
           hourAngleDeg: hDeg, hours: t, timeBasis: 'apparent', reads,
           ...(rl.edge !== 0 ? { readingEdge: rl.edge > 0 ? ('plus' as const) : ('minus' as const) } : {}),
         };
-        const kept = em.polylines('hours', k === 0 ? `hour-${hhmm(t)}` : `hour-${hhmm(t)}-b`, prov, [hourGeomPoints(rl.geom, bounds)], { strokeMm: whole ? 0.35 : half ? 0.25 : 0.15, tone: whole ? 'ink' : 'muted' });
-        if (k === 0) firstKept = kept;
+        // Option: keep only the part between the solstice declination curves. A line that cannot be cut (never lit inside the band) stays whole.
+        const cut = hideOutside ? clipHourToSolsticeBand(ctx, hDeg * D2R, rl.geom, rl.edge, solBand!) : null;
+        const geom: HourGeom = cut ?? rl.geom;
+        const kept = em.polylines('hours', k === 0 ? `hour-${hhmm(t)}` : `hour-${hhmm(t)}-b`, prov, [hourGeomPoints(geom, bounds)], { strokeMm: whole ? 0.35 : half ? 0.25 : 0.15, tone: whole ? 'ink' : 'muted' });
+        if (k === 0) {
+          firstKept = kept;
+          if (cut && cut.kind === 'segment') firstCut = [cut.a, cut.b];
+        }
       }
       if (whole && firstKept && firstKept.length > 0) {
         const lh = clockHourOf(t);
-        candidates.push({ hours: t, labelHours: lh, text: numeralText(lh, doc.layout.numerals.style, doc.layout.numerals.fold12 === true), end: farthestEnd(firstKept, ctx.caster.centre ?? ctx.caster.foot) });
+        const end = farthestEnd(firstKept, ctx.caster.centre ?? ctx.caster.foot);
+        // The outer end is a solstice end (not the plate edge or a far lit limit): the numeral then stands just beyond it.
+        const beyond = end !== null && firstCut !== null && firstCut.some((q) => Math.hypot(q[0] - end.p[0], q[1] - end.p[1]) < 1e-6);
+        candidates.push({ hours: t, labelHours: lh, text: numeralText(lh, doc.layout.numerals.style, doc.layout.numerals.fold12 === true), end, beyond });
       }
     }
   }
@@ -304,7 +319,9 @@ export function renderDetailed(doc: DialDocument, opts: RenderOptions = {}): Ren
   const anchors: NumeralAnchor[] = [];
   if (doc.layout.numerals.enabled) {
     const margin = (doc.layout.border.enabled ? doc.layout.border.offsetMm : 0) + NUMERAL_BORDER_STROKE_MM;
-    anchors.push(...placeNumerals(candidates, region, margin, doc.layout.numerals.heightMm, warnings));
+    // Numerals beyond a cut hour line keep clear of the solstice curves that are drawn.
+    const solsticeCurves = hideOutside ? em.entities.filter((e): e is Extract<Entity, { type: 'polyline' }> => e.type === 'polyline' && e.id.startsWith('decl-solstice')).map((e) => e.points) : [];
+    anchors.push(...placeNumerals(candidates, region, margin, doc.layout.numerals.heightMm, warnings, solsticeCurves));
     for (const a of anchors) {
       em.entities.push({
         id: em.uid(`numeral-${hhmm(a.hours)}`), type: 'text', layer: 'text',
@@ -375,6 +392,8 @@ interface NumeralCandidate {
   text: string;
   /** End of the kept hour line farthest from the centre, and the next point along the line. */
   end: { p: Pt; q: Pt; len: number } | null;
+  /** True when the end is the end of an hour line cut at a solstice curve: the numeral is tried just beyond it first. */
+  beyond?: boolean;
 }
 
 /** Largest shift (hours) of the zone's clock from its standard time in the year, sampled mid-month. */
@@ -438,13 +457,36 @@ function boxInside(b: Box, region: ClipRegion): boolean {
   return pts.every((p) => pointInRegion(p, region, 0));
 }
 
+/** True when the polyline passes through the box grown by `pad` on every side (Liang-Barsky clip of each segment). */
+function polylineHitsBox(pts: Pt[], b: Box, pad: number): boolean {
+  const x0 = b[0] - pad, y0 = b[1] - pad, x1 = b[2] + pad, y1 = b[3] + pad;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i]!, c = pts[i + 1]!;
+    const dx = c[0] - a[0], dy = c[1] - a[1];
+    let t0 = 0, t1 = 1;
+    const p = [-dx, dx, -dy, dy];
+    const q = [a[0] - x0, x1 - a[0], a[1] - y0, y1 - a[1]];
+    let hit = true;
+    for (let k = 0; k < 4 && hit; k++) {
+      if (p[k] === 0) { if (q[k]! < 0) hit = false; }
+      else {
+        const r = q[k]! / p[k]!;
+        if (p[k]! < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r);
+        if (t0 > t1) hit = false;
+      }
+    }
+    if (hit) return true;
+  }
+  return false;
+}
+
 const boxesOverlap = (a: Box, b: Box, gap: number): boolean => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap;
 
 /**
  * Place the numerals (rule at NUMERAL_WIDTH_PER_CHAR): inside the outline, not overlapping each other, one common height. Returns the
  * anchors of the numerals that fit and adds a warning for each one dropped.
  */
-function placeNumerals(cands: NumeralCandidate[], region: ClipRegion, margin: number, heightMm: number, warnings: string[]): NumeralAnchor[] {
+function placeNumerals(cands: NumeralCandidate[], region: ClipRegion, margin: number, heightMm: number, warnings: string[], obstacles: Pt[][] = []): NumeralAnchor[] {
   const inner = insetRegion(region, margin);
   const usable = cands.filter((c) => c.end !== null);
   if (!inner || usable.length === 0) {
@@ -460,6 +502,27 @@ function placeNumerals(cands: NumeralCandidate[], region: ClipRegion, margin: nu
       const e = c.end!;
       const dir = norm2([e.q[0] - e.p[0], e.q[1] - e.p[1]]);
       let found: V2 | null = null;
+      if (c.beyond) {
+        // Hour line cut at a solstice curve: stand just beyond its outer end, clear of the line and of the drawn solstice curves.
+        // Positions go outward from the end (t) and a little sideways (s); the nearest one that fits wins, the straight one first.
+        const out: V2 = [-dir[0], -dir[1]];
+        const side: V2 = [-out[1], out[0]];
+        const gapMm = NUMERAL_BEYOND_GAP_FRACTION * h;
+        const spots: { t: number; s: number }[] = [];
+        for (let t = 0; t <= NUMERAL_BEYOND_SEARCH_FRACTION * h + 1e-9; t += 0.2 * h) for (let k = -4; k <= 4; k++) spots.push({ t, s: k * 0.2 * h });
+        spots.sort((u, v) => Math.hypot(u.t, u.s) - Math.hypot(v.t, v.s) || Math.abs(u.s) - Math.abs(v.s) || u.s - v.s);
+        for (const sp of spots) {
+          const pos: V2 = [e.p[0] + out[0] * sp.t + side[0] * sp.s, e.p[1] + out[1] * sp.t + side[1] * sp.s];
+          const box = numeralBox(pos, c.text.length, h);
+          // The end of the line must stay outside the box grown by the gap.
+          if (e.p[0] > box[0] - gapMm && e.p[0] < box[2] + gapMm && e.p[1] > box[1] - gapMm && e.p[1] < box[3] + gapMm) continue;
+          if (boxInside(box, inner) && !boxes.some((b) => boxesOverlap(box, b, gap)) && !obstacles.some((o) => polylineHitsBox(o, box, gapMm / 2))) {
+            found = pos;
+            boxes.push(box);
+            break;
+          }
+        }
+      }
       for (let t = 0; t <= e.len + 1e-9 && !found; t += 0.2 * h) {
         const pos: V2 = [e.p[0] + dir[0] * t, e.p[1] + dir[1] * t];
         const box = numeralBox(pos, c.text.length, h);

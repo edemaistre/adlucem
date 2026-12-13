@@ -34,6 +34,7 @@ function full(kind: 'rect' | 'circle' | 'ellipse' | 'polygon', caster: 'polarSty
     caster === 'polarStyle' ? { kind: caster, footMm: [0, 0], standOffMm: 5, nodusAlongStyleMm: 90, lengthMm: 120, thicknessMm: 2 }
     : caster === 'perpendicular' ? { kind: caster, footMm: [0, 0], heightMm: 50 }
     : { kind: caster, positionMm: [0, 0, 40] };
+  d.lines.hours.hideOutsideSolstices = true;
   d.lines.declination.sets = ['solstices', { kind: 'date', month: 5, day: 5 }];
   d.lines.analemmas.hours = [11, 12];
   d.lines.azimuth.valuesDeg = [90];

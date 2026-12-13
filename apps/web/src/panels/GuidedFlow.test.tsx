@@ -98,16 +98,23 @@ describe('guided layout', () => {
 });
 
 describe('orientation panel', () => {
-  it('shows the compass, the result in gn-mono and both conventions; the method cards reorder them', () => {
-    mount(<OrientationPanel />, 'verticalDeclining');
+  it('shows the compass and the result, and asks each value once: direction by the chosen convention, one tilt', () => {
+    mount(<OrientationPanel showRotation={false} />, 'verticalDeclining');
     expect(host.querySelector('svg.topview')).not.toBeNull();
     expect(host.querySelectorAll('.gn-readout .gn-mono, .gn-readout').length).toBeGreaterThan(2);
-    expect(host.querySelector('input[id^="decl-"]')).not.toBeNull();
     expect(host.querySelector('[data-testid=open-solver]')!.textContent).toBe('Find my wall orientation');
-    const first = (): string => host.querySelector('.gn-orient input[type=text]')!.id;
-    const a = first();
+    const pathsOf = (): string[] => [...host.querySelectorAll('.gn-orient input[type=text]')].map((i) => i.id.split('-')[0]!);
+    // Compass bearing by default: one direction field and one tilt field, no second convention and no reclination field.
+    expect(host.querySelectorAll('.gn-orient input[type=text]')).toHaveLength(2);
+    expect(host.querySelector('input[id^="decl-"]')).toBeNull();
+    expect(host.querySelector('input[id^="recl-"]')).toBeNull();
+    const before = pathsOf();
     act(() => (host.querySelector('[data-testid=orient-method-declination]') as HTMLButtonElement).click());
-    expect(first()).not.toBe(a);
+    // Declination method: the declination field replaces the bearing field, still two fields in all.
+    expect(host.querySelectorAll('.gn-orient input[type=text]')).toHaveLength(2);
+    expect(host.querySelector('input[id^="decl-"]')).not.toBeNull();
+    expect(host.querySelector('input[id^="recl-"]')).toBeNull();
+    expect(pathsOf()).not.toEqual(before);
   });
 });
 

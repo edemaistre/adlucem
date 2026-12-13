@@ -8,11 +8,23 @@
 .gn-guided__steps-title { padding: 0 10px 10px; }
 .gn-guided__steplist { list-style: none; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
 .gn-guided__form { grid-area: form; display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; padding: 36px 36px 24px; background: var(--surface); border-inline-end: 1px solid var(--line); overflow-y: auto; }
-.gn-guided__preview { grid-area: preview; display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-inline-size: 0; min-block-size: 0; padding: 12px 0 0; background: var(--canvas); overflow-y: auto; }
+.gn-guided__preview { grid-area: preview; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-inline-size: 0; min-block-size: 0; padding: 0; background: var(--canvas); overflow-y: auto; }
 .gn-guided__stage { flex: 1 1 0; min-inline-size: 0; min-block-size: 280px; display: flex; flex-direction: column; }
-.gn-guided__gap { margin-inline: 24px; }
+/* The preview spends its height on the dial: the view has no bottom padding and the why card is one row (sentence and date on the left, the button on the right). */
+.gn-guided__preview .gn-stage__view { padding-block-end: 0; }
+.gn-guided__preview .dial-stage { padding-block: 0; }
+.gn-guided__preview .dial-layers-row { padding-block: 6px 6px; }
+.gn-guided__preview > .gn-timebar { padding-block: 8px 6px; }
+.gn-guided__preview .gn-readouts { margin-block-start: 6px; padding-block-start: 6px; }
+.gn-guided__preview .gn-readouts > .gn-readout { padding-inline: 8px; }
+.gn-guided__gap { margin-inline: 20px; }
 .gn-guided__preview > .gn-timebar { margin-block-start: auto; }
-.gn-guided__gap { inline-size: min(100%, 560px); display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.gn-guided__gap { flex: none; inline-size: auto; display: flex; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; }
+.gn-guided__gaptext { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; flex: 1 1 18rem; }
+.gn-guided__gaptext > p { margin: 0; }
+
+/* With the three columns the dial takes the height that is left, down to 200 px, instead of keeping 320 px and scrolling inside the view. */
+@media (min-width: 1100px) { .gn-guided__preview .dial-stage { min-block-size: 200px; } }
 
 /* ---------- Form column ---------- */
 .gn-guided__head { display: flex; flex-direction: column; gap: 8px; }
@@ -39,9 +51,10 @@
 .gn-guided__presets { display: flex; flex-direction: column; gap: 8px; }
 .gn-guided__preset { position: relative; }
 .gn-guided__preset > input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-.gn-guided__preset > .gn-choice { flex-direction: row; align-items: flex-start; inline-size: 100%; gap: 12px; padding: 12px 14px; text-align: start; }
+.gn-guided__preset > .gn-choice { flex-direction: row; align-items: center; inline-size: 100%; gap: 12px; padding: 12px 14px; text-align: start; }
 .gn-guided__preset:hover > .gn-choice { border-color: var(--ink-3); }
-.gn-guided__preset > input:checked + .gn-choice { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.gn-guided__preset > input:checked + .gn-choice { border-color: var(--sky); box-shadow: inset 0 0 0 1px var(--sky); background: var(--sky-soft); color: var(--ink); }
+.gn-guided__preset .gn-typeart { flex: none; inline-size: 84px; }
 .gn-guided__preset > input:focus-visible + .gn-choice { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gn-guided__preset-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
 .gn-guided__preset-title { font-size: 13px; font-weight: 500; color: var(--ink); }
@@ -55,7 +68,6 @@
 .gn-guided__track { position: absolute; inset-inline: 0; inset-block-start: 8px; block-size: 4px; border-radius: 2px; background: var(--line-strong); }
 .gn-guided__band { position: absolute; inset-block-start: 8px; block-size: 4px; border-radius: 2px; background: var(--sun); opacity: .45; }
 .gn-guided__day > .gn-range { position: absolute; inset-inline-start: 0; inset-block-start: 0; }
-.gn-guided__gapfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
 /* ---------- Narrow windows ---------- */
 @media (max-width: 1099px) {
@@ -71,7 +83,8 @@
   .gn-guided { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'steps' 'form' 'preview'; grid-template-rows: max-content max-content max-content; block-size: auto; }
   .gn-guided__form { padding: 24px 16px 20px; border-inline-end: 0; overflow-y: visible; }
   .gn-guided__preview { padding: 20px 16px; justify-content: flex-start; overflow-y: visible; }
-  .gn-guided__stage, .gn-guided__gap { inline-size: 100%; }
+  .gn-guided__stage { inline-size: 100%; }
+  .gn-guided__gap { margin-inline: 0; }
 }
 
 /* ---------- Orientation panel ---------- */

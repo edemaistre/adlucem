@@ -74,7 +74,7 @@ export const arbDocument: fc.Arbitrary<DialDocument> = fc
       },
       { requiredKeys: ['basis', 'daylightSaving', 'epochYear', 'leapCycleMean'] },
     ),
-    hours: fc.record({ enabled: bool, range: hourPair, stepMinutes: fc.constantFrom(...LIMITS.stepMinutes), longitudeCorrected: bool }),
+    hours: fc.record({ enabled: bool, range: hourPair, stepMinutes: fc.constantFrom(...LIMITS.stepMinutes), longitudeCorrected: bool, hide: fc.option(bool, { nil: undefined }) }),
     declination: fc.record({ enabled: bool, sets: fc.array(declinationSet, { maxLength: 5 }) }),
     analemmas: fc.record({ enabled: bool, hours: fc.array(finite(0, 24), { maxLength: 8 }), branches: fc.constantFrom('full' as const, 'halfYear' as const) }),
     flags: fc.record({ babylonian: bool, italian: bool, unequal: bool, sidereal: bool, horizon: bool, noonMark: bool }),
@@ -100,7 +100,7 @@ export const arbDocument: fc.Arbitrary<DialDocument> = fc
       caster: r.caster,
       time: r.time,
       lines: {
-        hours: { enabled: r.hours.enabled, firstHour: r.hours.range[0], lastHour: r.hours.range[1], stepMinutes: r.hours.stepMinutes, longitudeCorrected: r.hours.longitudeCorrected },
+        hours: { enabled: r.hours.enabled, firstHour: r.hours.range[0], lastHour: r.hours.range[1], stepMinutes: r.hours.stepMinutes, longitudeCorrected: r.hours.longitudeCorrected, ...(r.hours.hide === undefined ? {} : { hideOutsideSolstices: r.hours.hide }) },
         declination: r.declination,
         analemmas: r.analemmas,
         babylonian: { enabled: r.flags.babylonian },

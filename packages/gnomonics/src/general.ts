@@ -92,12 +92,12 @@ export function litHourAngles(ctx: DialContext, dec: number): Interval[] {
 }
 
 /**
- * Range of t = tan(declination) in [-tmax, tmax] for which the Sun is lit at hour angle H, or null.
+ * Range of t = tan(declination) in [tLo, tHi] for which the Sun is lit at hour angle H, or null.
  * Both conditions are linear in t (cos(dec) > 0), so the lit set is an interval.
  */
-export function litTanDeclination(ctx: DialContext, H: number, tmax: number): [number, number] | null {
-  let lo = -tmax;
-  let hi = tmax;
+export function litTanDeclinationBand(ctx: DialContext, H: number, tLo: number, tHi: number): [number, number] | null {
+  let lo = tLo;
+  let hi = tHi;
   const cut = (c: number, d: number): boolean => {
     // c t + d > 0
     if (Math.abs(c) < 1e-15) return d > 0;
@@ -110,6 +110,11 @@ export function litTanDeclination(ctx: DialContext, H: number, tmax: number): [n
   if (!cut(ctx.nDotA, nS0 - LIT_EPS)) return null;
   if (!cut(ctx.sinLat, ctx.cosLat * Math.cos(H))) return null;
   return hi > lo ? [lo, hi] : null;
+}
+
+/** Range of t = tan(declination) in [-tmax, tmax] for which the Sun is lit at hour angle H, or null (see litTanDeclinationBand). */
+export function litTanDeclination(ctx: DialContext, H: number, tmax: number): [number, number] | null {
+  return litTanDeclinationBand(ctx, H, -tmax, tmax);
 }
 
 // ---------------------------------------------------------------- hour lines
@@ -232,6 +237,57 @@ export function generalHourLines(ctx: DialContext, H: number): ReadingLine[] {
     if (g) out.push({ geom: g, edge: side });
   }
   return out;
+}
+
+// ---------------------------------------------------------------- hour lines clipped to the solstice band
+
+/** Declinations (radians) of the two solstice lines: decMin the lower (winter in the north), decMax the upper. Same values as the solstice declination lines. */
+export interface SolsticeBand {
+  decMin: number;
+  decMax: number;
+}
+
+/**
+ * Hour line of hour angle H cut to the solstice band (option `lines.hours.hideOutsideSolstices`, docs/DECISIONS.md 2026-12-13).
+ *
+ * The nodus shadow P(H, dec) moves along the hour line as the declination varies (conventions.md section 7), so the part of the line
+ * between the two solstice declination curves is the segment from P(H, decMin) to P(H, decMax), restricted to the declinations at which
+ * the Sun is above the horizon and the face is lit. An end of that range fixed by the lit condition is a limit, not a position (the shadow
+ * is at infinity there): it is moved a little inside, as in hourLineAtSide, and its end lies far outside any plate.
+ *
+ * `geom` and `side` are the hour line being cut and its reading edge (generalHourLines). On a polar style the nodus lies on the central
+ * style line, so the shadow of the edge point is P shifted by the edge offset (`side` x t / 2 x w); the ends are then projected on the
+ * original ray or line, which keeps the result collinear with it to rounding (and exactly on the ray from the dial centre for the CSV
+ * angle table). Returns null when the line is not lit for any declination of the band, or the cut is shorter than 1e-6 mm: the caller keeps
+ * the line as it is.
+ */
+export function clipHourToSolsticeBand(ctx: DialContext, H: number, geom: HourGeom, side: number, band: SolsticeBand): HourGeom | null {
+  const tLo = Math.tan(band.decMin);
+  const tHi = Math.tan(band.decMax);
+  const r = litTanDeclinationBand(ctx, H, tLo, tHi);
+  if (!r) return null;
+  const nudge = Math.min(1e-6, 0.25 * (r[1] - r[0]));
+  const lo = r[0] > tLo + 1e-12 ? r[0] + nudge : r[0];
+  const hi = r[1] < tHi - 1e-12 ? r[1] - nudge : r[1];
+  const a0 = nodusShadow(ctx, Math.atan(lo), H);
+  const b0 = nodusShadow(ctx, Math.atan(hi), H);
+  if (!a0 || !b0) return null;
+  const c = ctx.caster;
+  const w = side !== 0 && c.kind === 'polarStyle' ? styleSideVector(ctx) : null;
+  const off: V2 = w ? [w[0] * side * (c.thicknessMm / 2), w[1] * side * (c.thicknessMm / 2)] : [0, 0];
+  let a: V2 = [a0[0] + off[0], a0[1] + off[1]];
+  let b: V2 = [b0[0] + off[0], b0[1] + off[1]];
+  if (geom.kind !== 'segment') {
+    const o = geom.kind === 'ray' ? geom.origin : geom.point;
+    const onLine = (p: V2): V2 => {
+      const t = (p[0] - o[0]) * geom.dir[0] + (p[1] - o[1]) * geom.dir[1];
+      return [o[0] + t * geom.dir[0], o[1] + t * geom.dir[1]];
+    };
+    a = onLine(a);
+    b = onLine(b);
+  }
+  if (!Number.isFinite(a[0] + a[1] + b[0] + b[1]) || Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6) return null;
+  return { kind: 'segment', a, b };
 }
 
 // ---------------------------------------------------------------- curves

@@ -122,4 +122,10 @@ export const enShell: Record<string, string> = {
   'delete.done': 'Done',
   'view.3dReload': 'This often happens when the page was open during an update. Reloading keeps your dial.',
   'view.3dReloadButton': 'Reload the page',
+  // hour lines stopped at the solstice curves
+  'f.lines.hours.hideOutsideSolstices': 'Hide hour lines outside the solstice lines',
+  'help.lines.hours.hideOutsideSolstices': 'Each hour line stops at the summer and winter solstice curves, even when those curves are not drawn.',
+  'menu.rename': 'Rename this dial…',
+  'rename.title': 'Rename the dial',
+  'rename.done': 'Done',
 };

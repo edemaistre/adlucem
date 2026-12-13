@@ -291,6 +291,7 @@ function validateLines(c: Collector, v: unknown, path: string): void {
       c.add(join(hp, 'stepMinutes'), `must be one of ${LIMITS.stepMinutes.join(', ')}`);
     }
     checkBoolean(c, h['longitudeCorrected'], join(hp, 'longitudeCorrected'));
+    if (optional(h, 'hideOutsideSolstices')) checkBoolean(c, h['hideOutsideSolstices'], join(hp, 'hideOutsideSolstices'));
   }
 
   const dp = join(path, 'declination');

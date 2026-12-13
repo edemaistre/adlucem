@@ -19,7 +19,7 @@ test.describe('i18n', () => {
     await expect(page.getByTestId('mode-expert')).toHaveText('Expert');
     await expect(page.getByTestId('document-menu')).toBeVisible();
     await page.getByTestId('document-menu').click();
-    await expect(page.getByRole('menuitem', { name: 'Documents' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Enregistrer ou ouvrir…' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByText('Latitude', { exact: true })).toBeVisible();
     await expect(page.getByLabel('Heure civile', { exact: false }).first()).toBeAttached().catch(() => undefined);

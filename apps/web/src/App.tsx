@@ -3,7 +3,7 @@ import { InstrumentsStage, SolverStage } from './instruments/lazy.tsx';
 import { Dialog } from './components/Dialog.tsx';
 import { ToastProvider } from './components/Toast.tsx';
 import { useT } from './i18n/index.ts';
-import { DeleteDialog, EraseDialog, NewDialog } from './panels/NewAndEraseDialogs.tsx';
+import { DeleteDialog, EraseDialog, NewDialog, RenameDialog } from './panels/NewAndEraseDialogs.tsx';
 import { AboutDialog } from './panels/AboutDialog.tsx';
 import { DocumentsPanel } from './panels/DocumentsPanel.tsx';
 import { ExpertPanel, ExpertRail } from './panels/ExpertPanel.tsx';
@@ -104,6 +104,7 @@ function Shell() {
           <GuidedFlow />
         </main>
       )}
+      <RenameDialog open={ui.dialog === 'rename'} onClose={() => store.setUi({ dialog: null })} />
       <NewDialog open={ui.dialog === 'new'} onClose={() => store.setUi({ dialog: null })} />
       <DeleteDialog open={ui.dialog === 'delete'} onClose={() => store.setUi({ dialog: null })} />
       <EraseDialog open={ui.dialog === 'erase'} onClose={() => store.setUi({ dialog: null })} />

@@ -122,4 +122,10 @@ export const frShell: Record<string, string> = {
   'delete.done': 'Terminé',
   'view.3dReload': 'Cela arrive souvent quand la page est restée ouverte pendant une mise à jour. Recharger conserve votre cadran.',
   'view.3dReloadButton': 'Recharger la page',
+  // lignes horaires arrêtées aux courbes de solstice
+  'f.lines.hours.hideOutsideSolstices': 'Masquer les lignes horaires au-delà des lignes de solstice',
+  'help.lines.hours.hideOutsideSolstices': 'Chaque ligne horaire s\'arrête aux courbes des solstices d\'été et d\'hiver, même quand ces courbes ne sont pas tracées.',
+  'menu.rename': 'Renommer ce cadran…',
+  'rename.title': 'Renommer le cadran',
+  'rename.done': 'Terminé',
 };

@@ -62,7 +62,8 @@ export function TopBar() {
     else toast(t('docs.openFailed'));
   };
   const docItems: MenuItem[] = [
-    { id: 'current', label: title, icon: 'doc', detail: t('menu.current'), testId: 'menu-current', onSelect: () => undefined },
+    { id: 'current', label: title, icon: 'doc', detail: t('menu.current'), testId: 'menu-current', onSelect: () => store.setUi({ dialog: 'rename' }) },
+    { id: 'rename', label: t('menu.rename'), icon: 'doc', testId: 'menu-rename', onSelect: () => store.setUi({ dialog: 'rename' }) },
     ...kept.map((k) => ({ id: `kept-${k.id}`, label: k.name, icon: 'doc' as const, testId: `menu-kept-${k.id}`, onSelect: () => openKept(k.id) })),
     { id: 'new', label: t('menu.newDial'), icon: 'plus', testId: 'menu-new', onSelect: () => store.setUi({ dialog: 'new' }) },
     { id: 'save', label: t('menu.saveHere'), icon: 'check', testId: 'menu-save', onSelect: saveHere },
@@ -134,18 +135,18 @@ export function TopBar() {
           </select>
         </div>
         <Tooltip label={t('shell.newHint')}>
-          <Button variant="secondary" icon="plus" onClick={() => store.setUi({ dialog: 'new' })} data-testid="new-dial">
-            {t('shell.newDial')}
+          <Button variant="secondary" icon="plus" className="gn-topbar__collapse" aria-label={t('shell.newDial')} onClick={() => store.setUi({ dialog: 'new' })} data-testid="new-dial">
+            <span className="gn-topbar__label">{t('shell.newDial')}</span>
           </Button>
         </Tooltip>
         <Tooltip label={t('shell.saveHint')}>
-          <Button variant="secondary" icon="check" onClick={saveHere} data-testid="save-dial">
-            {t('shell.save')}
+          <Button variant="secondary" icon="check" className="gn-topbar__collapse" aria-label={t('shell.save')} onClick={saveHere} data-testid="save-dial">
+            <span className="gn-topbar__label">{t('shell.save')}</span>
           </Button>
         </Tooltip>
         <Tooltip label={t('shell.shareHint')}>
-          <Button variant="secondary" icon="share" onClick={share} data-testid="share">
-            {t('shell.share')}
+          <Button variant="secondary" icon="share" className="gn-topbar__collapse gn-topbar__collapse--narrow" aria-label={t('shell.share')} onClick={share} data-testid="share">
+            <span className="gn-topbar__label">{t('shell.share')}</span>
           </Button>
         </Tooltip>
         <Button variant={exportPrimary ? 'primary' : 'secondary'} icon="export" onClick={() => exportDialog.setOpen(true)} data-testid="open-export">

@@ -5,7 +5,7 @@ import { ChoiceCard, ChoiceGrid } from '../components/ChoiceCard.tsx';
 import { Readout } from '../components/Readout.tsx';
 import { NumberField } from '../components/fields.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
-import { setReclination, setWallDeclination, wallAnglesOf } from '../state/actions.ts';
+import { setWallDeclination, wallAnglesOf } from '../state/actions.ts';
 import { fmtNum } from '../state/format.ts';
 import { useDoc, useStore } from '../state/hooks.tsx';
 
@@ -59,14 +59,9 @@ export function OrientationPanel({ showRotation = true }: { showRotation?: boole
   const dir = DIRS[Math.round(bearing / 45) % 8]!;
   const flat = doc.plane.tiltDeg < 0.05;
 
-  const bearingFields = (
-    <>
-      <NumberField path="plane.normalAzimuthDeg" label={t('f.plane.normalAzimuthDeg')} unit="°" step={1} min={-360} max={360} slider={{ min: 0, max: 360, step: 1 }} help={t('help.bearing')} />
-      <NumberField path="plane.tiltDeg" label={t('f.plane.tiltDeg')} unit="°" step={1} min={0} max={180} slider={{ min: 0, max: 180, step: 1 }} help={t('help.tilt')} />
-    </>
-  );
-  const declinationFields = (
-    <>
+  const bearingField = <NumberField path="plane.normalAzimuthDeg" label={t('f.plane.normalAzimuthDeg')} unit="°" step={1} min={-360} max={360} slider={{ min: 0, max: 360, step: 1 }} help={t('help.bearing')} />;
+  const tiltField = <NumberField path="plane.tiltDeg" label={t('f.plane.tiltDeg')} unit="°" step={1} min={0} max={180} slider={{ min: 0, max: 180, step: 1 }} help={t('help.tilt')} />;
+  const declinationField = (
       <NumberField
         path="plane.normalAzimuthDeg"
         idPrefix="decl"
@@ -81,20 +76,6 @@ export function OrientationPanel({ showRotation = true }: { showRotation?: boole
         slider={{ min: -180, max: 180, step: 1 }}
         help={t(southern ? 'help.declinationSouth' : 'help.declinationNorth')}
       />
-      <NumberField
-        path="plane.tiltDeg"
-        idPrefix="recl"
-        label={t('orient.reclination')}
-        unit="°"
-        step={1}
-        value={round(wall.reclinationDeg)}
-        onCommit={(v, key) => {
-          const r = setReclination(store, v, key);
-          return r.ok ? null : r.error;
-        }}
-        help={t('help.reclination')}
-      />
-    </>
   );
 
   return (
@@ -119,6 +100,7 @@ export function OrientationPanel({ showRotation = true }: { showRotation?: boole
             <Readout label={t('guided.orient.bearing')} value={`${fmtNum(locale, bearing, 1, 0)}°`} />
             <Readout label={t('guided.orient.declination')} value={`${fmtNum(locale, wall.declinationDeg, 1, 0)}°`} />
             <Readout label={t('guided.orient.tilt')} value={`${fmtNum(locale, doc.plane.tiltDeg, 1, 0)}°`} />
+            <Readout label={t('orient.reclination')} value={`${fmtNum(locale, wall.reclinationDeg, 1, 0)}°`} />
           </div>
           <p>{flat ? t('guided.orient.flat') : t('guided.orient.facing', { dir: t(`guided.orient.dir.${dir}`) })}</p>
           <p className="gn-hint">{t(southern ? 'orient.ruleSouth' : 'orient.ruleNorth')}</p>
@@ -126,9 +108,8 @@ export function OrientationPanel({ showRotation = true }: { showRotation?: boole
       </section>
 
       <div className="gn-stack">
-        {method === 'bearing' ? bearingFields : declinationFields}
-        <span className="gn-over gn-orient__other">{t('guided.orient.equivalent')}</span>
-        {method === 'bearing' ? declinationFields : bearingFields}
+        {method === 'bearing' ? bearingField : declinationField}
+        {tiltField}
         {showRotation ? <NumberField path="plane.rotationDeg" label={t('f.plane.rotationDeg')} unit="°" step={1} min={-360} max={360} slider={{ min: -180, max: 180, step: 1 }} help={t('help.rotation')} /> : null}
       </div>
 

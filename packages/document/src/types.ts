@@ -65,6 +65,11 @@ export interface LinesSpec {
     stepMinutes: number;
     /** Shift apparent-time lines by the longitude difference to the zone meridian. */
     longitudeCorrected: boolean;
+    /**
+     * Draw each hour line (and its subdivision lines) only between the winter-solstice and summer-solstice declination curves,
+     * as on a traditional dial. Optional, absent means false. See docs/DECISIONS.md (2026-12-13, hideOutsideSolstices).
+     */
+    hideOutsideSolstices?: boolean;
   };
   declination: { enabled: boolean; sets: DeclinationSet[] };
   analemmas: { enabled: boolean; hours: number[]; branches: 'full' | 'halfYear' };

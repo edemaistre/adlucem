@@ -179,4 +179,38 @@ test.describe('state, expert panel and place input', () => {
     expect(errs).toEqual([]);
     await ctx.close();
   });
+  test('lines: hiding the hour lines outside the solstice lines is a document option that the drawing follows and a reload keeps', async ({ page }) => {
+    const errs = collectErrors(page);
+    await fresh(page);
+    await expert(page);
+    await page.getByTestId('rail-lines').click();
+    const box = page.getByLabel('Hide hour lines outside the solstice lines');
+    await expect(box).not.toBeChecked();
+    await expect(box).toBeEnabled();
+    expect((await docOf(page)).lines.hours.hideOutsideSolstices).toBeUndefined();
+    const noonLength = (): Promise<number> =>
+      page.getByTestId('dial').evaluate((svg) => {
+        const el = [...svg.querySelectorAll('polyline')].find((p) => p.getAttribute('data-eid') === 'hour-12:00')!;
+        const pts = el.getAttribute('points')!.trim().split(/\s+/).map((q) => q.split(',').map(Number) as [number, number]);
+        return Math.hypot(pts[pts.length - 1]![0] - pts[0]![0], pts[pts.length - 1]![1] - pts[0]![1]);
+      });
+    const full = await noonLength();
+    await box.check();
+    expect((await docOf(page)).lines.hours.hideOutsideSolstices).toBe(true);
+    await expect.poll(noonLength).toBeLessThan(full - 1);
+    await page.waitForTimeout(700);
+    await page.reload();
+    await page.getByTestId('dial').waitFor();
+    expect((await docOf(page)).lines.hours.hideOutsideSolstices).toBe(true);
+    await page.getByTestId('rail-lines').click();
+    await expect(box).toBeChecked();
+    await box.uncheck();
+    expect((await docOf(page)).lines.hours.hideOutsideSolstices).toBe(false);
+    await expect.poll(noonLength).toBeCloseTo(full, 6);
+    // the Guided flow offers the same check box on step 4
+    await page.getByTestId('mode-guided').click();
+    await page.getByTestId('step-lines').click();
+    await expect(page.getByLabel('Hide hour lines outside the solstice lines')).not.toBeChecked();
+    expect(errs).toEqual([]);
+  });
 });

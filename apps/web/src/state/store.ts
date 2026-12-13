@@ -35,7 +35,7 @@ export interface UiState {
   presetId: PresetId | null;
   hiddenLayers: string[];
   notice: Notice | null;
-  dialog: 'about' | 'documents' | 'new' | 'erase' | 'delete' | null;
+  dialog: 'about' | 'documents' | 'new' | 'erase' | 'delete' | 'rename' | null;
 }
 
 export interface TimeState {

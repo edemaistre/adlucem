@@ -106,8 +106,8 @@ describe('the top bar', () => {
     expect(docBtn.textContent).toContain('Lyon');
     act(() => docBtn.click());
     const items = [...host.querySelectorAll('[role=menuitem]')];
-    expect(items.map((i) => i.getAttribute('data-testid'))).toEqual(['menu-current', 'menu-new', 'menu-save', 'open-documents', 'menu-delete', 'open-about', 'menu-erase']);
-    act(() => (items[3] as HTMLButtonElement).click());
+    expect(items.map((i) => i.getAttribute('data-testid'))).toEqual(['menu-current', 'menu-rename', 'menu-new', 'menu-save', 'open-documents', 'menu-delete', 'open-about', 'menu-erase']);
+    act(() => (items[4] as HTMLButtonElement).click());
     expect(store.getUi().dialog).toBe('documents');
     expect(host.querySelector('[role=menu]')).toBeNull();
     expect(host.querySelector('[data-testid=undo]')!.getAttribute('aria-label')).toBe('Undo');

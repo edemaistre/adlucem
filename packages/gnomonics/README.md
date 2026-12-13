@@ -31,7 +31,7 @@ Why hour lines are straight for any nodus: at a fixed hour angle the Sun directi
 
 | Family | Read at | Notes |
 |---|---|---|
-| Hour lines of apparent time, with or without longitude shift (1 minute steps and up) | style edge on polar styles, nodus otherwise | ray from the dial centre, full line when the style is parallel to the plane |
+| Hour lines of apparent time, with or without longitude shift (1 minute steps and up) | style edge on polar styles, nodus otherwise | ray from the dial centre, full line when the style is parallel to the plane. With `lines.hours.hideOutsideSolstices` each line is cut to the segment between the nodus shadows at the two solstice declinations (`clipHourToSolsticeBand`, conventions.md section 7) |
 | Declination: solstices, equinoxes (declination 0), zodiac, 21st of each month, any date | nodus | adaptive sampling, exact clipping |
 | Analemmas of mean or civil time, full or half-year branches, daylight saving through a `TimeZoneProvider` | nodus | 4 day table with the solstices and the switch days |
 | Noon mark (analemma of local mean noon), noon of another place (apparent) | nodus / style edge | |

@@ -125,11 +125,9 @@ function CasterTab() {
             slider={slide}
             help="help.caster.nodusAlongStyleMm"
             onCommit={(v, coalesceKey) => {
-              const r = store.set('caster.nodusAlongStyleMm', v, { coalesceKey });
-              if (!r.ok) return friendlyKernelMessage(r.error, r.path);
-              // The tip follows the nodus while the option is on, so the two never drift apart.
-              if (tipAtNodus && v > 0) store.set('caster.lengthMm', v, { coalesceKey: `${coalesceKey}:tip` });
-              return null;
+              // The tip follows the nodus while the option is on, so the two never drift apart: one edit, one Undo step.
+              const r = tipAtNodus && v > 0 ? store.set('caster', { ...c, nodusAlongStyleMm: v, lengthMm: v } as unknown as Parameters<typeof store.set>[1], { coalesceKey }) : store.set('caster.nodusAlongStyleMm', v, { coalesceKey });
+              return r.ok ? null : friendlyKernelMessage(r.error, r.path);
             }}
           />
           <CheckField
@@ -227,6 +225,7 @@ function LinesTab() {
         </div>
         <StepSelect />
         <Check path="lines.hours.longitudeCorrected" help="help.lines.hours.longitudeCorrected" />
+        <Check path="lines.hours.hideOutsideSolstices" help="help.lines.hours.hideOutsideSolstices" />
       </Group>
       <Group title={t('lines.declination')}>
         <More>{t('help.lines.declinationGroup')}</More>

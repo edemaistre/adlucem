@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { PRESET_IDS, PRESET_LABELS, serializeDocument, type PresetId } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Callout } from '../components/Callout.tsx';
-import { Field, SelectInput } from '../components/controls.tsx';
+import { DialTypeArt } from '../components/DialTypeArt.tsx';
 import { Dialog } from '../components/Dialog.tsx';
+import { TextField } from '../components/fields.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
 import { useDoc, useStore } from '../state/hooks.tsx';
 import { slugify } from '../state/parsers.ts';
@@ -40,6 +41,7 @@ export function NewDialog({ open, onClose }: { open: boolean; onClose: () => voi
     <Dialog
       open={open}
       onClose={onClose}
+      wide
       title={t('new.title')}
       footer={
         <>
@@ -51,13 +53,14 @@ export function NewDialog({ open, onClose }: { open: boolean; onClose: () => voi
     >
       <div className="gn-docs">
         <p className="gn-body">{t('new.body', { name: title })}</p>
-        <Field id="new-dial-preset" label={t('docs.newPreset')}>
-          <SelectInput id="new-dial-preset" value={preset} onChange={(e) => setPreset(e.target.value as PresetId)}>
-            {PRESET_IDS.map((p) => (
-              <option key={p} value={p}>{PRESET_LABELS[p][lang]}</option>
-            ))}
-          </SelectInput>
-        </Field>
+        <div className="gn-typegrid" role="radiogroup" aria-label={t('docs.newPreset')}>
+          {PRESET_IDS.map((p) => (
+            <button key={p} type="button" role="radio" aria-checked={preset === p} className="gn-typecard" onClick={() => setPreset(p)} data-testid={`new-type-${p}`}>
+              <DialTypeArt preset={p} />
+              <span className="gn-typecard__label">{PRESET_LABELS[p][lang]}</span>
+            </button>
+          ))}
+        </div>
         <p className="gn-hint">{t('new.undoHint')}</p>
         {problem ? <Callout kind="error">{problem}</Callout> : null}
       </div>
@@ -153,6 +156,18 @@ export function DeleteDialog({ open, onClose }: { open: boolean; onClose: () => 
           {kept.map((k) => row(k.id, k.name, null, () => writeLibrary(storage, remove(readLibrary(storage), k.id))))}
         </ul>
       </div>
+    </Dialog>
+  );
+}
+
+/** Rename the dial on screen. The name is the title printed with the dial and used for file names. */
+export function RenameDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useT();
+  return (
+    <Dialog open={open} onClose={onClose} title={t('rename.title')} footer={<Button variant="primary" onClick={onClose} data-testid="rename-done">{t('rename.done')}</Button>}>
+      <form className="gn-docs" onSubmit={(e) => { e.preventDefault(); onClose(); }}>
+        <TextField path="meta.title" label={t('doc.name')} maxLength={200} help={t('doc.nameHint')} />
+      </form>
     </Dialog>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { collectErrors, docOf, fresh, scrubTo } from './helpers.ts';
+import { NOON_SUMMER, collectErrors, docOf, fresh, scrubTo } from './helpers.ts';
 
 test.describe('feature modules inside the shell', () => {
   test('the 3D chunk loads only when the 3D tab opens, then shows a canvas, and the dial view still works', async ({ page }) => {
@@ -22,6 +22,27 @@ test.describe('feature modules inside the shell', () => {
     await expect(page.getByTestId('dial')).toBeVisible();
     // software WebGL in headless browsers logs driver warnings of its own; anything else is a failure
     expect(errs.filter((e) => !/GPU stall|swiftshader|WebGL|GroupMarkerNotSet/i.test(e))).toEqual([]);
+  });
+
+  test('3D caption keeps its readouts and is not covered on a phone, and three.js logs nothing of its own', async ({ page }) => {
+    const errs = collectErrors(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await fresh(page);
+    await scrubTo(page, NOON_SUMMER);
+    await page.getByTestId('view-3d').click();
+    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(600);
+    // the shell hides every .gn-readouts below 720 px; the caption of the 3D view must not follow
+    await expect(page.getByTestId('view3d-readouts')).toBeVisible();
+    const covered = await page.evaluate(() => {
+      const c = document.querySelector('[data-testid=view3d-caption]') as HTMLElement;
+      const b = c.getBoundingClientRect();
+      const top = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
+      return { onTop: !!top?.closest('[data-testid=view3d-caption]'), insideStage: b.bottom <= (document.querySelector('.v3d-stage') as HTMLElement).getBoundingClientRect().bottom + 1 };
+    });
+    expect(covered).toEqual({ onTop: true, insideStage: true });
+    // software WebGL logs driver messages of its own; three.js warnings (THREE.) are ours to fix
+    expect(errs.filter((e) => /THREE\./.test(e))).toEqual([]);
   });
 
   test('3D tab falls back to a message when WebGL is not available, and exports keep working', async ({ page }) => {

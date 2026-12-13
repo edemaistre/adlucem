@@ -32,6 +32,7 @@ function webglAvailable(): boolean {
 
 function ThreeD() {
   const t = useT();
+  const ui = useUi();
   const doc = useDoc();
   const time = useTime();
   const [gl, setGl] = useState<boolean | null>(null);
@@ -51,7 +52,7 @@ function ThreeD() {
       }
     >
       <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
-        <View3D doc={doc} instantMs={time.instantMs} t={t} />
+        <View3D doc={doc} instantMs={time.instantMs} t={t} hiddenLayers={ui.hiddenLayers} />
       </Suspense>
     </Boundary>
   );

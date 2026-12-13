@@ -99,6 +99,16 @@ export function deltaMax(year: number, leapMean: boolean): number {
   return Math.max(Math.abs(dateSun(year, 6, 21, leapMean).dec), Math.abs(dateSun(year, 12, 21, leapMean).dec));
 }
 
+/**
+ * Declinations (radians) of the two solstice lines of the epoch year: exactly the values the solstice declination lines are drawn at
+ * (21 June and 21 December, same epoch year and leap-cycle handling as deltaMax). decMin <= decMax.
+ */
+export function solsticeBand(year: number, leapMean: boolean): { decMin: number; decMax: number } {
+  const jun = dateSun(year, 6, 21, leapMean).dec;
+  const dec = dateSun(year, 12, 21, leapMean).dec;
+  return { decMin: Math.min(jun, dec), decMax: Math.max(jun, dec) };
+}
+
 export function buildContext(doc: DialDocument, opts: { horizonMask?: (azimuthRad: number) => number } = {}): DialContext {
   const latRad = doc.place.latitudeDeg * D2R;
   const lonRad = doc.place.longitudeDeg * D2R;

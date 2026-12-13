@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sunRiseTransitSet } from '@adlucem/astro';
 import { Button } from '../components/Button.tsx';
+import { Chip } from '../components/Chip.tsx';
 import { Icon } from '../components/icons.tsx';
 import { RangeInput } from '../components/controls.tsx';
 import { useLocale, useT, intlTag } from '../i18n/index.ts';
@@ -179,7 +180,19 @@ export function TimeBar() {
             <div className="gn-readout"><dt>{t('time.altitude')}</dt><dd className="gn-mono">{deg(sh.sunAltitudeDeg, 1)}</dd></div>
             <div className="gn-readout"><dt>{t('time.azimuth')}</dt><dd className="gn-mono">{deg(sh.sunAzimuthDeg, 1)}</dd></div>
             <div className="gn-readout"><dt>{t('time.declination')}</dt><dd className="gn-mono">{deg(sh.declinationDeg, 2)}</dd></div>
-            <div className="gn-readout gn-readout--shadow"><dt>{t('time.shadow')}</dt><dd>{sh.sunlit ? t('time.shadowOn') : t(sh.sunAltitudeDeg <= 0 ? 'time.shadowNight' : 'time.shadowOff')}</dd></div>
+            <div className="gn-readout gn-readout--shadow" data-testid="t-shadow">
+              <dt>{t('time.shadow')}</dt>
+              <dd>
+                {sh.sunlit ? (
+                  <Chip sun>{t('time.shadowOn')}</Chip>
+                ) : (
+                  <>
+                    <Chip dot dotColour="var(--ink-3)">{t('time.shadowNone')}</Chip>
+                    <span className="gn-hint gn-readout__why">{t(sh.sunAltitudeDeg <= 0 ? 'time.shadowNightWhy' : 'time.shadowOffWhy')}</span>
+                  </>
+                )}
+              </dd>
+            </div>
           </dl>
         </>
       ) : null}

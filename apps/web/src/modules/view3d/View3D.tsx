@@ -9,14 +9,21 @@ export interface View3DProps {
   doc: DialDocument;
   instantMs: number;
   t: TFunction;
-  /** Draw the kernel's shadow tip marker and the Sun. Default true. */
+  /** Draw the kernel's shadow tip marker, the Sun and its rays. Default true. */
   markers?: boolean;
+  /** Layers switched off in the 2D view: the lines and lettering on them are not drawn in 3D either. Default none. */
+  hiddenLayers?: readonly string[];
 }
 
 type Status = 'checking' | 'loading' | 'ready' | 'unavailable' | 'lost' | 'error';
 
-/** The three icons of the toolbar, drawn as the design system's icons (grid 24, stroke 1.6): kept here so that the module stays independent of the shell. */
-const ICON_PATH = { plus: 'M12 5.5v13M5.5 12h13', minus: 'M5.5 12h13', fit: 'M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15' } as const;
+/** The icons of the toolbar, drawn as the design system's icons (grid 24, stroke 1.6): kept here so that the module stays independent of the shell. */
+const ICON_PATH = {
+  plus: 'M12 5.5v13M5.5 12h13',
+  minus: 'M5.5 12h13',
+  fit: 'M4.5 9V4.5H9M19.5 9V4.5H15M4.5 15v4.5H9M19.5 15v4.5H15',
+  help: 'M12 12v4.5M12 8.5v.01M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 0 0 0-17z',
+} as const;
 function Ic({ name }: { name: keyof typeof ICON_PATH }): ReactElement {
   return (
     <svg className="gn-ic" viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" focusable="false">
@@ -25,27 +32,85 @@ function Ic({ name }: { name: keyof typeof ICON_PATH }): ReactElement {
   );
 }
 
-function stateText(sc: SceneDescription, t: TFunction): string {
-  // Numbers, not strings: the shell formats them for the interface language (decimal comma in French).
-  const alt = Number(Math.abs(sc.sunAltitudeDeg).toFixed(1));
-  if (sc.sunAltitudeDeg <= 0) return t('view3d.state.night', { altitude: alt });
-  if (!sc.sunlit || !sc.shadowTip) return t('view3d.state.behind', { altitude: alt });
-  const { U, V } = sc.frame;
-  const p = sc.shadowTip;
-  const x = p[0] * U[0] + p[1] * U[1] + p[2] * U[2];
-  const y = p[0] * V[0] + p[1] * V[1] + p[2] * V[2];
-  return t('view3d.state.lit', { altitude: alt, azimuth: Number(sc.sunAzimuthDeg.toFixed(1)), x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) });
+/** Number for the interface language (decimal comma in French), one decimal. */
+function fmt(x: number): string {
+  const lang = typeof document !== 'undefined' ? document.documentElement.lang || 'en' : 'en';
+  try {
+    return new Intl.NumberFormat(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(Number(x.toFixed(1)) + 0);
+  } catch {
+    return (Number(x.toFixed(1)) + 0).toFixed(1);
+  }
 }
 
-export function View3D({ doc, instantMs, t, markers = true }: View3DProps): ReactElement {
+interface Reading {
+  alt: number;
+  az: number;
+  /** Shadow of the nodus on the plate, drawing axes, mm; null when there is none. */
+  shadow: { x: number; y: number } | null;
+  kind: 'lit' | 'behind' | 'night';
+}
+
+function reading(sc: SceneDescription): Reading {
+  const alt = Number(Math.abs(sc.sunAltitudeDeg).toFixed(1));
+  const az = Number(sc.sunAzimuthDeg.toFixed(1));
+  if (sc.sunAltitudeDeg <= 0) return { alt, az, shadow: null, kind: 'night' };
+  if (!sc.sunlit || !sc.shadowTip) return { alt, az, shadow: null, kind: 'behind' };
+  const { U, V } = sc.frame;
+  const p = sc.shadowTip;
+  return {
+    alt,
+    az,
+    shadow: { x: Number((p[0] * U[0] + p[1] * U[1] + p[2] * U[2]).toFixed(1)), y: Number((p[0] * V[0] + p[1] * V[1] + p[2] * V[2]).toFixed(1)) },
+    kind: 'lit',
+  };
+}
+
+/** The sentence read by screen readers (and shown as text when there is no WebGL). */
+function stateText(r: Reading, t: TFunction): string {
+  // The numbers are formatted here for the interface language (decimal comma in French).
+  if (r.kind === 'night') return t('view3d.state.night', { altitude: fmt(r.alt) });
+  if (r.kind === 'behind') return t('view3d.state.behind', { altitude: fmt(r.alt) });
+  return t('view3d.state.lit', { altitude: fmt(r.alt), azimuth: fmt(r.az), x: fmt(r.shadow!.x), y: fmt(r.shadow!.y) });
+}
+
+function Readout({ label, value, live }: { label: string; value: string; live?: boolean }): ReactElement {
+  return (
+    <div className={live ? 'gn-readout is-live' : 'gn-readout'}>
+      <dt>{label}</dt>
+      <dd className="gn-mono">{value}</dd>
+    </div>
+  );
+}
+
+/** Label and value pairs of the Sun and of the shadow of the nodus. Hidden from assistive technology: the sentence next to it says the same. */
+function Readouts({ r, t }: { r: Reading; t: TFunction }): ReactElement {
+  return (
+    <dl className="gn-readouts v3d-readouts" aria-hidden="true" data-testid="view3d-readouts" data-kind={r.kind}>
+      <Readout label={t('view3d.readout.altitude')} value={`${r.kind === 'night' ? '-' : ''}${fmt(r.alt)}°`} />
+      <Readout label={t('view3d.readout.azimuth')} value={`${fmt(r.az)}°`} />
+      {r.shadow ? (
+        <>
+          <Readout live label={t('view3d.readout.shadowX')} value={`${fmt(r.shadow.x)} mm`} />
+          <Readout live label={t('view3d.readout.shadowY')} value={`${fmt(r.shadow.y)} mm`} />
+        </>
+      ) : (
+        <Readout label={t('view3d.readout.shadow')} value={r.kind === 'night' ? t('view3d.readout.night') : t('view3d.readout.behind')} />
+      )}
+    </dl>
+  );
+}
+
+export function View3D({ doc, instantMs, t, markers = true, hiddenLayers }: View3DProps): ReactElement {
   const id = useId();
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<Engine | null>(null);
   const [status, setStatus] = useState<Status>('checking');
   const [attempt, setAttempt] = useState(0);
+  const [helpOpen, setHelpOpen] = useState(false);
   const description = useMemo(() => sceneDescription(doc, instantMs), [doc, instantMs]);
-  const latest = useRef({ description, markers });
-  latest.current = { description, markers };
+  const read = useMemo(() => reading(description), [description]);
+  const latest = useRef({ description, markers, hiddenLayers });
+  latest.current = { description, markers, hiddenLayers };
 
   // Create the engine once WebGL is known to work; three.js is fetched by this dynamic import only.
   useEffect(() => {
@@ -61,6 +126,7 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
         if (cancelled || !host) return;
         const engine = m.createEngine(host, { markers: latest.current.markers, onContextLost: () => setStatus('lost') });
         engineRef.current = engine;
+        engine.setHiddenLayers(latest.current.hiddenLayers ?? []);
         engine.setScene(latest.current.description);
         const w = window as unknown as { __adlucem3d?: Engine };
         w.__adlucem3d = engine; // read by the end-to-end checks; harmless in production
@@ -97,7 +163,17 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
     engineRef.current?.setMarkers(markers);
   }, [markers]);
 
+  const hiddenKey = (hiddenLayers ?? []).join(',');
+  useEffect(() => {
+    engineRef.current?.setHiddenLayers(hiddenKey === '' ? [] : hiddenKey.split(','));
+  }, [hiddenKey, status]);
+
   const onKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && helpOpen) {
+      setHelpOpen(false);
+      e.preventDefault();
+      return;
+    }
     const eng = engineRef.current;
     if (!eng) return;
     const step = e.shiftKey ? 40 : 15;
@@ -112,7 +188,7 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
       default: return;
     }
     e.preventDefault();
-  }, []);
+  }, [helpOpen]);
 
   const unavailable = status === 'unavailable' || status === 'error' || status === 'lost';
   const message = status === 'unavailable' ? t('view3d.noWebgl') : status === 'lost' ? t('view3d.contextLost') : status === 'error' ? t('view3d.error') : status === 'loading' || status === 'checking' ? t('view3d.loading') : '';
@@ -147,6 +223,25 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
             <span className="gn-divider" aria-hidden="true" />
             <button type="button" className="gn-btn gn-btn--sm" onClick={() => engineRef.current?.resetView()}><Ic name="fit" />{t('view3d.reset')}</button>
           </div>
+          <div className="v3d-caption" data-testid="view3d-caption">
+            <Readouts r={read} t={t} />
+            <button
+              type="button"
+              className="gn-btn gn-btn--sm gn-btn--icon v3d-helpbtn"
+              aria-label={t('view3d.helpToggle')}
+              title={t('view3d.helpToggle')}
+              aria-expanded={helpOpen}
+              aria-controls={helpId}
+              data-testid="view3d-help-toggle"
+              onClick={() => setHelpOpen((o) => !o)}
+            >
+              <Ic name="help" />
+            </button>
+            <div id={helpId} className="v3d-help gn-card" role="note" hidden={!helpOpen} data-testid="view3d-help">
+              <p className="gn-hint">{t('view3d.help')}</p>
+              <p className="gn-hint">{t('view3d.helpRays')}</p>
+            </div>
+          </div>
         </div>
       )}
       {status === 'lost' || status === 'error' ? (
@@ -154,10 +249,13 @@ export function View3D({ doc, instantMs, t, markers = true }: View3DProps): Reac
           <button type="button" className="gn-btn gn-btn--secondary" onClick={() => { setStatus('checking'); setAttempt((n) => n + 1); }}>{t('view3d.restart')}</button>
         </div>
       ) : null}
-      <div className="v3d-info">
-        <p id={helpId} className="gn-hint">{t('view3d.help')}</p>
-        <p className="gn-body v3d-state" data-testid="view3d-state">{stateText(description, t)}</p>
-      </div>
+      <p
+        className={unavailable ? 'gn-body v3d-state' : 'gn-sr-only'}
+        aria-live="polite"
+        data-testid="view3d-state"
+      >
+        {stateText(read, t)}
+      </p>
     </section>
   );
 }

@@ -12,6 +12,8 @@ export interface ModuleViewProps {
   doc: DialDocument;
   instantMs: number;
   t: TFunction;
+  /** Layers hidden in the 2D view; the 3D view follows them. */
+  hiddenLayers?: readonly string[];
 }
 
 type Mod = Record<string, unknown>;

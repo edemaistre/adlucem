@@ -55,16 +55,34 @@
 
 /* ---------- 3D view (modules/view3d) ---------- */
 .v3d { display: flex; flex-direction: column; flex: 1 1 auto; min-inline-size: 0; min-block-size: 0; background: var(--canvas); }
-.v3d-stage { position: relative; flex: 1 1 min(70vh, 640px); min-block-size: 320px; overflow: hidden; outline-offset: -2px; }
+/* The view fills the height left by the shell; the stage takes all of it, so the caption below is an overlay inside the stage and is never cut. */
+.gn-stage__view[data-view='3d'] > .v3d { block-size: 100%; min-block-size: 300px; }
+.v3d-stage { position: relative; flex: 1 1 min(70vh, 640px); min-block-size: 260px; overflow: hidden; border-radius: var(--r-2); outline-offset: -2px; }
 .v3d-canvas { position: absolute; inset: 0; }
 .v3d-tools { position: absolute; inset-block-start: 12px; inset-inline-end: 16px; }
 .v3d-status { position: absolute; inset-block-start: 12px; inset-inline-start: 16px; margin: 0; }
 .v3d-pulse { inline-size: 7px; block-size: 7px; border-radius: 50%; }
 .v3d-fallback { margin: 24px; max-inline-size: 40rem; }
 .v3d-actions { padding: 0 24px 8px; }
-.v3d-info { display: flex; flex-direction: column; gap: 4px; padding: 10px 24px 14px; background: var(--surface); border-block-start: 1px solid var(--line); }
-.v3d-info p { margin: 0; }
-.v3d-state { font-size: 13px; line-height: 1.5; }
+/* Caption: the Sun and the shadow of the nodus as label and value pairs, bottom start corner of the stage, with the help toggle. */
+.v3d-caption { position: absolute; inset-block-end: 12px; inset-inline-start: 12px; max-inline-size: calc(100% - 24px); display: flex; align-items: center; gap: 4px 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); box-shadow: var(--shadow-2); }
+.v3d-readouts.gn-readouts { margin: 0; padding: 0; border: 0; min-inline-size: 0; gap: 4px 0; }
+.v3d-readouts.gn-readouts > .gn-readout { padding-inline: 12px; }
+.v3d-readouts.gn-readouts > .gn-readout:first-child { padding-inline-start: 0; }
+.v3d-helpbtn { flex: none; }
+.v3d-help { position: absolute; inset-block-end: calc(100% + 8px); inset-inline-start: 0; inline-size: min(22rem, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; box-shadow: var(--shadow-2); }
+.v3d-help[hidden] { display: none; }
+/* Below 720 px the shell hides every .gn-readouts (its readouts live in a disclosure there); the 3D caption is its own card, so it keeps them, in a compact form, and the stage may be as short as the view left by the shell. */
+@media (max-width: 719.98px) {
+  .gn-stage__view[data-view='3d'] > .v3d { min-block-size: 0; }
+  .v3d-stage { min-block-size: 200px; }
+  .v3d-caption { inset-block-end: 8px; inset-inline-start: 8px; max-inline-size: calc(100% - 16px); padding: 4px 4px 4px 10px; }
+  .v3d-readouts.gn-readouts { display: flex; }
+  .v3d-readouts.gn-readouts > .gn-readout { padding-inline: 7px; }
+  .v3d-readouts dt { font-size: 10px; }
+}
+.v3d-help p { margin: 0; }
+.v3d-state { margin: 0; padding: 10px 24px 14px; font-size: 13px; line-height: 1.5; }
 
 /* ---------- Dial and watch gap (modules/watch) ---------- */
 .watch { display: flex; flex-direction: column; gap: 16px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; padding: 24px; }

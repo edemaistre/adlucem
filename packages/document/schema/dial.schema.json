@@ -429,6 +429,9 @@
             },
             "longitudeCorrected": {
               "type": "boolean"
+            },
+            "hideOutsideSolstices": {
+              "type": "boolean"
             }
           },
           "required": [
