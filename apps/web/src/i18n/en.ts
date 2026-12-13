@@ -104,6 +104,8 @@ export const en = {
   'f.caster.footMm[1]': 'Foot y',
   'f.caster.standOffMm': 'Style stand-off',
   'f.caster.nodusAlongStyleMm': 'Nodus distance along the style',
+  'f.caster.tipAtNodus': "Style tip at the nodus",
+  'help.caster.tipAtNodus': "The end of the style stops at the nodus, so the tip of the style and the point that draws the solstice lines are the same point.",
   'f.caster.lengthMm': 'Style length',
   'f.caster.thicknessMm': 'Style thickness',
   'f.caster.heightMm': 'Gnomon height',

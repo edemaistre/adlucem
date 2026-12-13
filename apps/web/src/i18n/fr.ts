@@ -103,6 +103,8 @@ export const fr: Record<keyof typeof en, string> = {
   'f.caster.footMm[1]': 'Pied y',
   'f.caster.standOffMm': 'Surélévation du style',
   'f.caster.nodusAlongStyleMm': 'Distance du nodus le long du style',
+  'f.caster.tipAtNodus': "Pointe du style au nodus",
+  'help.caster.tipAtNodus': "Le style s'arrête au nodus : la pointe du style coïncide avec le point qui trace les lignes de solstice.",
   'f.caster.lengthMm': 'Longueur du style',
   'f.caster.thicknessMm': 'Épaisseur du style',
   'f.caster.heightMm': 'Hauteur du gnomon',

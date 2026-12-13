@@ -77,7 +77,7 @@ describe('guided layout', () => {
   });
   it('the day slider moves the shadow through the day', () => {
     const store = mount(<GuidedFlow />);
-    const slider = host.querySelector('[data-testid=gap-slider]') as HTMLInputElement;
+    const slider = host.querySelector('#time-slider') as HTMLInputElement;
     expect(slider.value).toBe('720');
     const before = store.getTime().instantMs;
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;

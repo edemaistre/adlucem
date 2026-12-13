@@ -98,7 +98,7 @@ describe('the panel', () => {
 });
 
 describe('the top bar', () => {
-  it('has the document menu with Documents and About, icon buttons with names, one primary button', () => {
+  it('has the document menu (current dial, new, save, documents, delete, about, erase), icon buttons with names, one primary button', () => {
     const store = mount(<TopBar />);
     act(() => store.setUi({ mode: 'expert' }));
     const docBtn = host.querySelector('[data-testid=document-menu]') as HTMLButtonElement;
@@ -106,8 +106,8 @@ describe('the top bar', () => {
     expect(docBtn.textContent).toContain('Lyon');
     act(() => docBtn.click());
     const items = [...host.querySelectorAll('[role=menuitem]')];
-    expect(items.map((i) => i.getAttribute('data-testid'))).toEqual(['open-documents', 'open-about']);
-    act(() => (items[0] as HTMLButtonElement).click());
+    expect(items.map((i) => i.getAttribute('data-testid'))).toEqual(['menu-current', 'menu-new', 'menu-save', 'open-documents', 'menu-delete', 'open-about', 'menu-erase']);
+    act(() => (items[3] as HTMLButtonElement).click());
     expect(store.getUi().dialog).toBe('documents');
     expect(host.querySelector('[role=menu]')).toBeNull();
     expect(host.querySelector('[data-testid=undo]')!.getAttribute('aria-label')).toBe('Undo');

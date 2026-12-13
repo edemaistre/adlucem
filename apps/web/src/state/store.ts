@@ -35,7 +35,7 @@ export interface UiState {
   presetId: PresetId | null;
   hiddenLayers: string[];
   notice: Notice | null;
-  dialog: 'about' | 'documents' | null;
+  dialog: 'about' | 'documents' | 'new' | 'erase' | 'delete' | null;
 }
 
 export interface TimeState {
@@ -112,6 +112,19 @@ export class AppStore {
 
   flushAutosave(): void {
     this.autosave?.flush();
+  }
+
+  /** Stops saving (a pending write is dropped) so that erasing the stored data is not undone by the next autosave. */
+  stopAutosave(): void {
+    this.autosave?.dispose();
+    this.autosave = null;
+  }
+
+  /** A blank dial (default place and horizontal preset) and the guided flow back at step 1. Undoable, so Undo brings the previous dial back. */
+  startNewDial(preset: PresetId = 'horizontal'): void {
+    const base = defaultDocument();
+    this.loadDocument(preset === 'horizontal' ? base : createDocument({ preset, place: base.place, epochYear: base.time.epochYear }), preset);
+    this.setUi({ mode: 'guided', step: 0 });
   }
 
   // ---- document

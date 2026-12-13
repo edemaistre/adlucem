@@ -24,6 +24,13 @@ export interface SceneLine {
   pointsEnu: V3[];
 }
 
+export type SurfaceKind = 'wall' | 'ground';
+
+/** Ground when the outward normal of the plane is closer to the vertical than 60 degrees, a wall otherwise. */
+export function surfaceOf(n: V3): SurfaceKind {
+  return Math.abs(n[2]) >= 0.5 ? 'ground' : 'wall';
+}
+
 export interface SceneDescription {
   instantMs: number;
   /** Plane frame vectors in ENU: drawing axes U, V and outward normal n. */
@@ -49,6 +56,8 @@ export interface SceneDescription {
     /** Rendered thickness, mm. */
     thicknessMm: number;
   };
+  /** What the plate is fixed on: a wall (brick pattern) when the plane stands up, the ground (pavement pattern) when it lies flat. */
+  surface: SurfaceKind;
   /** Unit vector from the site to the Sun in ENU. */
   sunDirection: V3;
   sunAltitudeDeg: number;
@@ -130,6 +139,7 @@ export function sceneDescription(doc: DialDocument, instantMs: number): SceneDes
     frame: { U: f.U, V: f.V, n: f.n },
     plate: { outline, vertices, radiusMm, centre },
     gnomon: { kind: c.kind, from, to, nodus, thicknessMm: c.thicknessMm },
+    surface: surfaceOf(f.n),
     sunDirection: [sun[0], sun[1], sun[2]],
     sunAltitudeDeg: state.sunAltitudeDeg,
     sunAzimuthDeg: state.sunAzimuthDeg,

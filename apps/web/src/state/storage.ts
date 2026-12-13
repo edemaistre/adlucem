@@ -170,3 +170,36 @@ export function saveUiPrefs(storage: StorageAdapter, prefs: UiPrefs): void {
     // ignore
   }
 }
+
+/** Prefixes of every key the application writes (current name and the name before the rename). */
+const OWN_PREFIXES = ['adlucem.', 'gnomon.'];
+
+/** Keys of this application in localStorage: the dial, its backup, the kept dials, the screen and language choices. */
+export function ownStorageKeys(ls: Pick<Storage, 'length' | 'key'> | undefined = globalThis.localStorage): string[] {
+  const keys: string[] = [];
+  try {
+    if (!ls) return keys;
+    for (let i = 0; i < ls.length; i += 1) {
+      const k = ls.key(i);
+      if (k && OWN_PREFIXES.some((p) => k.startsWith(p))) keys.push(k);
+    }
+  } catch {
+    // storage blocked: nothing to list
+  }
+  return keys;
+}
+
+/** Removes every key of this application from the browser. Returns the number removed. Nothing else on the site is touched. */
+export function eraseOwnStorage(ls: Storage | undefined = globalThis.localStorage): number {
+  const keys = ownStorageKeys(ls);
+  let n = 0;
+  for (const k of keys) {
+    try {
+      ls?.removeItem(k);
+      n += 1;
+    } catch {
+      // ignore
+    }
+  }
+  return n;
+}

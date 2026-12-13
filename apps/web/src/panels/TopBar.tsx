@@ -1,4 +1,4 @@
-import { encodeShareDetailed } from '@adlucem/document';
+import { deserializeDocument, encodeShareDetailed } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Icon, Logo } from '../components/icons.tsx';
 import { Segmented } from '../components/Segmented.tsx';
@@ -8,6 +8,10 @@ import { PUBLIC_LOCALES, setLocale, useLocale, useT, type Locale } from '../i18n
 import { THEME_CHOICES, useTheme, type ThemeChoice } from '../theme.ts';
 import { useCanUndoRedo, useDoc, useExportDialog, useStore, useUi } from '../state/hooks.tsx';
 import { MenuButton, type MenuItem } from './Menu.tsx';
+import { keep, useKeptDocs, writeLibrary } from './documentLibrary.ts';
+import { createLocalStorageAdapter } from '../state/storage.ts';
+
+const storage = createLocalStorageAdapter();
 
 /** Last guided step (7 steps, zero based): from there Export is the primary action of the window. */
 
@@ -40,14 +44,32 @@ export function TopBar() {
   const { choice, setChoice } = useTheme();
   const exportDialog = useExportDialog();
   const share = useShare();
+  const toast = useToast();
   const title = doc.meta.title.trim() || t('shell.untitled');
   const placeName = (doc.place.name ?? '').trim();
   // One primary button per window: the Export dialog and the last Guided step carry their own primary action.
   const exportPrimary = ui.mode === 'expert' && !exportDialog.open;
 
+  const kept = useKeptDocs(storage);
+  const saveHere = (): void => {
+    if (writeLibrary(storage, keep(kept, doc, title, Date.now()))) toast(t('doc.kept', { name: title }));
+    else toast(t('doc.fullStorage'));
+  };
+  const openKept = (id: string): void => {
+    const k = kept.find((x) => x.id === id);
+    const res = k ? deserializeDocument(k.json) : null;
+    if (res?.ok) store.loadDocument(res.document);
+    else toast(t('docs.openFailed'));
+  };
   const docItems: MenuItem[] = [
-    { id: 'documents', label: t('docs.button'), icon: 'doc', testId: 'open-documents', onSelect: () => store.setUi({ dialog: 'documents' }) },
+    { id: 'current', label: title, icon: 'doc', detail: t('menu.current'), testId: 'menu-current', onSelect: () => undefined },
+    ...kept.map((k) => ({ id: `kept-${k.id}`, label: k.name, icon: 'doc' as const, testId: `menu-kept-${k.id}`, onSelect: () => openKept(k.id) })),
+    { id: 'new', label: t('menu.newDial'), icon: 'plus', testId: 'menu-new', onSelect: () => store.setUi({ dialog: 'new' }) },
+    { id: 'save', label: t('menu.saveHere'), icon: 'check', testId: 'menu-save', onSelect: saveHere },
+    { id: 'documents', label: t('menu.saveDial'), icon: 'export', testId: 'open-documents', onSelect: () => store.setUi({ dialog: 'documents' }) },
+    { id: 'delete', label: t('menu.deleteDial'), icon: 'close', testId: 'menu-delete', onSelect: () => store.setUi({ dialog: 'delete' }) },
     { id: 'about', label: t('about.open'), icon: 'info', testId: 'open-about', onSelect: () => store.setUi({ dialog: 'about' }) },
+    { id: 'erase', label: t('menu.erase'), icon: 'close', testId: 'menu-erase', onSelect: () => store.setUi({ dialog: 'erase' }) },
   ];
   const themeItems: MenuItem[] = THEME_CHOICES.map((c: ThemeChoice) => ({ id: c, label: t(`theme.${c}`), checked: c === choice, testId: `theme-${c}`, onSelect: () => setChoice(c) }));
   const langName = (l: Locale): string => (l === 'en' || l === 'fr' ? t(`lang.${l}`) : l);
@@ -111,6 +133,16 @@ export function TopBar() {
             {!PUBLIC_LOCALES.includes(locale) ? <option value={locale}>{locale}</option> : null}
           </select>
         </div>
+        <Tooltip label={t('shell.newHint')}>
+          <Button variant="secondary" icon="plus" onClick={() => store.setUi({ dialog: 'new' })} data-testid="new-dial">
+            {t('shell.newDial')}
+          </Button>
+        </Tooltip>
+        <Tooltip label={t('shell.saveHint')}>
+          <Button variant="secondary" icon="check" onClick={saveHere} data-testid="save-dial">
+            {t('shell.save')}
+          </Button>
+        </Tooltip>
         <Tooltip label={t('shell.shareHint')}>
           <Button variant="secondary" icon="share" onClick={share} data-testid="share">
             {t('shell.share')}

@@ -5,7 +5,7 @@
  */
 import {
   AmbientLight, BufferGeometry, Color, CylinderGeometry, DirectionalLight, Float32BufferAttribute, Group, Line, LineBasicMaterial, LineLoop,
-  LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D, PCFShadowMap, PerspectiveCamera, Scene,
+  CanvasTexture, LineSegments, Matrix4, PlaneGeometry, RepeatWrapping, Mesh, MeshBasicMaterial, MeshLambertMaterial, type Object3D, PCFShadowMap, PerspectiveCamera, Scene,
   Shape, ShapeGeometry, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, DoubleSide,
 } from 'three';
 import { enuToThree, type SceneDescription, type V3 } from './scene.ts';
@@ -42,6 +42,10 @@ const TOKEN_OF_TONE: Record<string, string> = { ink: '--d-hour', accent: '--d-de
 interface Palette {
   background: Color;
   plate: Color;
+  /** Wall and ground patterns: the unit and the joint between units, as CSS colours resolved from tokens. */
+  brick: string;
+  paver: string;
+  joint: string;
   outline: Color;
   tone: Record<string, Color>;
   gnomon: Color;
@@ -65,10 +69,18 @@ function readPalette(host: HTMLElement): Palette {
     // sRGB in, working colour space out (as new Color('#rrggbb') does).
     return m ? new Color().setRGB(Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255, SRGBColorSpace) : new Color(0.5, 0.5, 0.5);
   };
+  const cssOf = (token: string): string => {
+    probe.style.color = '';
+    probe.style.color = `var(${token})`;
+    return getComputedStyle(probe).color;
+  };
   const sun = read('--sun');
   const palette: Palette = {
     background: read('--canvas'),
     plate: read('--paper'),
+    brick: cssOf('--sun-soft'),
+    paver: cssOf('--well'),
+    joint: cssOf('--line-strong'),
     outline: read('--d-cut'),
     tone: Object.fromEntries(Object.entries(TOKEN_OF_TONE).map(([k, v]) => [k, read(v)])),
     gnomon: read('--ink-2'),
@@ -80,6 +92,37 @@ function readPalette(host: HTMLElement): Palette {
   };
   probe.remove();
   return palette;
+}
+
+/** Repeating pattern drawn on a canvas (no image file: the application is offline). Real sizes: brick 215 x 65 mm with 10 mm joints, paver 300 x 300 mm with 6 mm joints. */
+function patternTexture(kind: 'wall' | 'ground', palette: Palette): { texture: CanvasTexture; tileMm: [number, number] } {
+  const canvas = document.createElement('canvas');
+  const px = 0.6; // canvas pixels per mm
+  const tileMm: [number, number] = kind === 'wall' ? [860, 260] : [600, 600];
+  canvas.width = Math.round(tileMm[0] * px);
+  canvas.height = Math.round(tileMm[1] * px);
+  const g = canvas.getContext('2d');
+  if (g) {
+    g.fillStyle = palette.joint;
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = kind === 'wall' ? palette.brick : palette.paver;
+    if (kind === 'wall') {
+      const bw = 215 * px, bh = 65 * px, j = 10 * px;
+      for (let row = 0; row < 4; row++) {
+        const off = row % 2 === 0 ? 0 : bw / 2;
+        for (let i = -1; i < 5; i++) g.fillRect(i * bw + off + j / 2, row * bh + j / 2, bw - j, bh - j);
+      }
+    } else {
+      const s = 300 * px, j = 6 * px;
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) g.fillRect(c * s + j / 2, r * s + j / 2, s - j, s - j);
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  return { texture, tileMm };
 }
 
 const v3 = (p: V3): Vector3 => {
@@ -234,6 +277,18 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     );
     plate.receiveShadow = true;
     plateGroup.add(plate);
+    // The surface the plate is fixed on, a little behind it: bricks on a wall, pavement on the ground.
+    const { texture, tileMm } = patternTexture(d.surface, palette);
+    const size = Math.max(6 * R, 1200);
+    texture.repeat.set(size / tileMm[0], size / tileMm[1]);
+    const surface = new Mesh(
+      new PlaneGeometry(size, size),
+      new MeshLambertMaterial({ map: texture, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 }),
+    );
+    surface.position.set(0, 0, -0.5);
+    surface.receiveShadow = true;
+    surface.userData['surface'] = d.surface;
+    plateGroup.add(surface);
     const border = new LineLoop(
       new BufferGeometry().setFromPoints(d.plate.outline.map((p) => new Vector3(p[0], p[1], 0))),
       new LineBasicMaterial({ color: palette.outline }),

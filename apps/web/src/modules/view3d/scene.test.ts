@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createDocument, PRESET_IDS, type DialDocument, type PresetId } from '@adlucem/document';
 import { planeFrame, simulate } from '@adlucem/gnomonics';
 import { sunDirectionEnu } from '@adlucem/astro';
-import { enuToThree, outlinePolygon, sceneDescription, type V3 } from './scene.ts';
+import { enuToThree, outlinePolygon, sceneDescription, surfaceOf, type V3 } from './scene.ts';
 
 const D2R = Math.PI / 180;
 const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -150,5 +150,22 @@ describe('sceneDescription geometry', () => {
     expect(enuToThree([1, 0, 0]).map((x) => x + 0)).toEqual([1, 0, 0]);
     expect(enuToThree([0, 1, 0]).map((x) => x + 0)).toEqual([0, 0, -1]);
     expect(enuToThree([0, 0, 1]).map((x) => x + 0)).toEqual([0, 1, 0]);
+  });
+});
+
+describe('the surface under the plate', () => {
+  const t0 = Date.UTC(2026, 5, 21, 10, 0, 0);
+  it('is the ground for a flat plane, up or down, and a wall for a standing one', () => {
+    expect(surfaceOf([0, 0, 1])).toBe('ground');
+    expect(surfaceOf([0, 0, -1])).toBe('ground');
+    expect(surfaceOf([0, -1, 0])).toBe('wall');
+    expect(surfaceOf([Math.sqrt(0.5), 0, Math.sqrt(0.5)])).toBe('ground'); // 45 degrees from the vertical: the ground side of the limit
+    expect(surfaceOf([Math.sqrt(0.75), 0, 0.5])).toBe('ground');
+    expect(surfaceOf([Math.sqrt(0.76), 0, 0.49])).toBe('wall');
+  });
+  it('follows the preset: horizontal dials lie on the ground, vertical ones hang on a wall', () => {
+    expect(sceneDescription(doc('horizontal'), t0).surface).toBe('ground');
+    expect(sceneDescription(doc('verticalDirect'), t0).surface).toBe('wall');
+    expect(sceneDescription(doc('verticalDeclining', 45.76, 4.84, { wallDeclinationDeg: 30 }), t0).surface).toBe('wall');
   });
 });

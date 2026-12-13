@@ -49,7 +49,7 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 40px; --space-9: 48px; --space-10: 56px;
   --dur: 150ms;
   /* Layout (tokens.json "layout") */
-  --topbar-h: 52px; --rail-w: 92px; --inspector-w: 320px; --stage-min-w: 560px; --sheet-max: 540px;
+  --topbar-h: 52px; --rail-w: 92px; --inspector-w: 320px; --stage-min-w: 560px; --sheet-max: 4000px;
   --guide-steps-w: 220px; --guide-form-w: 400px;
   /* Desktop wrapper: the native shell sets these (78 px left on macOS, 138 px right on Windows and Linux). No wrapper exists yet: 0 on the web. */
   --titlebar-inset-left: 0px; --titlebar-inset-right: 0px;

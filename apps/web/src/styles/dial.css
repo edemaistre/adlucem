@@ -10,8 +10,8 @@
 .dial-divider { height: 16px; margin-inline: 2px; }
 [dir="rtl"] .dial-flip .gn-ic { transform: scaleX(-1); }
 
-/* The stage is a size container: the sheet is a square that fits both the width and the height left, up to --sheet-max (540 px at 100 %). */
-.dial-stage { position: relative; flex: 1 1 min(70vh, 640px); min-block-size: 320px; container-type: size; display: grid; place-items: center; padding: 4px 24px 8px; outline-offset: -2px; }
+/* The stage is a size container: the sheet is a square that fits both the width and the height left, with no cap (--sheet-max is only a ceiling for very large screens). */
+.dial-stage { position: relative; flex: 1 1 0; min-block-size: 320px; container-type: size; display: grid; place-items: center; padding: 4px 24px 8px; outline-offset: -2px; }
 .dial-sheet { inline-size: min(100cqw, 100cqh, var(--sheet-max)); aspect-ratio: 1 / 1; overflow: hidden; position: relative; }
 /* An instrument drawing has the shape of the instrument (a pattern laid flat can be much wider than high): it uses the whole stage. */
 .view2d--source .dial-sheet { inline-size: 100cqw; block-size: 100cqh; aspect-ratio: auto; }
@@ -68,7 +68,7 @@
 
 /* ---------- Dial and watch gap (modules/watch) ---------- */
 .watch { display: flex; flex-direction: column; gap: 16px; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; padding: 24px; }
-.watch > * { margin: 0; }
+.watch > * { margin: 0; min-inline-size: 0; align-self: stretch; }
 .watch-title { margin: 0; }
 .watch-gap { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
 .watch-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }

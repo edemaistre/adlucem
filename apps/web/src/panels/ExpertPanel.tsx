@@ -1,5 +1,5 @@
 import { insertItem, removePath, setPath, type DeclinationSet, type DialDocument } from '@adlucem/document';
-import { CheckField, NumberField, NumberListField, SelectField, TextField } from '../components/fields.tsx';
+import { CheckField, friendlyKernelMessage, NumberField, NumberListField, SelectField, TextField } from '../components/fields.tsx';
 import { Suspense, useId, useRef } from 'react';
 import { InstrumentsPanel, SolverPanel } from '../instruments/lazy.tsx';
 import { Button } from '../components/Button.tsx';
@@ -14,7 +14,7 @@ import { PlacePanel } from './PlacePanel.tsx';
 
 const fl = (path: string): string => `f.${path.replace(/\[\d+\](?=\.|\[)/g, '')}`;
 
-function Num({ n, ...props }: { path: string; unit?: string; min?: number; max?: number; step?: number; slider?: { min: number; max: number; step?: number }; optional?: boolean; help?: string; n?: number }) {
+function Num({ n, ...props }: { path: string; unit?: string; min?: number; max?: number; step?: number; slider?: { min: number; max: number; step?: number }; optional?: boolean; help?: string; n?: number; value?: number | undefined; onCommit?: (v: number, coalesceKey: string) => string | null }) {
   const t = useT();
   return <NumberField {...props} label={t(fl(props.path)) + (n !== undefined ? ` ${n}` : '')} help={props.help ? t(props.help) : undefined} />;
 }
@@ -99,6 +99,7 @@ function CasterTab() {
   const c = doc.caster;
   const size = Math.max(100, outlineSize(doc.outline));
   const slide = { min: 0, max: Math.ceil(size * 1.5), step: 1 };
+  const tipAtNodus = c.kind === 'polarStyle' && c.lengthMm !== undefined && c.lengthMm === c.nodusAlongStyleMm;
   const posSlide = { min: -Math.ceil(size), max: Math.ceil(size), step: 1 };
   return (
     <div className="panel-section">
@@ -116,9 +117,33 @@ function CasterTab() {
             <Num path="caster.footMm[1]" unit="mm" step={5} slider={posSlide} />
           </div>
           <Num path="caster.standOffMm" unit="mm" min={0} step={1} slider={slide} help="help.caster.standOffMm" />
-          <Num path="caster.nodusAlongStyleMm" unit="mm" min={0} step={1} slider={slide} help="help.caster.nodusAlongStyleMm" />
-          <Num path="caster.lengthMm" unit="mm" min={0} step={1} optional help="help.caster.lengthMm" />
-          <Num path="caster.thicknessMm" unit="mm" min={0} step={0.1} optional />
+          <Num
+            path="caster.nodusAlongStyleMm"
+            unit="mm"
+            min={0}
+            step={1}
+            slider={slide}
+            help="help.caster.nodusAlongStyleMm"
+            onCommit={(v, coalesceKey) => {
+              const r = store.set('caster.nodusAlongStyleMm', v, { coalesceKey });
+              if (!r.ok) return friendlyKernelMessage(r.error, r.path);
+              // The tip follows the nodus while the option is on, so the two never drift apart.
+              if (tipAtNodus && v > 0) store.set('caster.lengthMm', v, { coalesceKey: `${coalesceKey}:tip` });
+              return null;
+            }}
+          />
+          <CheckField
+            path="caster.lengthMm"
+            label={t('f.caster.tipAtNodus')}
+            help={t('help.caster.tipAtNodus')}
+            checked={tipAtNodus}
+            onChange={(on) => {
+              if (on && c.nodusAlongStyleMm > 0) store.set('caster.lengthMm', c.nodusAlongStyleMm, { label: 'tipAtNodus' });
+              else store.apply(removePath('caster.lengthMm', { label: 'tipAtNodus' }));
+            }}
+          />
+          <Num path="caster.lengthMm" unit="mm" min={1} step={1} slider={{ min: 1, max: Math.ceil(size * 1.5), step: 1 }} optional help="help.caster.lengthMm" />
+          <Num path="caster.thicknessMm" unit="mm" min={0.1} step={0.1} slider={{ min: 0.5, max: 20, step: 0.5 }} optional />
         </>
       ) : null}
       {c.kind === 'perpendicular' ? (

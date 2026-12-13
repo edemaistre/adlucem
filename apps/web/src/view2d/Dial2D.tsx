@@ -96,8 +96,8 @@ interface View {
 }
 
 function fitView(b: Box, cw: number, ch: number): View {
-  const bw = Math.max(1, b[2] - b[0]) * 1.1;
-  const bh = Math.max(1, b[3] - b[1]) * 1.1;
+  const bw = Math.max(1, b[2] - b[0]) * 1.04;
+  const bh = Math.max(1, b[3] - b[1]) * 1.04;
   const w = Math.max(bw, bh * (cw / Math.max(1, ch)));
   return { cx: (b[0] + b[2]) / 2, cy: -(b[1] + b[3]) / 2, w };
 }

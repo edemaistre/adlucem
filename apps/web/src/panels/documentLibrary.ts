@@ -2,6 +2,7 @@
  * Dials the person chose to keep in this browser (Documents dialog). One localStorage entry holds a list of copies, each the serialised
  * document. The autosave of the current dial is separate (state/storage.ts) and is not touched here. Nothing leaves the browser.
  */
+import { useSyncExternalStore } from 'react';
 import { deserializeDocument, serializeDocument, type DialDocument } from '@adlucem/document';
 import type { StorageAdapter } from '../state/storage.ts';
 
@@ -34,7 +35,29 @@ export function writeLibrary(storage: StorageAdapter, list: KeptDoc[]): boolean 
   } catch {
     return false;
   }
-  return storage.getItem(LIBRARY_KEY) === text;
+  const ok = storage.getItem(LIBRARY_KEY) === text;
+  for (const l of listeners) l();
+  return ok;
+}
+
+const listeners = new Set<() => void>();
+function subscribeLibrary(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+/** The kept dials, read again whenever they change (a menu and a dialog can both show them). */
+export function useKeptDocs(storage: StorageAdapter): KeptDoc[] {
+  const raw = useSyncExternalStore(subscribeLibrary, () => storage.getItem(LIBRARY_KEY) ?? '', () => '');
+  return useMemoParse(raw, storage);
+}
+const parseCache = new Map<string, KeptDoc[]>();
+function useMemoParse(raw: string, storage: StorageAdapter): KeptDoc[] {
+  if (!parseCache.has(raw)) {
+    parseCache.clear();
+    parseCache.set(raw, readLibrary(storage));
+  }
+  return parseCache.get(raw) ?? [];
 }
 
 let counter = 0;

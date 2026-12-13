@@ -8,8 +8,10 @@
 .gn-guided__steps-title { padding: 0 10px 10px; }
 .gn-guided__steplist { list-style: none; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
 .gn-guided__form { grid-area: form; display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; padding: 36px 36px 24px; background: var(--surface); border-inline-end: 1px solid var(--line); overflow-y: auto; }
-.gn-guided__preview { grid-area: preview; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; min-inline-size: 0; padding: 32px 24px; background: var(--canvas); overflow-y: auto; }
-.gn-guided__stage { inline-size: min(100%, 560px); min-inline-size: 0; }
+.gn-guided__preview { grid-area: preview; display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-inline-size: 0; min-block-size: 0; padding: 12px 0 0; background: var(--canvas); overflow-y: auto; }
+.gn-guided__stage { flex: 1 1 0; min-inline-size: 0; min-block-size: 280px; display: flex; flex-direction: column; }
+.gn-guided__gap { margin-inline: 24px; }
+.gn-guided__preview > .gn-timebar { margin-block-start: auto; }
 .gn-guided__gap { inline-size: min(100%, 560px); display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 
 /* ---------- Form column ---------- */

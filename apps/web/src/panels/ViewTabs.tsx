@@ -1,4 +1,5 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Button } from '../components/Button.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { useT, useLocale, type TFunction } from '../i18n/index.ts';
 import { localiseVars } from '../state/format.ts';
@@ -6,10 +7,14 @@ import { View3D, WatchPanel, hasView3d } from '../state/modules.ts';
 import { StageToolsHost, useDoc, useStageToolsElement, useStore, useTime, useUi } from '../state/hooks.tsx';
 import { Dial2D } from '../view2d/Dial2D.tsx';
 
-class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+/** Shows `fallback` after an error and tries again when `resetKey` changes (a later edit of the dial may fix what failed). */
+class Boundary extends Component<{ fallback: ReactNode; children: ReactNode; resetKey?: unknown }, { failed: boolean }> {
   override state = { failed: false };
   static getDerivedStateFromError(): { failed: boolean } {
     return { failed: true };
+  }
+  override componentDidUpdate(prev: { resetKey?: unknown }): void {
+    if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false });
   }
   override render(): ReactNode {
     return this.state.failed ? this.props.fallback : this.props.children;
@@ -35,7 +40,16 @@ function ThreeD() {
   if (gl === false) return <p className="placeholder" role="status" data-testid="view3d-nogl">{t('view.3dNoWebgl')}</p>;
   if (gl === null) return <p className="placeholder">{t('common.loading')}</p>;
   return (
-    <Boundary fallback={<p className="placeholder" role="alert">{t('view.3dFailed')}</p>}>
+    <Boundary
+      resetKey={doc}
+      fallback={
+        <div className="placeholder" role="alert">
+          <p>{t('view.3dFailed')}</p>
+          <p className="gn-hint">{t('view.3dReload')}</p>
+          <Button sm variant="secondary" onClick={() => location.reload()} data-testid="view3d-reload">{t('view.3dReloadButton')}</Button>
+        </div>
+      }
+    >
       <Suspense fallback={<p className="placeholder" role="status">{t('common.loading')}</p>}>
         <View3D doc={doc} instantMs={time.instantMs} t={t} />
       </Suspense>

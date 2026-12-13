@@ -1,8 +1,8 @@
 import { useId, useMemo, useRef, useState } from 'react';
-import { PRESET_IDS, PRESET_LABELS, createDocument, deserializeDocument, encodeShareDetailed, gallery, MAX_SHARE_CHARS, serializeDocument, type PresetId } from '@adlucem/document';
+import { deserializeDocument, encodeShareDetailed, gallery, MAX_SHARE_CHARS, serializeDocument } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Callout } from '../components/Callout.tsx';
-import { Field, SelectInput, TextInput } from '../components/controls.tsx';
+import { Field, TextInput } from '../components/controls.tsx';
 import { TextField } from '../components/fields.tsx';
 import { Icon } from '../components/icons.tsx';
 import { intlTag, useLocale, useT } from '../i18n/index.ts';
@@ -96,7 +96,6 @@ export function DocumentsPanel({ onDone }: { onDone?: () => void }) {
   const [openErrors, setOpenErrors] = useState<{ path: string; message: string }[] | null>(null);
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState('');
-  const [preset, setPreset] = useState<PresetId>('horizontal');
   const [copied, setCopied] = useState(false);
   const [kept, setKept] = useState<KeptDoc[]>(() => readLibrary(storage));
   const lang: 'en' | 'fr' = locale === 'fr' ? 'fr' : 'en';
@@ -151,17 +150,6 @@ export function DocumentsPanel({ onDone }: { onDone?: () => void }) {
     } catch {
       setCopied(false);
       setMessage(t('docs.copyFailed'));
-    }
-  };
-
-  const createNew = (): void => {
-    try {
-      const fresh = createDocument({ preset, place: doc.place, language: doc.layout.language, epochYear: doc.time.epochYear });
-      store.loadDocument(fresh, preset);
-      setMessage(t('docs.created'));
-      onDone?.();
-    } catch (e) {
-      setMessage(t('export.failed', { what: t('docs.new'), message: e instanceof Error ? e.message : String(e) }));
     }
   };
 
@@ -234,19 +222,6 @@ export function DocumentsPanel({ onDone }: { onDone?: () => void }) {
         ) : (
           <Callout kind="error">{t('docs.shareFailed')}</Callout>
         )}
-      </section>
-      <section className="gn-docs__block" aria-labelledby="docs-new">
-        <h3 id="docs-new" className="gn-over">{t('docs.new')}</h3>
-        <Field id="new-preset" label={t('docs.newPreset')} hint={t('docs.newHelp')}>
-          <SelectInput id="new-preset" value={preset} onChange={(e) => setPreset(e.target.value as PresetId)}>
-            {PRESET_IDS.map((p) => (
-              <option key={p} value={p}>{PRESET_LABELS[p][lang]}</option>
-            ))}
-          </SelectInput>
-        </Field>
-        <div className="gn-cluster">
-          <Button variant="secondary" icon="plus" onClick={createNew} data-testid="new-from-preset">{t('docs.newCreate')}</Button>
-        </div>
       </section>
       <section className="gn-docs__block" aria-labelledby="docs-gallery">
         <h3 id="docs-gallery" className="gn-over">{t('docs.gallery')}</h3>

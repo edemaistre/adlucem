@@ -95,7 +95,7 @@
 .gn-daybar { position: relative; flex: 1 1 200px; min-width: 140px; }
 .gn-daybar__track { position: absolute; inset-inline: 0; inset-block-start: 6px; height: 8px; border-radius: 4px; background: var(--line-strong); overflow: hidden; }
 .gn-daybar__band { position: absolute; inset-block: 0; background: var(--sun); opacity: .45; }
-.gn-daybar .gn-range { position: relative; }
+.gn-daybar .gn-range { position: relative; height: 20px; min-height: 0; }
 .gn-daybar__scale { display: flex; justify-content: space-between; margin-block-start: 3px; font-size: 11px; color: var(--ink-3); }
 .gn-timebar__buttons { flex: none; display: flex; align-items: center; gap: 8px; }
 .gn-timebar__buttons .gn-btn[aria-pressed='true'] { background: var(--well); }

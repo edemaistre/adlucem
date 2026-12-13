@@ -1,19 +1,18 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { sunRiseTransitSet } from '@adlucem/astro';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { PRESET_IDS, PRESET_LABELS, type PresetId } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Icon, type IconName } from '../components/icons.tsx';
-import { RangeInput } from '../components/controls.tsx';
 import { CheckField, NumberField, SelectField, TextField } from '../components/fields.tsx';
 import { intlTag, useLocale, useT, type TFunction } from '../i18n/index.ts';
 import { applyPreset, setCasterKind, setOutlineKind } from '../state/actions.ts';
 import { useDoc, useDocValue, useRenderNow, useShadow, useStore, useTime, useUi } from '../state/hooks.tsx';
 import { fmtNum } from '../state/format.ts';
 import { formatClock } from '../state/parsers.ts';
-import { isoDateInZone, parseIsoDate, secondsOfDay, zonedToInstant } from '../state/time.ts';
+import { isoDateInZone, secondsOfDay } from '../state/time.ts';
 import { ExportsPanel } from './ExportsPanel.tsx';
 import { OrientationPanel } from './OrientationPanel.tsx';
 import { PlacePanel } from './PlacePanel.tsx';
+import { TimeBar } from './TimeBar.tsx';
 import { ViewTabs } from './ViewTabs.tsx';
 
 export const GUIDED_STEPS = ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export'] as const;
@@ -192,30 +191,6 @@ function PreviewStep() {
   );
 }
 
-/** Daylight of the shown day as 0..1440 minute spans of the local day, from the sunrise and sunset of the engine. */
-function useDaySpans(instantMs: number, zone: string, latDeg: number, lonDeg: number): [number, number][] {
-  const day = isoDateInZone(instantMs, zone);
-  return useMemo(() => {
-    try {
-      const d = parseIsoDate(day);
-      if (!d) return [];
-      const midnight = zonedToInstant(d.year, d.month, d.day, 0, 0, 0, zone);
-      const ev = sunRiseTransitSet(midnight, (latDeg * Math.PI) / 180, (lonDeg * Math.PI) / 180);
-      if (ev.state === 'polarDay') return [[0, 1440]] as [number, number][];
-      if (ev.state === 'polarNight') return [];
-      const minutes = (i: number): number => secondsOfDay(i, zone) / 60;
-      const rise = ev.rise === null ? null : minutes(ev.rise);
-      const set = ev.set === null ? null : minutes(ev.set);
-      if (rise !== null && set !== null) return rise < set ? [[rise, set]] : [[0, set], [rise, 1440]];
-      if (rise !== null) return [[rise, 1440]];
-      if (set !== null) return [[0, set]];
-      return [];
-    } catch {
-      return [];
-    }
-  }, [day, zone, latDeg, lonDeg]);
-}
-
 /** Preview card: the plain sentence about the watch and the dial, the day slider, the link to the Dial and watch view. */
 function GapCard() {
   const t = useT();
@@ -228,8 +203,6 @@ function GapCard() {
   const zone = doc.place.timeZone;
   const dateIso = isoDateInZone(time.instantMs, zone);
   const secs = secondsOfDay(time.instantMs, zone);
-  const minutes = Math.floor(secs / 60);
-  const spans = useDaySpans(time.instantMs, zone, doc.place.latitudeDeg, doc.place.longitudeDeg);
   const watch = formatClock(secs / 3600);
   const fmtDate = (() => {
     try {
@@ -238,10 +211,6 @@ function GapCard() {
       return dateIso;
     }
   })();
-  const setMinute = (m: number): void => {
-    const d = parseIsoDate(dateIso);
-    if (d) store.scrubTo(zonedToInstant(d.year, d.month, d.day, Math.floor(m / 60), m % 60, 0, zone));
-  };
   const onWatch = ui.view === 'watch';
   return (
     <section className="gn-card gn-guided__gap" aria-label={t('guided.gap.card')} data-testid="gap-card">
@@ -250,13 +219,6 @@ function GapCard() {
           {sh.sunlit ? rich(t, 'guided.gap.reading', { watch, dial: formatClock(sh.apparentTimeHours) }, ['watch', 'dial'], 'dial') : rich(t, 'guided.gap.dark', { watch }, ['watch'])}
         </p>
       ) : null}
-      <div className="gn-guided__day">
-        <div className="gn-guided__track" aria-hidden="true" />
-        {spans.map(([a, b]) => (
-          <div key={a} className="gn-guided__band" aria-hidden="true" style={{ insetInlineStart: `${(a / 1440) * 100}%`, inlineSize: `${((b - a) / 1440) * 100}%` }} />
-        ))}
-        <RangeInput time min={0} max={1439} step={1} value={minutes} aria-label={t('guided.gap.slider')} aria-valuetext={watch} onChange={(e) => setMinute(Number(e.target.value))} data-testid="gap-slider" />
-      </div>
       <div className="gn-guided__gapfoot">
         <span className="gn-hint">
           {fmtDate}, {zone}
@@ -370,6 +332,7 @@ export function GuidedFlow() {
           <ViewTabs />
         </div>
         <GapCard />
+        <TimeBar />
       </div>
     </div>
   );
