@@ -364,6 +364,10 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     // horizontal, below the plate, and the plate stands on two posts (a ground parallel to a tilted plate would be wrong).
     const free = d.surface === 'free';
     const kind = d.surface === 'wall' ? 'wall' : 'ground';
+    // An equatorial style crosses the plate, so the dial is read from both faces: the marks and the lettering are repeated underneath.
+    const gAxis = new Vector3(...d.gnomon.to).sub(new Vector3(...d.gnomon.from));
+    const crossing = free && gAxis.length() > 1e-9 && Math.abs(gAxis.normalize().dot(new Vector3(...d.frame.n))) > 0.95;
+    const zBack = -slab;
     const unit = kind === 'wall' ? palette.brick : palette.paver;
     const tint = kind === 'wall' ? palette.brickTint : palette.paverTint;
     let maps = cache.pattern.get(kind);
@@ -432,6 +436,17 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
       const seg = new LineSegments(g, new LineBasicMaterial({ color: palette.role[role] }));
       seg.userData['role'] = role;
       plateGroup.add(seg);
+      if (crossing) {
+        // Same radial lines on the underside (the shadow plane cuts the plate along one line through the centre, both faces).
+        const back = arr.slice();
+        for (let i = 2; i < back.length; i += 3) back[i] = zBack - 0.15;
+        const bg = new BufferGeometry();
+        bg.setAttribute('position', new Float32BufferAttribute(back, 3));
+        const bseg = new LineSegments(bg, new LineBasicMaterial({ color: palette.role[role] }));
+        bseg.userData['role'] = role;
+        bseg.userData['underside'] = true;
+        plateGroup.add(bseg);
+      }
     }
 
     // Lettering of the drawing: canvas-texture quads lying on the plate, right way round seen from the front.
@@ -459,6 +474,23 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
       holder.add(quad);
       plateGroup.add(holder);
       texts++;
+      if (crossing) {
+        // Underside copy at the same place, mirrored so that it reads right way round from below (a negative scale also flips the visible side).
+        const bh = new Group();
+        bh.position.set(tx.position[0], tx.position[1], zBack - 0.3);
+        bh.rotation.z = (tx.angleDeg * Math.PI) / 180;
+        bh.scale.x = -1;
+        const bq = new Mesh(unitQuad, clay(new Color(1, 1, 1), { map: tt.texture, alphaMap: tt.alpha, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+        (bq.material as MeshStandardMaterial).side = DoubleSide;
+        bq.scale.copy(quad.scale);
+        bq.position.copy(quad.position);
+        bq.receiveShadow = true;
+        bq.renderOrder = 2;
+        bq.userData['text'] = tx.id;
+        bq.userData['underside'] = true;
+        bh.add(bq);
+        plateGroup.add(bh);
+      }
     }
     plateGroup.userData['texts'] = texts;
     staticGroup.add(plateGroup);
