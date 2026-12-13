@@ -467,6 +467,12 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     const r = Math.max(d.gnomon.thicknessMm / 2, R * 0.008);
     const from = v3(d.gnomon.from);
     const to = v3(d.gnomon.to);
+    // An equatorial style crosses the plate: it is a rod through the dial, so it shows on the underside too (same length, capped).
+    // Only for a tilted plate (free ground); a flat or wall plate has the ground or the wall behind it.
+    const front = to.clone().sub(from);
+    if (free && front.length() > 1e-9 && Math.abs(front.clone().normalize().dot(new Vector3(...N))) > 0.95) {
+      from.addScaledVector(front.clone().normalize(), -Math.min(front.length(), R * 1.2));
+    }
     const axis = to.clone().sub(from);
     const len = axis.length();
     const gnomonMat = clay(palette.gnomon, { bumpMap: noise, bumpScale: 0.5 });
