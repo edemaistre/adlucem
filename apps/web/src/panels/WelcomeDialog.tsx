@@ -67,7 +67,7 @@ export function WelcomeDialog({ open, onClose }: { open: boolean; onClose: () =>
         </>
       }
     >
-      <div className="gn-welcome" data-testid="welcome" data-page={page}>
+      <div className="gn-welcome" data-testid="welcome-dialog" data-page={page}>
         <ol className="gn-welcome__dots" aria-label={t('welcome.stepOf', { n: page + 1, total: PAGES })}>
           {Array.from({ length: PAGES }, (_, i) => (
             <li key={i} className={i === page ? 'is-on' : i < page ? 'is-done' : ''} aria-current={i === page ? 'step' : undefined} />

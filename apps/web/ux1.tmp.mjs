@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const S='/private/tmp/claude-501/s/083823655272/scratchpad/ux/';
+const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:1440,height:900}});
+await p.goto('http://127.0.0.1:4173/?welcome=1');
+await p.waitForTimeout(1200);
+await p.screenshot({path:S+'intro1.png'});
+console.log(await p.evaluate(()=>document.body.innerText.slice(0,1500)));
+console.log(await p.evaluate(()=>[...document.querySelectorAll('button,a,[role=tab],input,select')].map(e=>e.tagName+':'+(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,40)+'|'+(e.dataset.testid||'')).join('\n')));
+await b.close();
