@@ -360,23 +360,47 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     slabMesh.userData['slabMm'] = slab;
     plateGroup.add(slabMesh);
 
-    // The surface the plate is fixed on, against the back of the slab: bricks on a wall, pavement on the ground.
-    const unit = d.surface === 'wall' ? palette.brick : palette.paver;
-    const tint = d.surface === 'wall' ? palette.brickTint : palette.paverTint;
-    const pkey = `${d.surface}`;
-    let maps = cache.pattern.get(pkey);
+    // The surface. Flat plate: pavement against its back. Standing plate: bricks against its back. Tilted plate: the ground stays
+    // horizontal, below the plate, and the plate stands on two posts (a ground parallel to a tilted plate would be wrong).
+    const free = d.surface === 'free';
+    const kind = d.surface === 'wall' ? 'wall' : 'ground';
+    const unit = kind === 'wall' ? palette.brick : palette.paver;
+    const tint = kind === 'wall' ? palette.brickTint : palette.paverTint;
+    let maps = cache.pattern.get(kind);
     if (!maps) {
-      maps = patternMaps(d.surface, unit, tint);
-      cache.pattern.set(pkey, maps);
+      maps = patternMaps(kind, unit, tint);
+      cache.pattern.set(kind, maps);
     }
     const size = Math.max(24 * R, 4800);
     maps.map.repeat.set(size / maps.tileMm[0], size / maps.tileMm[1]);
     maps.bump.repeat.copy(maps.map.repeat);
-    const surface = new Mesh(new PlaneGeometry(size, size), clay(new Color(1, 1, 1), { map: maps.map, bumpMap: maps.bump, bumpScale: 2.2 }));
-    surface.position.z = -slab - 0.05;
-    surface.receiveShadow = true;
-    surface.userData['surface'] = d.surface;
-    plateGroup.add(surface);
+    const surfaceMat = clay(new Color(1, 1, 1), { map: maps.map, bumpMap: maps.bump, bumpScale: 2.2 });
+    if (free && d.groundZMm !== null) {
+      const ground = new Mesh(new PlaneGeometry(size, size), surfaceMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = d.groundZMm;
+      ground.receiveShadow = true;
+      ground.userData['surface'] = 'ground';
+      staticGroup.add(ground);
+      // Two posts under the two lowest corners of the plate.
+      const lows = [...d.plate.vertices].sort((p, q) => p[2] - q[2]).slice(0, 2);
+      const postR = clamp(slab * 0.7, 3, 14);
+      for (const vtx of lows) {
+        const top = vtx[2] - slab * Math.abs(d.frame.n[2]);
+        const h = Math.max(top - d.groundZMm, 1);
+        const post = new Mesh(new CylinderGeometry(postR, postR * 1.15, h, 14), clay(palette.plate, { bumpMap: noise, bumpScale: 0.8 }));
+        post.position.set(vtx[0], d.groundZMm + h / 2, -vtx[1]);
+        post.castShadow = true;
+        post.receiveShadow = true;
+        staticGroup.add(post);
+      }
+    } else {
+      const surface = new Mesh(new PlaneGeometry(size, size), surfaceMat);
+      surface.position.z = -slab - 0.05;
+      surface.receiveShadow = true;
+      surface.userData['surface'] = d.surface;
+      plateGroup.add(surface);
+    }
 
     // A soft contact shadow under the slab, for the moments when the Sun casts none.
     const blobSize = R * 3.1;
@@ -386,7 +410,7 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     );
     blob.position.set((d.plate.outline.reduce((a, p) => a + p[0], 0) / d.plate.outline.length), (d.plate.outline.reduce((a, p) => a + p[1], 0) / d.plate.outline.length), -slab + 0.02);
     blob.renderOrder = 1;
-    plateGroup.add(blob);
+    if (!free) plateGroup.add(blob);
 
     // Engraved lines: crisp, one colour per role, just in front of the front face.
     const byRole = new Map<LineRole, number[]>();
@@ -475,7 +499,7 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     // Initial viewpoint: in front of the plate (outward normal), raised, and on the side of the bottom edge of the drawing.
     const vh = Math.hypot(d.frame.V[0], d.frame.V[1]);
     const side = vh > 1e-6 ? 0.45 / vh : 0;
-    const dirEnu: V3 = [0.75 * d.frame.n[0] - side * d.frame.V[0], 0.75 * d.frame.n[1] - side * d.frame.V[1], 0.75 * d.frame.n[2] + 0.35];
+    const dirEnu: V3 = [0.75 * d.frame.n[0] - side * d.frame.V[0], 0.75 * d.frame.n[1] - side * d.frame.V[1], 0.75 * d.frame.n[2] + (d.surface === 'free' ? 0.7 : 0.35)];
     const radius = R * 3.8;
     if (!orbit || Math.abs(R / lastRadiusMm - 1) > 0.01) {
       const t = enuToThree(d.plate.centre);

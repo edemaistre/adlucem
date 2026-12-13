@@ -1,51 +1,64 @@
-<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="222.7 173.6 755.6 566.7">
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="91.3 119.8 1024.4 768.3">
   <defs>
-    <clipPath id="plate-top-clip">
-      <ellipse cx="600" cy="500" rx="258.5" ry="113.5" />
-    </clipPath>
+    <style>
+      .outline { stroke: #1E242B; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+      .hour-line { stroke: #374151; stroke-width: 2; stroke-linecap: round; }
+    </style>
   </defs>
-  <g id="rod-lower">
-    <path d="M 591 605 L 591 700 A 9 9 0 0 0 609 700 L 609 605 Z" fill="#2563EB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
-  </g>
-  <g id="dial-plate-rim">
-    <path d="M 340 500 L 340 518 A 260 115 0 0 0 860 518 L 860 500 A 260 115 0 0 1 340 500 Z" fill="#CBD5E1" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
-  </g>
-  <g id="dial-plate-top">
-    <ellipse cx="600" cy="500" rx="260" ry="115" fill="#E5E7EB" stroke="#23262D" stroke-width="3" />
-  </g>
-  <g id="hour-lines" clip-path="url(#plate-top-clip)" stroke="#23262D" stroke-width="2" stroke-linecap="round">
-    <line x1="600" y1="500" x2="860" y2="500" />
-    <line x1="600" y1="500" x2="851.1" y2="529.8" />
-    <line x1="600" y1="500" x2="825.2" y2="557.5" />
-    <line x1="600" y1="500" x2="783.8" y2="581.3" />
-    <line x1="600" y1="500" x2="730" y2="599.6" />
-    <line x1="600" y1="500" x2="667.3" y2="611.1" />
-    <line x1="600" y1="500" x2="600" y2="615" />
-    <line x1="600" y1="500" x2="532.7" y2="611.1" />
-    <line x1="600" y1="500" x2="470" y2="599.6" />
-    <line x1="600" y1="500" x2="416.2" y2="581.3" />
-    <line x1="600" y1="500" x2="374.8" y2="557.5" />
-    <line x1="600" y1="500" x2="348.9" y2="529.8" />
-    <line x1="600" y1="500" x2="340" y2="500" />
-    <line x1="600" y1="500" x2="348.9" y2="470.2" />
-    <line x1="600" y1="500" x2="374.8" y2="442.5" />
-    <line x1="600" y1="500" x2="416.2" y2="418.7" />
-    <line x1="600" y1="500" x2="470" y2="400.4" />
-    <line x1="600" y1="500" x2="532.7" y2="388.9" />
-    <line x1="600" y1="500" x2="600" y2="385" />
-    <line x1="600" y1="500" x2="667.3" y2="388.9" />
-    <line x1="600" y1="500" x2="730" y2="400.4" />
-    <line x1="600" y1="500" x2="783.8" y2="418.7" />
-    <line x1="600" y1="500" x2="825.2" y2="442.5" />
-    <line x1="600" y1="500" x2="851.1" y2="470.2" />
-  </g>
-  <g id="shadow-stripe" clip-path="url(#plate-top-clip)">
-    <polygon points="602.2,491.3 597.8,508.7 837.8,570.0 842.2,552.6" fill="#F26A1B" />
-  </g>
-  <g id="rod-upper">
-    <path d="M 591 236 L 591 500 A 9 4.5 0 0 0 609 500 L 609 236 Z" fill="#2563EB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
-  </g>
-  <g id="rod-ball">
-    <circle cx="600" cy="222" r="18" fill="#2563EB" stroke="#23262D" stroke-width="3" />
+  <g transform="translate(600, 465) scale(1.10) translate(-600, -525)">
+    <g id="ground-slab">
+      <path class="outline" fill="#D1D5DB" d="         M 264.5 643.5         L 264.5 665.5         C 265.0 675.0, 271.5 683.5, 284.1 689.6         L 641.9 864.4         C 661.8 874.1, 688.5 872.3, 701.5 860.2         L 934.5 643.8         C 939.5 639.0, 941.5 634.0, 941.5 629.0         L 941.5 607.0         L 701.5 838.2         L 284.1 667.6         Z" />
+      <path class="outline" fill="#E5E7EB" d="         M 504.5 411.8         L 271.5 628.2         C 258.5 640.3, 264.2 657.9, 284.1 667.6         L 641.9 842.4         C 661.8 852.1, 688.5 850.3, 701.5 838.2         L 934.5 621.8         C 947.5 609.7, 941.8 592.1, 921.9 582.4         L 564.1 407.6         C 544.2 397.9, 517.5 400.0, 504.5 411.8         Z" />
+    </g>
+    <g id="blue-gnomon-back">
+      <path class="outline" fill="#2563EB" d="         M 594.7 417.1         L 439.6 521.7         A 9.5 9.5 0 0 0 450.2 537.5         L 605.3 432.9         Z" />
+    </g>
+    <g id="support-posts">
+      <path class="outline" fill="#D1D5DB" d="         M 583.1 540.0         L 583.1 692.5         A 11 6 0 0 0 605.1 692.5         L 605.1 540.0         Z" />
+      <path class="outline" fill="#D1D5DB" d="         M 690.1 495.0         L 690.1 629.7         A 11 6 0 0 0 712.1 629.7         L 712.1 495.0         Z" />
+    </g>
+    <g id="dial-disc">
+      <g transform="translate(586.6, 434.0) matrix(0.56, -0.52, -0.6081, -1.0041, 0, 0)">
+        <circle cx="0" cy="0" r="150" fill="#D1D5DB" stroke="#1E242B" stroke-width="3" />
+      </g>
+      <g transform="translate(600, 425) matrix(0.56, -0.52, -0.6081, -1.0041, 0, 0)">
+        <circle cx="0" cy="0" r="150" fill="#E5E7EB" stroke="#1E242B" stroke-width="3" />
+      </g>
+    </g>
+    <g id="dial-face-details" transform="translate(600, 425) matrix(0.56, -0.52, -0.6081, -1.0041, 0, 0)">
+      <g id="hour-lines" stroke="#374151" stroke-width="2" stroke-linecap="round">
+        <line x1="18.0" y1="0.0" x2="136.0" y2="0.0" />
+        <line x1="17.4" y1="4.7" x2="131.4" y2="35.2" />
+        <line x1="15.6" y1="9.0" x2="117.8" y2="68.0" />
+        <line x1="12.7" y1="12.7" x2="96.2" y2="96.2" />
+        <line x1="9.0" y1="15.6" x2="68.0" y2="117.8" />
+        <line x1="4.7" y1="17.4" x2="35.2" y2="131.4" />
+        <line x1="0.0" y1="18.0" x2="0.0" y2="136.0" />
+        <line x1="-4.7" y1="17.4" x2="-35.2" y2="131.4" />
+        <line x1="-9.0" y1="15.6" x2="-68.0" y2="117.8" />
+        <line x1="-12.7" y1="12.7" x2="-96.2" y2="96.2" />
+        <line x1="-15.6" y1="9.0" x2="-117.8" y2="68.0" />
+        <line x1="-17.4" y1="4.7" x2="-131.4" y2="35.2" />
+        <line x1="-18.0" y1="0.0" x2="-136.0" y2="0.0" />
+        <line x1="-17.4" y1="-4.7" x2="-131.4" y2="-35.2" />
+        <line x1="-15.6" y1="-9.0" x2="-117.8" y2="-68.0" />
+        <line x1="-12.7" y1="-12.7" x2="-96.2" y2="-96.2" />
+        <line x1="-9.0" y1="-15.6" x2="-68.0" y2="-117.8" />
+        <line x1="-4.7" y1="-17.4" x2="-35.2" y2="-131.4" />
+        <line x1="0.0" y1="-18.0" x2="0.0" y2="-136.0" />
+        <line x1="4.7" y1="-17.4" x2="35.2" y2="-131.4" />
+        <line x1="9.0" y1="-15.6" x2="68.0" y2="-117.8" />
+        <line x1="12.7" y1="-12.7" x2="96.2" y2="-96.2" />
+        <line x1="15.6" y1="-9.0" x2="117.8" y2="-68.0" />
+        <line x1="17.4" y1="-4.7" x2="131.4" y2="-35.2" />
+      </g>
+      <g id="orange-shadow">
+        <path fill="#F26A1B" stroke="#1E242B" stroke-width="3" stroke-linejoin="round" d="           M -9.5 -2.5           L 9.5 2.5           L 48.0 -132.0           L 26.0 -138.0           Z" />
+      </g>
+    </g>
+    <g id="blue-gnomon-front">
+      <path class="outline" fill="#2563EB" d="         M 594.7 417.1         L 740.6 318.7         L 751.2 334.5         L 605.3 432.9         A 9.5 7 -34 0 1 594.7 417.1         Z" />
+      <circle class="outline" cx="745.9" cy="326.6" r="17" fill="#2563EB" />
+    </g>
   </g>
 </svg>

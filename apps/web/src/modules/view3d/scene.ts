@@ -49,11 +49,19 @@ export interface SceneText {
   upEnu: V3;
 }
 
-export type SurfaceKind = 'wall' | 'ground';
+export type SurfaceKind = 'wall' | 'ground' | 'free';
 
-/** Ground when the outward normal of the plane is closer to the vertical than 60 degrees, a wall otherwise. */
+/**
+ * What the plate is fixed on. 'ground': a flat plate (normal within 5 degrees of the vertical), pavement against its back.
+ * 'wall': a standing plate (normal within 5 degrees of the horizontal), bricks against its back. 'free': any tilted plate (inclined,
+ * polar, equatorial): the ground stays HORIZONTAL, below the plate, and the plate stands above it on two posts. The ground is never
+ * parallel to a tilted plate (it is only at the poles, where the equatorial plate is flat).
+ */
 export function surfaceOf(n: V3): SurfaceKind {
-  return Math.abs(n[2]) >= 0.5 ? 'ground' : 'wall';
+  const z = Math.abs(n[2]);
+  if (z >= Math.cos((5 * Math.PI) / 180)) return 'ground';
+  if (z <= Math.sin((5 * Math.PI) / 180)) return 'wall';
+  return 'free';
 }
 
 export interface SceneDescription {
@@ -83,6 +91,8 @@ export interface SceneDescription {
   };
   /** What the plate is fixed on: a wall (brick pattern) when the plane stands up, the ground (pavement pattern) when it lies flat. */
   surface: SurfaceKind;
+  /** ENU height (mm) of the horizontal ground under a tilted plate ('free' surface only), else null. */
+  groundZMm: number | null;
   /** Unit vector from the site to the Sun in ENU. */
   sunDirection: V3;
   sunAltitudeDeg: number;
@@ -331,6 +341,7 @@ export function sceneDescription(doc: DialDocument, instantMs: number): SceneDes
     plate: { outline, vertices, radiusMm, centre },
     gnomon: { kind: c.kind, from, to, nodus, thicknessMm: c.thicknessMm },
     surface: surfaceOf(f.n),
+    groundZMm: surfaceOf(f.n) === 'free' ? Math.min(...outline.map((q) => toEnu([q[0], q[1], 0])[2])) - 0.3 * radiusMm : null,
     sunDirection: [sun[0], sun[1], sun[2]],
     sunAltitudeDeg: state.sunAltitudeDeg,
     sunAzimuthDeg: state.sunAzimuthDeg,

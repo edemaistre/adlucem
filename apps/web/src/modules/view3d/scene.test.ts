@@ -155,18 +155,33 @@ describe('sceneDescription geometry', () => {
 
 describe('the surface under the plate', () => {
   const t0 = Date.UTC(2026, 5, 21, 10, 0, 0);
-  it('is the ground for a flat plane, up or down, and a wall for a standing one', () => {
+  const deg = (d: number): number => (d * Math.PI) / 180;
+  it('is pavement for a flat plate, bricks for a standing one, and a free horizontal ground for anything tilted', () => {
     expect(surfaceOf([0, 0, 1])).toBe('ground');
     expect(surfaceOf([0, 0, -1])).toBe('ground');
     expect(surfaceOf([0, -1, 0])).toBe('wall');
-    expect(surfaceOf([Math.sqrt(0.5), 0, Math.sqrt(0.5)])).toBe('ground'); // 45 degrees from the vertical: the ground side of the limit
-    expect(surfaceOf([Math.sqrt(0.75), 0, 0.5])).toBe('ground');
-    expect(surfaceOf([Math.sqrt(0.76), 0, 0.49])).toBe('wall');
+    expect(surfaceOf([Math.sin(deg(4)), 0, Math.cos(deg(4))])).toBe('ground'); // 4 degrees from flat
+    expect(surfaceOf([Math.sin(deg(6)), 0, Math.cos(deg(6))])).toBe('free'); // 6 degrees from flat
+    expect(surfaceOf([Math.sin(deg(45)), 0, Math.cos(deg(45))])).toBe('free');
+    expect(surfaceOf([Math.cos(deg(6)), 0, Math.sin(deg(6))])).toBe('free'); // 6 degrees from standing
+    expect(surfaceOf([Math.cos(deg(4)), 0, Math.sin(deg(4))])).toBe('wall');
   });
-  it('follows the preset: horizontal dials lie on the ground, vertical ones hang on a wall', () => {
+  it('follows the preset: flat on the ground, vertical on a wall, tilted ones free above a horizontal ground', () => {
     expect(sceneDescription(doc('horizontal'), t0).surface).toBe('ground');
     expect(sceneDescription(doc('verticalDirect'), t0).surface).toBe('wall');
     expect(sceneDescription(doc('verticalDeclining', 45.76, 4.84, { wallDeclinationDeg: 30 }), t0).surface).toBe('wall');
+    for (const preset of ['inclinedDeclining', 'polar', 'equatorial'] as const) {
+      const s = sceneDescription(doc(preset), t0);
+      expect(s.surface, preset).toBe('free');
+      // The ground is horizontal (a height in ENU) and lies below every corner of the plate.
+      expect(s.groundZMm, preset).not.toBeNull();
+      expect(s.groundZMm!, preset).toBeLessThan(Math.min(...s.plate.vertices.map((v) => v[2])));
+    }
+    expect(sceneDescription(doc('horizontal'), t0).groundZMm).toBeNull();
+  });
+  it('the equatorial plate is flat only at a pole, so only there it lies on the ground', () => {
+    expect(sceneDescription(doc('equatorial', 89.99), t0).surface).toBe('ground');
+    expect(sceneDescription(doc('equatorial', 45.76), t0).surface).toBe('free');
   });
 });
 
