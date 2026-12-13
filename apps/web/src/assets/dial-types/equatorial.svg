@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="222.7 173.6 755.6 566.7">
+  <defs>
+    <clipPath id="plate-top-clip">
+      <ellipse cx="600" cy="500" rx="258.5" ry="113.5" />
+    </clipPath>
+  </defs>
+  <g id="rod-lower">
+    <path d="M 591 605 L 591 700 A 9 9 0 0 0 609 700 L 609 605 Z" fill="#2563EB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="dial-plate-rim">
+    <path d="M 340 500 L 340 518 A 260 115 0 0 0 860 518 L 860 500 A 260 115 0 0 1 340 500 Z" fill="#CBD5E1" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="dial-plate-top">
+    <ellipse cx="600" cy="500" rx="260" ry="115" fill="#E5E7EB" stroke="#23262D" stroke-width="3" />
+  </g>
+  <g id="hour-lines" clip-path="url(#plate-top-clip)" stroke="#23262D" stroke-width="2" stroke-linecap="round">
+    <line x1="600" y1="500" x2="860" y2="500" />
+    <line x1="600" y1="500" x2="851.1" y2="529.8" />
+    <line x1="600" y1="500" x2="825.2" y2="557.5" />
+    <line x1="600" y1="500" x2="783.8" y2="581.3" />
+    <line x1="600" y1="500" x2="730" y2="599.6" />
+    <line x1="600" y1="500" x2="667.3" y2="611.1" />
+    <line x1="600" y1="500" x2="600" y2="615" />
+    <line x1="600" y1="500" x2="532.7" y2="611.1" />
+    <line x1="600" y1="500" x2="470" y2="599.6" />
+    <line x1="600" y1="500" x2="416.2" y2="581.3" />
+    <line x1="600" y1="500" x2="374.8" y2="557.5" />
+    <line x1="600" y1="500" x2="348.9" y2="529.8" />
+    <line x1="600" y1="500" x2="340" y2="500" />
+    <line x1="600" y1="500" x2="348.9" y2="470.2" />
+    <line x1="600" y1="500" x2="374.8" y2="442.5" />
+    <line x1="600" y1="500" x2="416.2" y2="418.7" />
+    <line x1="600" y1="500" x2="470" y2="400.4" />
+    <line x1="600" y1="500" x2="532.7" y2="388.9" />
+    <line x1="600" y1="500" x2="600" y2="385" />
+    <line x1="600" y1="500" x2="667.3" y2="388.9" />
+    <line x1="600" y1="500" x2="730" y2="400.4" />
+    <line x1="600" y1="500" x2="783.8" y2="418.7" />
+    <line x1="600" y1="500" x2="825.2" y2="442.5" />
+    <line x1="600" y1="500" x2="851.1" y2="470.2" />
+  </g>
+  <g id="shadow-stripe" clip-path="url(#plate-top-clip)">
+    <polygon points="602.2,491.3 597.8,508.7 837.8,570.0 842.2,552.6" fill="#F26A1B" />
+  </g>
+  <g id="rod-upper">
+    <path d="M 591 236 L 591 500 A 9 4.5 0 0 0 609 500 L 609 236 Z" fill="#2563EB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="rod-ball">
+    <circle cx="600" cy="222" r="18" fill="#2563EB" stroke="#23262D" stroke-width="3" />
+  </g>
+</svg>

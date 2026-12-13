@@ -201,6 +201,8 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
   let builtKey = '';
   let studioDir = new Vector3(0.4, 0.8, 0.6).normalize();
   let glyph: Group | null = null;
+  /** Disc radius of the Sun glyph in its own units, to keep its size on screen constant. */
+  let glyphR = 1;
   /** Where the Sun glyph slides along the line through the nodus: from `far` (its place) down to `near`, to stay inside the frame. */
   let glyphLine: { base: Vector3; dir: Vector3; far: number; near: number } | null = null;
   let disposed = false;
@@ -241,6 +243,10 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
           if (Math.abs(p.x) <= 0.86 && Math.abs(p.y) <= 0.8) break;
         }
       }
+      // Constant size on screen: the disc is about 2.2% of the view height whatever the zoom, so it never swallows the dial.
+      const dist = camera.position.distanceTo(glyph.position);
+      const wanted = dist * 2 * Math.tan((camera.fov * Math.PI) / 360) * 0.022;
+      glyph.scale.setScalar(wanted / glyphR);
     }
     renderer.render(scene, camera);
   }
@@ -494,6 +500,7 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
   function sunGlyph(R: number, dim: boolean): Group {
     const g = new Group();
     const r = R * 0.085;
+    glyphR = r;
     const o = dim ? 0.35 : 1;
     const common = { color: palette.sun, transparent: true, depthTest: false, depthWrite: false, fog: false } as const;
     const halo = new Mesh(new PlaneGeometry(r * 6, r * 6), new MeshBasicMaterial({ ...common, alphaMap: falloff(), opacity: 0.55 * o }));
@@ -570,7 +577,7 @@ export function createEngine(host: HTMLElement, options: EngineOptions): Engine 
     glyph = sunGlyph(R, !up);
     glyph.position.copy(sp);
     glyph.name = 'sun';
-    glyphLine = { base: v3(d.gnomon.nodus), dir: sun.clone(), far: sp.clone().sub(v3(d.gnomon.nodus)).length(), near: R * 0.45 };
+    glyphLine = { base: v3(d.gnomon.nodus), dir: sun.clone(), far: sp.clone().sub(v3(d.gnomon.nodus)).length(), near: R * 1.1 };
     dynGroup.add(glyph);
     if (up) {
       const opacity = bundle.facing ? 0.55 : 0.22;

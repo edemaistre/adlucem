@@ -220,4 +220,4 @@
 .gn-typecard[aria-checked='true'] { border-color: var(--sky); box-shadow: inset 0 0 0 1px var(--sky); background: var(--sky-soft); color: var(--ink); }
 .gn-typecard:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gn-typecard__label { line-height: 1.3; }
-.gn-typeart { display: block; inline-size: 100%; max-inline-size: 176px; block-size: auto; }
+.gn-typeart { display: block; inline-size: 100%; max-inline-size: 176px; block-size: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-radius: 8px; } /* fixed light tile: the drawings use dark lines and stay readable in the dark theme */

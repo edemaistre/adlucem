@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="201.0 162.9 798.9 599.2">
+  <g id="sundial-plate">
+    <path d="M 283.5 566.0 L 283.5 582.0 Q 283.5 590.9 300.1 596.8 L 659.9 725.2 Q 690 736 714.6 715.5 L 905.4 556.5 Q 916.5 547.3 916.5 540.0 L 916.5 524.0 Z" fill="#D1D5DB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+    <path d="M 294.6 549.5 Q 270 570 300.1 580.8 L 659.9 709.2 Q 690 720 714.6 699.5 L 905.4 540.5 Q 930 520 899.9 509.2 L 540.1 380.8 Q 510 370 485.4 390.5 Z" fill="#E5E7EB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="hour-lines" stroke="#23262D" stroke-width="2.5" stroke-linecap="round">
+    <line x1="600" y1="545" x2="407" y2="533" />
+    <line x1="600" y1="545" x2="432" y2="485" />
+    <line x1="600" y1="545" x2="503" y2="453" />
+    <line x1="600" y1="545" x2="599" y2="446" />
+    <line x1="600" y1="545" x2="767" y2="506" />
+    <line x1="600" y1="545" x2="793" y2="557" />
+    <line x1="600" y1="545" x2="768" y2="605" />
+    <line x1="600" y1="545" x2="697" y2="637" />
+  </g>
+  <g id="cast-shadow">
+    <polygon points="600,545 708,455 835,560" fill="#F26A1B" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+  </g>
+  <g id="gnomon">
+    <polygon points="600,545 708,455 708,195" fill="#2563EB" stroke="#23262D" stroke-width="3" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="129.3 84.4 936.3 702.2">
+  <g id="sundial-diagram" transform="translate(600, 455) scale(1.2) translate(-555, -455)">
+    <g id="tilt-wedge">
+      <polygon points="636,692 760,608 760,484" fill="#D8DCE3" stroke="#1E2028" stroke-width="2.6" stroke-linejoin="round" />
+      <polyline points="745,618 745,600 760,590" fill="none" stroke="#1E2028" stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M 684.0,659.5 A 58,58 0 0,0 668.4,637.8" fill="none" stroke="#F26A1B" stroke-width="4.5" stroke-linecap="round" />
+    </g>
+    <g id="sundial-slab">
+      <path d="M 342,556                Q 328,580 354,591                L 608,695                Q 634,706 648,682                L 771,478                Q 785,454 759,443                L 505,339                Q 479,328 465,352 Z" fill="#CFD4DC" stroke="#1E2028" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M 334,536                Q 320,560 346,571                L 600,675                Q 626,686 640,662                L 763,458                Q 777,434 751,423                L 497,319                Q 471,308 457,332 Z" fill="#E5E7EB" stroke="#1E2028" stroke-width="2.6" stroke-linejoin="round" />
+    </g>
+    <g id="inset-dial-face">
+      <path d="M 381,528                Q 370,546 390,554                L 589,636                Q 609,644 620,626                L 716,466                Q 727,448 707,440                L 508,358                Q 488,350 477,368 Z" fill="#FFFFFF" stroke="#1E2028" stroke-width="2.2" stroke-linejoin="round" />
+    </g>
+    <g id="hour-lines" stroke="#2B2E38" stroke-width="2.0" stroke-linecap="round">
+      <line x1="545.5" y1="514.6" x2="430" y2="528" />
+      <line x1="545.5" y1="514.6" x2="424" y2="480" />
+      <line x1="545.5" y1="514.6" x2="466" y2="420" />
+      <line x1="545.5" y1="514.6" x2="532" y2="394" />
+      <line x1="545.5" y1="514.6" x2="594" y2="596" />
+      <line x1="545.5" y1="514.6" x2="646" y2="574" />
+    </g>
+    <g id="shadow-wedge">
+      <polygon points="545.5,514.6 618.4,456.7 662,538" fill="#F26A1B" stroke="#1E2028" stroke-width="2.5" stroke-linejoin="round" />
+    </g>
+    <g id="gnomon">
+      <polygon points="545.5,514.6 618.4,456.7 618.4,178" fill="#2563EB" stroke="#1E2028" stroke-width="2.6" stroke-linejoin="round" />
+    </g>
+  </g>
+</svg>

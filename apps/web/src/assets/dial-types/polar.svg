@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="108.8 86.5 373.3 280.0">
+  <g id="layer-plate-depth" stroke="#23262D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="145,285 315,335 315,349 145,299" fill="#D1D5DB" />
+    <polygon points="315,335 445,180 445,194 315,349" fill="#C4C9D2" />
+  </g>
+  <g id="layer-plate-face">
+    <polygon points="145,285 315,335 445,180 275,130" fill="#E5E7EB" stroke="#23262D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g id="layer-shadow-stripe">
+    <polygon points="246,306.5 266,312.4 385.6,169.8 365.6,163.9" fill="#F26A1B" />
+  </g>
+  <g id="layer-hour-lines" stroke="#23262D" stroke-width="2" stroke-linecap="round">
+    <line x1="180.0" y1="286.0" x2="294.4" y2="149.6" />
+    <line x1="207.2" y1="294.0" x2="321.6" y2="157.6" />
+    <line x1="242.0" y1="298.0" x2="352.2" y2="166.6" />
+    <line x1="268.4" y1="312.0" x2="382.8" y2="175.6" />
+    <line x1="295.6" y1="320.0" x2="410.0" y2="183.6" />
+  </g>
+  <g id="layer-gnomon-style" stroke="#23262D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 237.5,297.2 L 393.5,111.2 L 399.3,116.0 L 243.3,302.0 Z" fill="#2563EB" />
+    <circle cx="396.4" cy="113.6" r="10" fill="#2563EB" />
+  </g>
+</svg>

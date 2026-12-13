@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="149.4 84.8 951.3 713.4">
+  <defs>
+    <style>
+      .outline {
+        stroke: #1E2025;
+        stroke-width: 3.5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .hour-line {
+        stroke: #374151;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        fill: none;
+      }
+    </style>
+  </defs>
+  
+  <g id="wall-slab">
+    <path class="outline" fill="#CFD4DC" d="       M 427,148       L 471,126       Q 478,122 492,124       L 876,178       Q 904,182 904,210       L 904,714       Q 904,728 897,732       L 853,754       L 853,210       L 427,148 Z     " />
+    <path class="outline" fill="#E5E7EB" d="       M 448,144       L 832,198       Q 860,202 860,230       L 860,734       Q 860,762 832,758       L 448,704       Q 420,700 420,672       L 420,168       Q 420,140 448,144 Z     " />
+  </g>
+  <g id="dial-face">
+    <path stroke="#1E2025" stroke-width="2.75" stroke-linejoin="round" fill="#FFFFFF" d="       M 484,204       L 796,248       Q 812,250 812,266       L 812,686       Q 812,702 796,700       L 484,656       Q 468,654 468,638       L 468,218       Q 468,202 484,204 Z     " />
+  </g>
+  <g id="hour-lines">
+    <line class="hour-line" x1="640" y1="285" x2="500" y2="380" />
+    <line class="hour-line" x1="640" y1="285" x2="500" y2="475" />
+    <line class="hour-line" x1="640" y1="285" x2="540" y2="625" />
+    <line class="hour-line" x1="640" y1="285" x2="640" y2="642" />
+    <line class="hour-line" x1="640" y1="285" x2="758" y2="625" />
+    <line class="hour-line" x1="640" y1="285" x2="782" y2="525" />
+    <line class="hour-line" x1="640" y1="285" x2="782" y2="415" />
+  </g>
+  <g id="shadow-wedge">
+    <polygon class="outline" fill="#F26A1B" points="640,285 640,545 758,625" />
+  </g>
+  <g id="gnomon">
+    <polygon class="outline" fill="#2563EB" points="640,285 640,545 345,602" />
+  </g>
+</svg>

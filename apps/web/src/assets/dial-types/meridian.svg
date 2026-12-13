@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" viewBox="68.4 41.1 1093.1 819.8">
+  <defs>
+    <clipPath id="dial-face-clip">
+      <path d="M 483 179 Q 483 169 493 173 L 787 298 Q 797 302 797 312 L 797 751 Q 797 761 787 757 L 493 632 Q 483 628 483 618 Z" />
+    </clipPath>
+  </defs>
+  <g id="meridian-sundial" transform="translate(-40, 0)">
+    <g id="wall-slab">
+      <path d="M 451 116 L 486 90 Q 496 82 510 88 L 858 236 Q 872 242 872 258 L 872 780 Q 872 794 861 801 L 826 816 L 447 645 Z" fill="#CFD5DF" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M 458 114 L 490 91 Q 498 86 509 90 L 855 238 Q 866 243 866 256 L 866 782" fill="none" stroke="#F1F3F6" stroke-width="2.5" stroke-linecap="round" />
+      <path d="M 447 128 Q 447 110 464 117 L 816 267 Q 833 274 833 292 L 833 803 Q 833 821 816 814 L 464 664 Q 447 657 447 639 Z" fill="#E5E8EE" stroke="#1F2937" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M 451 130 Q 451 115 466 121 L 814 269 Q 829 276 829 292 L 829 800" fill="none" stroke="#F5F7FA" stroke-width="2" stroke-linecap="round" />
+    </g>
+    <g id="dial-face">
+      <path d="M 483 179 Q 483 169 493 173 L 787 298 Q 797 302 797 312 L 797 751 Q 797 761 787 757 L 493 632 Q 483 628 483 618 Z" fill="#FFFFFF" stroke="#4B5563" stroke-width="2" stroke-linejoin="round" />
+    </g>
+    <g id="analemma-curves" clip-path="url(#dial-face-clip)">
+      <path d="M 640 280                C 685 299, 710 345, 695 395                C 682 435, 640 460, 640 475                C 640 490, 560 545, 565 605                C 570 650, 610 662, 640 670                C 670 682, 710 698, 715 655                C 720 600, 640 490, 640 475                C 640 460, 598 405, 585 360                C 570 305, 595 261, 640 280 Z" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 640 305                C 672 319, 690 355, 678 395                C 668 428, 640 452, 640 470                C 640 488, 585 535, 588 585                C 591 625, 618 637, 640 645                C 662 653, 689 665, 692 628                C 695 582, 640 488, 640 470                C 640 452, 612 405, 602 368                C 590 322, 608 291, 640 305 Z" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 640 330                C 659 338, 670 365, 662 395                C 656 420, 640 445, 640 465                C 640 485, 608 525, 610 565                C 612 598, 626 610, 640 618                C 654 626, 668 634, 670 603                C 672 565, 640 485, 640 465                C 640 445, 624 405, 618 375                C 610 340, 621 322, 640 330 Z" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <g id="noon-line">
+      <line x1="640" y1="236" x2="640" y2="694" stroke="#1F2937" stroke-width="4.5" stroke-linecap="round" />
+    </g>
+    <g id="orange-shadow">
+      <rect x="634" y="278" width="12" height="292" rx="6" fill="#F26A1B" stroke="#1F2937" stroke-width="2.2" />
+      <circle cx="640" cy="575" r="14" fill="#F26A1B" stroke="#1F2937" stroke-width="2.2" />
+    </g>
+    <g id="blue-gnomon-rod">
+      <path d="M 633 268                A 12 12 0 0 1 647 288                L 467 413                L 453 393 Z" fill="#2563EB" stroke="#1F2937" stroke-width="2.5" stroke-linejoin="round" />
+      <circle cx="460" cy="403" r="23" fill="#2563EB" stroke="#1F2937" stroke-width="2.5" />
+    </g>
+  </g>
+</svg>
