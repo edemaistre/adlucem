@@ -22,7 +22,8 @@ const widthOf = (e: Entity): string => `max(${e.style?.strokeMm ?? (e.layer === 
 const EntityView = memo(function EntityView({ e }: { e: Entity }) {
   const common = { 'data-eid': e.id, stroke: colourOf(e), style: { strokeWidth: widthOf(e) }, strokeDasharray: e.style?.dash?.join(' ') } as const;
   if (e.type === 'polyline') {
-    return <polyline {...common} fill="none" points={pts(e)} {...(e.closed ? {} : {})} />;
+    // A closed polyline carries its closing segment: a polygon draws it, a polyline would leave the last edge out.
+    return e.closed ? <polygon {...common} fill="none" points={pts(e)} /> : <polyline {...common} fill="none" points={pts(e)} />;
   }
   if (e.type === 'circle') return <circle {...common} fill="none" cx={e.center[0]} cy={-e.center[1]} r={e.radiusMm} />;
   const anchor = e.anchor ?? 'middle';
@@ -267,7 +268,7 @@ export function Dial2D({ source }: { source?: DialSource } = {}) {
 
 function HighlightView({ e, minw }: { e: Entity; minw: number }) {
   const common = { stroke: '#0b4a9e', strokeOpacity: 0.5, strokeWidth: minw * 3.2, fill: 'none', pointerEvents: 'none' as const };
-  if (e.type === 'polyline') return <polyline {...common} points={pts(e)} />;
+  if (e.type === 'polyline') return e.closed ? <polygon {...common} points={pts(e)} /> : <polyline {...common} points={pts(e)} />;
   if (e.type === 'circle') return <circle {...common} cx={e.center[0]} cy={-e.center[1]} r={e.radiusMm} />;
   return <circle {...common} cx={e.position[0]} cy={-e.position[1]} r={e.heightMm} />;
 }

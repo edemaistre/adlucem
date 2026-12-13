@@ -205,3 +205,8 @@ Extras
 6. Add Firefox and WebKit timing measurements; measure browser coverage for `apps/web`.
 7. Run the 3D view and offline reload on a real GPU and browser; get native review of the French copy.
 8. Decide Phase 4 scope (maps, sensors, desktop tracer bullet) only after the Gate 3 owner items are logged.
+
+
+## Update 2026-12-13, after the owner opened the app
+
+Bug found by the owner and fixed: the on-screen 2D view left the closing edge of every closed shape undrawn, so the plate showed no border on one side on most examples. Cause: `apps/web/src/view2d/Dial2D.tsx` rendered closed polylines as open SVG polylines. Fixed by drawing polygons; `apps/web/src/view2d/closedOutline.test.tsx` covers every gallery example and fails on the old code (12 failures). Exports (SVG, DXF, PDF) were not affected. The Gate 3 screenshots in `docs/screenshots/` taken before this fix show the defect; they were not regenerated. The Gate 3 audit and the UX review did not catch it, which is a gap in the visual checks: no test compared the drawn view with the outline in the Drawing IR before this one.
