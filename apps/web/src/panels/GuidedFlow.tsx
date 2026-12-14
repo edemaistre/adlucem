@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { type PresetId } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Icon } from '../components/icons.tsx';
@@ -236,17 +236,33 @@ export function GuidedFlow() {
     const cur = el?.querySelector<HTMLElement>('[aria-current="step"]');
     if (el && cur && el.scrollWidth > el.clientWidth) el.scrollLeft = cur.offsetLeft - (el.clientWidth - cur.offsetWidth) / 2;
   }, [step]);
+  // The steps column can shrink to the numbers (wide windows); the choice is remembered in this browser.
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('adlucem.guided.rail.v1') === 'collapsed'; } catch { return false; }
+  });
+  const toggleRail = (): void => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem('adlucem.guided.rail.v1', next ? 'collapsed' : 'open'); } catch { /* storage unavailable: the choice lasts for this visit */ }
+  };
   const go = (n: number): void => store.setUi({ step: Math.min(GUIDED_STEPS.length - 1, Math.max(0, n)) });
   return (
-    <div className="gn-guided" data-testid="guided" data-step={id}>
+    <div className={`gn-guided${collapsed ? ' is-rail-collapsed' : ''}`} data-testid="guided" data-step={id}>
       <nav className="gn-guided__steps" aria-label={t('guided.stepsNav')} ref={nav}>
-        <span className="gn-over gn-guided__steps-title">{t('guided.stepsTitle')}</span>
+        <div className="gn-guided__steps-head">
+          <span className="gn-over gn-guided__steps-title">{t('guided.stepsTitle')}</span>
+          <button type="button" className="gn-guided__collapse" onClick={toggleRail} aria-expanded={!collapsed} aria-label={t(collapsed ? 'guided.stepsExpand' : 'guided.stepsCollapse')} title={t(collapsed ? 'guided.stepsExpand' : 'guided.stepsCollapse')} data-testid="steps-collapse">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={collapsed ? 'M6 3.5 10.5 8 6 12.5' : 'M10 3.5 5.5 8 10 12.5'} />
+            </svg>
+          </button>
+        </div>
         <ol className="gn-guided__steplist">
           {GUIDED_STEPS.map((s, i) => (
             <li key={s}>
-              <button type="button" className={`gn-step${i < step ? ' is-done' : ''}`} onClick={() => go(i)} aria-current={i === step ? 'step' : undefined} data-testid={`step-${s}`}>
+              <button type="button" className={`gn-step${i < step ? ' is-done' : ''}`} title={collapsed ? t(`guided.step.${s}`) : undefined} onClick={() => go(i)} aria-current={i === step ? 'step' : undefined} data-testid={`step-${s}`}>
                 <i>{i < step ? <Icon name="check" size={12} /> : i + 1}</i>
-                <span>{t(`guided.step.${s}`)}</span>
+                <span className="gn-step__label">{t(`guided.step.${s}`)}</span>
                 {i < step ? <span className="gn-sr-only">{`, ${t('guided.stepDone')}`}</span> : null}
               </button>
             </li>

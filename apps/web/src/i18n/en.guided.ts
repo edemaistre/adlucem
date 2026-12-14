@@ -1,5 +1,7 @@
 /** New English keys of the guided area (guided agent adds them here only). Same keys in fr.guided.ts. */
 export const enGuided: Record<string, string> = {
+  'guided.stepsCollapse': 'Collapse the steps',
+  'guided.stepsExpand': 'Show the step names',
   'guided.stepsTitle': 'Your sundial in 7 steps',
   'guided.q.place': 'Which place is the dial for?',
   'guided.q.wall': 'What will the dial be fixed on?',

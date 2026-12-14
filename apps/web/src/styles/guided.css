@@ -5,7 +5,22 @@
 
 .gn-guided { display: grid; grid-template-columns: 220px minmax(360px, 400px) minmax(0, 1fr); grid-template-areas: 'steps form preview'; flex: 1 1 auto; inline-size: 100%; block-size: 100%; min-block-size: 0; background: var(--bg); }
 .gn-guided__steps { grid-area: steps; display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; padding: 20px 12px; background: var(--bg); border-inline-end: 1px solid var(--line); overflow-y: auto; }
-.gn-guided__steps-title { padding: 0 10px 10px; }
+.gn-guided__steps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 10px 10px; }
+.gn-guided__steps-title { min-inline-size: 0; }
+.gn-guided__collapse { flex: none; inline-size: 28px; block-size: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink-3); cursor: pointer; }
+.gn-guided__collapse:hover { background: var(--hover); color: var(--ink); }
+.gn-guided__collapse:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+@media (pointer: coarse) { .gn-guided__collapse { inline-size: 44px; block-size: 44px; } }
+/* Collapsed steps column (wide windows only): the numbers stay, the names are read by screen readers and shown as a tooltip. */
+@media (min-width: 1100px) {
+  .gn-guided.is-rail-collapsed { grid-template-columns: 64px minmax(360px, 400px) minmax(0, 1fr); }
+  .gn-guided.is-rail-collapsed .gn-guided__steps { padding-inline: 8px; align-items: center; }
+  .gn-guided.is-rail-collapsed .gn-guided__steps-head { padding: 0 0 10px; justify-content: center; }
+  .gn-guided.is-rail-collapsed .gn-guided__steps-title { display: none; }
+  .gn-guided.is-rail-collapsed .gn-step { inline-size: 44px; justify-content: center; padding: 0; gap: 0; }
+  .gn-guided.is-rail-collapsed .gn-step__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 1099px) { .gn-guided__steps-head { display: none; } }
 .gn-guided__steplist { list-style: none; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; }
 .gn-guided__form { grid-area: form; display: flex; flex-direction: column; gap: 24px; min-inline-size: 0; padding: 36px 36px 24px; background: var(--surface); border-inline-end: 1px solid var(--line); overflow-y: auto; }
 .gn-guided__preview { grid-area: preview; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-inline-size: 0; min-block-size: 0; padding: 0; background: var(--canvas); overflow-y: auto; }

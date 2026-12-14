@@ -1,5 +1,7 @@
 /** Nouvelles clés françaises de la zone guided (l'agent guided les ajoute ici seulement). Mêmes clés que en.guided.ts. */
 export const frGuided: Record<string, string> = {
+  'guided.stepsCollapse': 'Réduire les étapes',
+  'guided.stepsExpand': 'Afficher les noms des étapes',
   'guided.stepsTitle': 'Votre cadran en 7 étapes',
   'guided.q.place': 'Pour quel lieu est le cadran ?',
   'guided.q.wall': 'Sur quelle surface sera posé le cadran ?',
