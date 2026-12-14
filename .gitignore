@@ -24,3 +24,7 @@ apps/web/*.tmp.mjs
 # local archive of superseded files (kept on the owner's disk, not published)
 archive/
 SESSIONS.local.md
+
+# Private journal and the film work (local only, not published) (the repository is public)
+docs/internal/
+video/
