@@ -24,6 +24,8 @@ export const fr: Record<keyof typeof en, string> = {
   'lang.en': 'English',
   'lang.fr': 'Français',
   'lang.es': 'Español',
+  'lang.de': 'Deutsch',
+  'lang.it': 'Italiano',
 
   'notice.restoreFailed': 'Le document enregistré n\'a pas pu être lu et a été mis de côté. Un nouveau document a été créé.',
   'notice.shareFailed': 'Le lien partagé n\'a pas pu être ouvert. Il a peut-être été tronqué à la copie. Demandez le lien à nouveau, ou ouvrez un fichier .adlucem.json enregistré depuis Documents.',

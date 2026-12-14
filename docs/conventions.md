@@ -136,28 +136,28 @@ None of these entries was verified against the books during the overnight run. T
 | Inclination / reclination | `r = 90° − τ` | from the vertical | inclinaison / réclinaison | inclinazione | Neigung | | |
 | Longitude | east positive | east or west depending on book | east in current texts | | | Meeus: **west positive** in *Astronomical Algorithms* | east positive |
 
-## 10. Glossary (English, French, Spanish)
+## 10. Glossary (English, French, Spanish, Italian, German)
 
-| English | Français | Español |
-|---|---|---|
-| sundial | cadran solaire | reloj de sol |
-| gnomon | gnomon | gnomon |
-| style (polar style) | style (style polaire) | estilo (estilo polar) |
-| nodus | nodus | nodo |
-| hour line | ligne horaire | línea horaria |
-| declination line | ligne de déclinaison, arc diurne | línea (curva) de declinación |
-| analemma | analemme | analema |
-| equation of time | équation du temps | ecuación del tiempo |
-| apparent solar time | temps solaire vrai | hora solar verdadera |
-| mean solar time | temps solaire moyen | hora solar media |
-| civil time, zone time | heure légale | hora legal (hora civil) |
-| longitude correction | correction de longitude | corrección de longitud |
-| wall declination | déclinaison gnomonique du mur | declinación gnomónica del muro |
-| inclination, reclination | inclinaison, réclinaison | inclinación, reclinación |
-| dial centre | centre du cadran | centro del cuadrante |
-| substyle line | sous-stylaire | línea subestilar |
-| style height | hauteur du style | altura del estilo |
-| noon line | méridienne | línea meridiana |
-| horizontal, vertical, equatorial, polar dial | cadran horizontal, vertical, équatorial, polaire | cuadrante horizontal, vertical, ecuatorial, polar |
-| Babylonian, Italian, unequal hours | heures babyloniennes, italiques, temporaires | horas babilónicas, italianas, desiguales (temporales) |
-| true scale | échelle réelle | escala real (1:1) |
+| English | Français | Español | Italiano | Deutsch |
+|---|---|---|---|---|
+| sundial | cadran solaire | reloj de sol | meridiana (orologio solare) | Sonnenuhr |
+| gnomon | gnomon | gnomon | gnomone | Gnomon |
+| style (polar style) | style (style polaire) | estilo (estilo polar) | stilo (stilo polare) | Polstab |
+| nodus | nodus | nodo | nodo | Nodus |
+| hour line | ligne horaire | línea horaria | linea oraria | Stundenlinie |
+| declination line | ligne de déclinaison, arc diurne | línea (curva) de declinación | linea di declinazione (arco diurno) | Deklinationslinie (Datumslinie) |
+| analemma | analemme | analema | analemma | Analemma |
+| equation of time | équation du temps | ecuación del tiempo | equazione del tempo | Zeitgleichung |
+| apparent solar time | temps solaire vrai | hora solar verdadera | tempo solare vero | wahre Ortszeit (wahre Sonnenzeit) |
+| mean solar time | temps solaire moyen | hora solar media | tempo solare medio | mittlere Ortszeit |
+| civil time, zone time | heure légale | hora legal (hora civil) | ora civile (ora legale solo per il cambio estivo) | Zonenzeit (bürgerliche Zeit) |
+| longitude correction | correction de longitude | corrección de longitud | correzione di longitudine | Längenkorrektur |
+| wall declination | déclinaison gnomonique du mur | declinación gnomónica del muro | declinazione gnomonica del muro | Wanddeklination |
+| inclination, reclination | inclinaison, réclinaison | inclinación, reclinación | inclinazione, reclinazione | Neigung, Rücklage |
+| dial centre | centre du cadran | centro del cuadrante | centro del quadrante | Mittelpunkt der Sonnenuhr |
+| substyle line | sous-stylaire | línea subestilar | linea substilare | Substylarlinie |
+| style height | hauteur du style | altura del estilo | altezza dello stilo | Höhe des Polstabs |
+| noon line | méridienne | línea meridiana | linea meridiana | Mittagslinie |
+| horizontal, vertical, equatorial, polar dial | cadran horizontal, vertical, équatorial, polaire | cuadrante horizontal, vertical, ecuatorial, polar | meridiana orizzontale, verticale, equatoriale, polare | Horizontale, Vertikale, Äquatorial-, Polare Sonnenuhr |
+| Babylonian, Italian, unequal hours | heures babyloniennes, italiques, temporaires | horas babilónicas, italianas, desiguales (temporales) | ore babilonesi, italiche, temporarie | Babylonische, Italienische, Ungleiche (temporale) Stunden |
+| true scale | échelle réelle | escala real (1:1) | scala reale (1:1) | Originalgröße (Maßstab 1:1) |

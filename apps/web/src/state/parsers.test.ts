@@ -15,6 +15,20 @@ describe('parseNumber', () => {
   });
 });
 
+describe('parseCoordinate in German (O is east)', () => {
+  it('reads O as east and W as west', () => {
+    expect(parseCoordinate('4,84 O', 'lon', true)).toEqual({ ok: true, value: 4.84 });
+    expect(parseCoordinate('O 4,84', 'lon', true)).toEqual({ ok: true, value: 4.84 });
+    expect(parseCoordinate('74 W', 'lon', true)).toEqual({ ok: true, value: -74 });
+    expect(parseCoordinate('4.84 O', 'lon')).toEqual({ ok: true, value: -4.84 });
+  });
+  it('prints Ost as O and West as W', () => {
+    expect(formatCoordinate(4.84, 'lon', 2, 'de')).toBe('4,84° O');
+    expect(formatCoordinate(-4.84, 'lon', 2, 'de')).toBe('4,84° W');
+    expect(formatCoordinate(-4.84, 'lon', 2, 'it')).toBe('4,84° O');
+  });
+});
+
 describe('parseCoordinate', () => {
   const v = (s: string, axis: 'lat' | 'lon') => {
     const r = parseCoordinate(s, axis);

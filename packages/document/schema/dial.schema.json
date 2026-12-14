@@ -661,7 +661,9 @@
           "enum": [
             "en",
             "fr",
-            "es"
+            "es",
+            "de",
+            "it"
           ]
         },
         "numerals": {

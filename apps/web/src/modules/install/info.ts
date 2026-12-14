@@ -44,7 +44,7 @@ const mod = (x: number, m: number): number => ((x % m) + m) % m;
 function num(x: number, digits: number, lang: Language): string {
   const r = Math.round(x * 10 ** digits) / 10 ** digits;
   const s = (Object.is(r, -0) ? 0 : r).toFixed(digits);
-  return lang === 'fr' || lang === 'es' ? s.replace('.', ',') : s;
+  return lang === 'en' ? s : s.replace('.', ',');
 }
 
 function compass(bearingDeg: number, t: TFunction): string {
@@ -56,7 +56,7 @@ function latText(lat: number, lang: Language): string {
   return `${num(Math.abs(lat), 3, lang)}° ${lat >= 0 ? 'N' : 'S'}`;
 }
 function lonText(lon: number, lang: Language): string {
-  return `${num(Math.abs(lon), 3, lang)}\u00b0 ${lon >= 0 ? 'E' : lang === 'fr' || lang === 'es' ? 'O' : 'W'}`;
+  return `${num(Math.abs(lon), 3, lang)}\u00b0 ${lon >= 0 ? (lang === 'de' ? 'O' : 'E') : lang === 'fr' || lang === 'es' || lang === 'it' ? 'O' : 'W'}`;
 }
 
 function sub(a: [number, number, number], b: [number, number, number]): [number, number, number] {

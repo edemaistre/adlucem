@@ -64,3 +64,9 @@ The web application was reworked after owner review (menus, introduction, (?) he
 
 ## 2026-12-14 (later): Spanish
 Spanish added as a third interface and printed-text language (apps/web/src/i18n/es*.ts, module catalogues, dial document language `es`, PDF labels, installation sheet). Informal tu imperative; glossary in docs/conventions.md section 10. Journey J6 runs the whole flow in Spanish to a PDF. Phone top bar spacing fixed.
+
+## 2026-12-14 (later): German and Italian, build parity
+- Languages: de and it added like es (interface, printed text, PDF, installation sheet, module catalogues, schema). Language picker is now a row of codes EN FR ES DE IT (full name as tooltip and accessible name). German longitude: O is east, W is west (parseCoordinate takes oIsEast; formatCoordinate prints O/W for de).
+- Parity of catalogues is checked by apps/web/src/i18n/lang.parity.test.ts (es, de, it). Journeys J7 (German) and J8 (Italian) run the whole flow to PDF.
+- Web and desktop equivalence: .github/workflows/release.yml builds the desktop apps on macOS, Windows and Linux runners, launches each packed app once (ADLUCEM_SMOKE in apps/desktop/main.cjs) and checks the build stamp "version+commit" (shown in About, set by ADLUCEM_BUILD) before a v* tag publishes the release. Pages uses the same stamp.
+- Native speaker review of Spanish, German and Italian: not done.

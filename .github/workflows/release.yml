@@ -1,0 +1,87 @@
+name: Build desktop apps
+# One run builds the web app once per system and packs it into the desktop app of that system, on a machine of that system
+# (macOS, Windows, Linux). Every packed app is launched once as a smoke test. A tag v* also publishes a GitHub release.
+# Run by hand (workflow_dispatch) to get the apps as downloadable build artifacts without publishing anything.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: mac
+            script: dist:mac
+            files: |
+              apps/desktop/release/*.dmg
+              apps/desktop/release/*.zip
+          - os: windows-latest
+            name: win
+            script: dist:win
+            files: |
+              apps/desktop/release/*.exe
+              apps/desktop/release/*.zip
+          - os: ubuntu-latest
+            name: linux
+            script: dist:deb
+            files: |
+              apps/desktop/release/*.deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build stamp (version plus commit, shown in About and in the window)
+        shell: bash
+        run: echo "ADLUCEM_BUILD=$(node -p "require('./apps/desktop/package.json').version")+$(echo "$GITHUB_SHA" | cut -c1-7)" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -s build
+      - name: Install desktop dependencies
+        working-directory: apps/desktop
+        run: npm ci
+      - name: Package
+        working-directory: apps/desktop
+        run: npm run ${{ matrix.script }}
+      - name: Smoke test (launch the packed app, check it renders)
+        shell: bash
+        working-directory: apps/desktop
+        run: |
+          OUT="$RUNNER_TEMP/smoke.json"
+          export ADLUCEM_SMOKE="$OUT" ADLUCEM_USER_DATA="$RUNNER_TEMP/profile-$$"
+          case "${{ matrix.name }}" in
+            mac) BIN="release/mac-universal/AdLucem.app/Contents/MacOS/AdLucem"; "$BIN" ;;
+            win) BIN="release/win-unpacked/AdLucem.exe"; "$BIN" ;;
+            linux) BIN="release/linux-unpacked/adlucem"; xvfb-run -a "$BIN" --no-sandbox ;;
+          esac || true
+          cat "$OUT"
+          node -e "const r=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')); if(!r.ok){console.error('smoke test failed');process.exit(1)} if(r.build!==process.env.ADLUCEM_BUILD){console.error('build stamp mismatch', r.build, process.env.ADLUCEM_BUILD);process.exit(1)}" "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adlucem-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "AdLucem ${GITHUB_REF_NAME#v}" --generate-notes

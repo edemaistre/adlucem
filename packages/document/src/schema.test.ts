@@ -60,7 +60,7 @@ describe('D.1 JSON Schema file', () => {
       ['lines.analemmas.hours', [25]],
       ['lines.declination.sets', ['weekly']],
       ['lines.declination.sets', [{ kind: 'date', month: 13, day: 1 }]],
-      ['layout.language', 'de'],
+      ['layout.language', 'pt'],
       ['layout.numerals.heightMm', -1],
       ['layout.border.offsetMm', -1],
       ['schema', 'other'],

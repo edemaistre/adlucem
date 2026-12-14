@@ -78,7 +78,38 @@ function createWindow() {
 
   const query = process.env.ADLUCEM_QUERY || '';
   win.loadURL(ORIGIN + query);
+  if (process.env.ADLUCEM_SMOKE) runSmoke(win, process.env.ADLUCEM_SMOKE);
   return win;
+}
+
+/**
+ * Packaging smoke test (CI): once the page has loaded, write what the window shows to the given file as JSON and quit.
+ * Exit code 0 when the application rendered (guided screen or welcome dialog present), 1 otherwise.
+ */
+function runSmoke(win, outFile) {
+  const finish = (result, code) => {
+    try { fs.writeFileSync(outFile, JSON.stringify(result, null, 2)); } catch { /* ignore */ }
+    app.exit(code);
+  };
+  setTimeout(() => finish({ ok: false, reason: 'timeout' }, 1), 45000);
+  win.webContents.on('did-finish-load', () => {
+    setTimeout(async () => {
+      try {
+        const info = await win.webContents.executeJavaScript(`(async () => ({
+          title: document.title,
+          lang: document.documentElement.lang,
+          rendered: !!document.querySelector('[data-testid="guided"], [data-testid="welcome-dialog"]'),
+          build: document.documentElement.dataset.build || null,
+          origin: location.origin,
+          platform: navigator.platform,
+        }))()`);
+        finish({ ok: info.rendered, ...info, electron: process.versions.electron, os: process.platform, arch: process.arch }, info.rendered ? 0 : 1);
+      } catch (e) {
+        finish({ ok: false, reason: String(e) }, 1);
+      }
+    }, 3000);
+  });
+  win.webContents.on('did-fail-load', (_e, code, desc) => finish({ ok: false, reason: `load failed ${code} ${desc}` }, 1));
 }
 
 function buildMenu() {

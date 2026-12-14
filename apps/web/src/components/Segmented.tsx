@@ -15,7 +15,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, c
   return (
     <div className={`gn-seg${className ? ` ${className}` : ''}`} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={o.value === value} aria-label={o.ariaLabel} disabled={o.disabled} data-testid={o.testId} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" aria-pressed={o.value === value} aria-label={o.ariaLabel} title={o.ariaLabel} disabled={o.disabled} data-testid={o.testId} onClick={() => onChange(o.value)}>
           {o.icon ? <Icon name={o.icon} size={16} /> : null}
           {o.label}
         </button>

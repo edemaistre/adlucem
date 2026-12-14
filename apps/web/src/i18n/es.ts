@@ -24,6 +24,8 @@ export const es: Record<keyof typeof en, string> = {
   'lang.en': 'English',
   'lang.fr': 'Français',
   'lang.es': 'Español',
+  'lang.de': 'Deutsch',
+  'lang.it': 'Italiano',
 
   'notice.restoreFailed': 'No se pudo leer el documento guardado y se apartó. Se ha creado un documento nuevo.',
   'notice.shareFailed': 'No se pudo abrir el enlace compartido. Quizá se cortó al copiarlo. Pide el enlace de nuevo, o abre desde Documentos un archivo .adlucem.json guardado.',

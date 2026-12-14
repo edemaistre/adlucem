@@ -110,7 +110,7 @@ describe('D.1 validateDocument: rejects, with the path of the fault', () => {
     ['noon other place longitude', 'lines.noonOtherPlace.longitudeDeg', 181],
     ['numeral height zero', 'layout.numerals.heightMm', 0],
     ['numeral style unknown', 'layout.numerals.style', 'greek'],
-    ['language unsupported', 'layout.language', 'de'],
+    ['language unsupported', 'layout.language', 'pt'],
     ['border offset negative', 'layout.border.offsetMm', -1],
     ['frames not an array', 'layout.frames', {}],
     ['title not a string', 'meta.title', 5],

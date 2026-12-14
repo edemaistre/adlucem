@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Build stamp
+        run: echo "ADLUCEM_BUILD=$(node -p "require('./apps/desktop/package.json').version")+${GITHUB_SHA:0:7}" >> "$GITHUB_ENV"
       - run: pnpm install --frozen-lockfile
       - run: pnpm -C apps/web exec vite build
         env:

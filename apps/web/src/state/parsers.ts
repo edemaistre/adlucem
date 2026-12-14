@@ -18,15 +18,18 @@ const LETTERS: Record<CoordAxis, { pos: string; neg: string }> = {
   lat: { pos: 'N', neg: 'S' },
   lon: { pos: 'E', neg: 'W' },
 };
-const FR_LETTER: Record<string, string> = { O: 'W' };
+/** Letter O: ouest (west) in French, Spanish and Italian, Ost (east) in German. */
+const WEST_O: Record<string, string> = { O: 'W' };
+const EAST_O: Record<string, string> = { O: 'E' };
 
 /**
  * Latitude or longitude as people type it: "45.76", "45,76", "-33.9", "45.76 N", "N 45.76", "4.84 E",
  * "W 4.84", "45°45'36\" N", "45 45 36 N", "4°50.4' E". A trailing or leading S or W makes the value
- * negative. The letters O (ouest) and W are both accepted for west. Latitude must lie in [-90, 90],
+ * negative. The letters O (ouest) and W are both accepted for west (with oIsEast, as in German, O means east). Latitude must lie in [-90, 90],
  * longitude in [-180, 180].
  */
-export function parseCoordinate(text: string, axis: CoordAxis): CoordParse {
+export function parseCoordinate(text: string, axis: CoordAxis, oIsEast = false): CoordParse {
+  const FR_LETTER = oIsEast ? EAST_O : WEST_O;
   let s = text.trim().toUpperCase().replace(/−/g, '-');
   if (s === '') return { ok: false, reason: 'empty' };
   let letter: string | null = null;
@@ -64,12 +67,12 @@ export function parseCoordinate(text: string, axis: CoordAxis): CoordParse {
 }
 
 /** Decimal degrees with a hemisphere letter: 45.76 -> "45.76° N". */
-export function formatCoordinate(value: number, axis: CoordAxis, digits = 4, locale: 'en' | 'fr' | 'es' = 'en'): string {
+export function formatCoordinate(value: number, axis: CoordAxis, digits = 4, locale: 'en' | 'fr' | 'es' | 'de' | 'it' = 'en'): string {
   const l = LETTERS[axis];
   const mag = Number(Math.abs(value).toFixed(digits));
-  const comma = locale === 'fr' || locale === 'es';
+  const comma = locale !== 'en';
   const text = comma ? String(mag).replace('.', ',') : String(mag);
-  const letter = value < 0 ? (comma && axis === 'lon' ? 'O' : l.neg) : l.pos;
+  const letter = locale === 'de' && axis === 'lon' ? (value < 0 ? 'W' : 'O') : value < 0 ? (comma && axis === 'lon' ? 'O' : l.neg) : l.pos;
   return `${text}° ${letter}`;
 }
 

@@ -272,7 +272,7 @@ function LayoutTab() {
     <div className="panel-section">
       <TextField path="meta.title" label={t('f.meta.title')} maxLength={200} />
       <TextField path="meta.notes" label={t('f.meta.notes')} multiline />
-      <SelectField path="layout.language" label={t('f.layout.language')} options={[{ value: 'en', label: t('lang.en') }, { value: 'fr', label: t('lang.fr') }, { value: 'es', label: t('lang.es') }]} />
+      <SelectField path="layout.language" label={t('f.layout.language')} options={[{ value: 'en', label: t('lang.en') }, { value: 'fr', label: t('lang.fr') }, { value: 'es', label: t('lang.es') }, { value: 'de', label: t('lang.de') }, { value: 'it', label: t('lang.it') }]} />
       <Group title={t('layout.numerals')}>
         <Check path="layout.numerals.enabled" />
         <SelectField path="layout.numerals.style" label={t('f.layout.numerals.style')} options={[{ value: 'arabic', label: t('numerals.arabic') }, { value: 'roman', label: t('numerals.roman') }]} />

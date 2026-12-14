@@ -48,7 +48,7 @@ export function AccountMenu() {
               label={t('lang.label')}
               value={locale}
               onChange={(l) => setLocale(l)}
-              options={PUBLIC_LOCALES.map((l) => ({ value: l, label: langName(l), testId: `locale-${l}` }))}
+              options={PUBLIC_LOCALES.map((l) => ({ value: l, label: l.toUpperCase(), ariaLabel: langName(l), testId: `locale-${l}` }))}
               className="gn-seg--full"
             />
             <p className="gn-pop__eyebrow gn-pop__eyebrow--gap">{t('theme.label')}</p>

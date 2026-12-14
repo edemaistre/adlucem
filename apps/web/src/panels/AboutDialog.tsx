@@ -2,6 +2,7 @@ import { Callout } from '../components/Callout.tsx';
 import { Dialog } from '../components/Dialog.tsx';
 import { Logo } from '../components/icons.tsx';
 import { useT } from '../i18n/index.ts';
+import { BUILD } from '../buildInfo.ts';
 
 /** Libraries shipped in the application (not the development tools). */
 const LIBRARIES: { name: string; version: string; licence: string; role: string }[] = [
@@ -19,6 +20,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
         <div className="gn-about__brand">
           <Logo size={28} />
           <span className="gn-h">{t('app.title')}</span>
+          <span className="gn-hint gn-mono" data-testid="build-id">{BUILD}</span>
         </div>
         <Callout>{t('about.privacy')}</Callout>
         <section aria-labelledby="about-data">

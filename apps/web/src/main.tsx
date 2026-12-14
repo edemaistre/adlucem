@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { decodeShare } from '@adlucem/document';
 import { App } from './App.tsx';
+import { BUILD } from './buildInfo.ts';
 import { initI18n, setLocale, setRtl, registerCatalog } from './i18n/index.ts';
 import { StoreProvider } from './state/hooks.tsx';
 import { registerModuleCatalogs, registerOfflineIfAvailable } from './state/modules.ts';
@@ -18,6 +19,7 @@ import './styles/dial.css';
 import './styles/instruments.css';
 
 initI18n();
+document.documentElement.dataset['build'] = BUILD;
 registerModuleCatalogs();
 
 const store = new AppStore();

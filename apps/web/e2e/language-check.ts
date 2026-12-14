@@ -54,6 +54,8 @@ export const IDENTICAL_KEY_ALLOWLIST: Readonly<Record<string, string>> = {
   'lang.en': 'language names are shown in their own language',
   'lang.fr': 'language names are shown in their own language',
   'lang.es': 'language names are shown in their own language',
+  'lang.de': 'language names are shown in their own language',
+  'lang.it': 'language names are shown in their own language',
   'view.tab.3d': 'symbol or abbreviation, the same in both languages',
   'install.compass.NE': 'symbol or abbreviation, the same in both languages',
   'install.compass.SE': 'symbol or abbreviation, the same in both languages',

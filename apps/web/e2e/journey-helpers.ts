@@ -18,6 +18,16 @@ import { esFoundation } from '../src/i18n/es.foundation.ts';
 import { esShell } from '../src/i18n/es.shell.ts';
 import { esGuided } from '../src/i18n/es.guided.ts';
 import { esDial } from '../src/i18n/es.dial.ts';
+import { de } from '../src/i18n/de.ts';
+import { deFoundation } from '../src/i18n/de.foundation.ts';
+import { deShell } from '../src/i18n/de.shell.ts';
+import { deGuided } from '../src/i18n/de.guided.ts';
+import { deDial } from '../src/i18n/de.dial.ts';
+import { it as itCore } from '../src/i18n/it.ts';
+import { itFoundation } from '../src/i18n/it.foundation.ts';
+import { itShell } from '../src/i18n/it.shell.ts';
+import { itGuided } from '../src/i18n/it.guided.ts';
+import { itDial } from '../src/i18n/it.dial.ts';
 import { installCatalog } from '../src/modules/install/catalog.ts';
 import { view3dCatalog } from '../src/modules/view3d/catalog.ts';
 import { watchCatalog } from '../src/modules/watch/catalog.ts';
@@ -96,9 +106,11 @@ const catalogue = {
   en: { ...en, ...enFoundation, ...enShell, ...enGuided, ...enDial, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>,
   fr: { ...fr, ...frFoundation, ...frShell, ...frGuided, ...frDial, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>,
   es: { ...es, ...esFoundation, ...esShell, ...esGuided, ...esDial, ...installCatalog.es, ...view3dCatalog.es, ...watchCatalog.es } as Record<string, string>,
+  de: { ...de, ...deFoundation, ...deShell, ...deGuided, ...deDial, ...installCatalog.de, ...view3dCatalog.de, ...watchCatalog.de } as Record<string, string>,
+  it: { ...itCore, ...itFoundation, ...itShell, ...itGuided, ...itDial, ...installCatalog.it, ...view3dCatalog.it, ...watchCatalog.it } as Record<string, string>,
 };
 
-export const T = (lang: 'en' | 'fr' | 'es', key: string, vars: Record<string, string | number> = {}): string =>
+export const T = (lang: 'en' | 'fr' | 'es' | 'de' | 'it', key: string, vars: Record<string, string | number> = {}): string =>
   (catalogue[lang][key] ?? key).replace(/\{(\w+)\}/g, (m, n: string) => (n in vars ? String(vars[n]) : m));
 
 /** Text the user can read or hear: text nodes, aria-label, title, placeholder, alt. The dial drawing itself (its numerals) is left out. */
@@ -147,7 +159,7 @@ const flat = (s: string): string => s.replace(/\s+/g, ' ');
  * English catalogue values (with their {placeholders} as wildcards) that differ from the French value of the same key.
  * A string of 10 characters or more is looked for anywhere in a text, a shorter one only as a whole text.
  */
-export function englishPatterns(lang: 'fr' | 'es' = 'fr'): { key: string; en: string; whole: RegExp; part: RegExp | null }[] {
+export function englishPatterns(lang: 'fr' | 'es' | 'de' | 'it' = 'fr'): { key: string; en: string; whole: RegExp; part: RegExp | null }[] {
   const out: { key: string; en: string; whole: RegExp; part: RegExp | null }[] = [];
   for (const [key, raw] of Object.entries(catalogue.en)) {
     const value = flat(raw);
@@ -159,16 +171,16 @@ export function englishPatterns(lang: 'fr' | 'es' = 'fr'): { key: string; en: st
 }
 
 const PATTERNS = englishPatterns();
-const PATTERNS_ES = englishPatterns('es');
-const wholeOf = (lang: 'fr' | 'es'): RegExp[] => Object.values(catalogue[lang]).map((v) => new RegExp(`^${flat(v).split(/\{\w+\}/).map(escapeRe).join('.+?')}$`));
+const PATTERNS_BY = { fr: PATTERNS, es: englishPatterns('es'), de: englishPatterns('de'), it: englishPatterns('it') } as const;
+const wholeOf = (lang: 'fr' | 'es' | 'de' | 'it'): RegExp[] => Object.values(catalogue[lang]).map((v) => new RegExp(`^${flat(v).split(/\{\w+\}/).map(escapeRe).join('.+?')}$`));
 const FRENCH_WHOLE = wholeOf('fr');
-const SPANISH_WHOLE = wholeOf('es');
+const WHOLE_BY = { fr: FRENCH_WHOLE, es: wholeOf('es'), de: wholeOf('de'), it: wholeOf('it') } as const;
 
 /** Visible strings that are an English catalogue string where the French catalogue has a different one. A text that is a French catalogue value is French. */
-export function englishLeaks(strings: string[], lang: 'fr' | 'es' = 'fr'): string[] {
+export function englishLeaks(strings: string[], lang: 'fr' | 'es' | 'de' | 'it' = 'fr'): string[] {
   const leaks: string[] = [];
-  const whole = lang === 'fr' ? FRENCH_WHOLE : SPANISH_WHOLE;
-  const patterns = lang === 'fr' ? PATTERNS : PATTERNS_ES;
+  const whole = WHOLE_BY[lang];
+  const patterns = PATTERNS_BY[lang];
   for (const s of strings) {
     if (whole.some((r) => r.test(s))) continue;
     for (const p of patterns) {

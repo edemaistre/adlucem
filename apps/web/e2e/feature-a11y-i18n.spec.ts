@@ -37,7 +37,7 @@ test.describe('i18n', () => {
     await page.setViewportSize({ width: 1366, height: 900 });
     await fresh(page);
     await page.getByTestId('account-menu').click();
-    await expect(page.locator('[data-testid^="locale-"]')).toHaveCount(3);
+    await expect(page.locator('[data-testid^="locale-"]')).toHaveCount(5);
     await page.keyboard.press('Escape');
     // the pseudo-locale is a test aid and is not offered in the language menu
     await page.evaluate(() => (window as unknown as { __adlucem: { setLocale(l: string, persist?: boolean): void } }).__adlucem.setLocale('en-XA', false));

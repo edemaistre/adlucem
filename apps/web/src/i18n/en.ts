@@ -22,6 +22,8 @@ export const en = {
   'lang.en': 'English',
   'lang.fr': 'Français',
   'lang.es': 'Español',
+  'lang.de': 'Deutsch',
+  'lang.it': 'Italiano',
 
   'notice.restoreFailed': 'The saved document could not be read and was set aside. A new document was started.',
   'notice.shareFailed': 'The shared link could not be opened. It may have been cut off when it was copied. Ask for the link again, or open a saved .adlucem.json file from Documents.',

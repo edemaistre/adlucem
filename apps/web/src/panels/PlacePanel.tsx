@@ -22,7 +22,7 @@ export function CoordField({ axis, adapt = false }: { axis: CoordAxis; adapt?: b
   const draftRef = useRef(draft);
   draftRef.current = draft;
   useEffect(() => {
-    const p = parseCoordinate(draftRef.current, axis);
+    const p = parseCoordinate(draftRef.current, axis, locale === 'de');
     if (!(p.ok && Math.abs(p.value - value) < 1e-9)) {
       setDraft(String(value));
       setError(null);
@@ -30,7 +30,7 @@ export function CoordField({ axis, adapt = false }: { axis: CoordAxis; adapt?: b
   }, [value, axis]);
   const onText = (text: string): void => {
     setDraft(text);
-    const p = parseCoordinate(text, axis);
+    const p = parseCoordinate(text, axis, locale === 'de');
     if (!p.ok) {
       setError(t(`error.coord.${p.reason}.${axis}`));
       return;
@@ -38,7 +38,7 @@ export function CoordField({ axis, adapt = false }: { axis: CoordAxis; adapt?: b
     const r = setPlaceCoordinate(store, field, p.value, { coalesceKey: `coord:${axis}`, adapt });
     setError(r.ok ? null : t('error.invalidValue', { message: r.error }));
   };
-  const p = parseCoordinate(draft, axis);
+  const p = parseCoordinate(draft, axis, locale === 'de');
   return (
     <FieldShell id={id} label={t(`f.place.${field}`)} error={error} help={t(`help.coord.${axis}`) + (p.ok ? ` ${formatCoordinate(p.value, axis, 4, docLang(locale))}` : '')}>
       <input

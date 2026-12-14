@@ -15,9 +15,11 @@ import { view3dCatalog } from './view3d/index.ts';
 import { offlineCatalog } from './offline/index.ts';
 import type { CatalogFragment } from './types.ts';
 
-/** All catalogue fragments of the modules merged into one { en, fr }. */
+/** All catalogue fragments of the modules merged into one { en, fr, es, de, it }. */
 export const catalogs: CatalogFragment = {
   en: { ...watchCatalog.en, ...installCatalog.en, ...view3dCatalog.en, ...offlineCatalog.en },
   fr: { ...watchCatalog.fr, ...installCatalog.fr, ...view3dCatalog.fr, ...offlineCatalog.fr },
   es: { ...watchCatalog.es, ...installCatalog.es, ...view3dCatalog.es, ...offlineCatalog.es },
+  de: { ...watchCatalog.de, ...installCatalog.de, ...view3dCatalog.de, ...offlineCatalog.de },
+  it: { ...watchCatalog.it, ...installCatalog.it, ...view3dCatalog.it, ...offlineCatalog.it },
 };

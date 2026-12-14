@@ -71,7 +71,7 @@ The dial you are working on is saved automatically in this browser or app. To mo
 
 ## 7. Settings, language, theme, your data
 
-The round icon at the top right opens the settings menu: language (English, French or Spanish), theme (light, dark or follow the system), the introduction, the About page and **Erase all data**, which removes every dial and preference stored by AdLucem on this computer. Files you already downloaded are not touched.
+The round icon at the top right opens the settings menu: language (English, French, Spanish, German or Italian, shown as EN FR ES DE IT), theme (light, dark or follow the system), the introduction, the About page and **Erase all data**, which removes every dial and preference stored by AdLucem on this computer. Files you already downloaded are not touched.
 
 ## 8. Phones and tablets
 

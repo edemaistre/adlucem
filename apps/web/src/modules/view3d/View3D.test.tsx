@@ -57,11 +57,15 @@ describe('view3dCatalog', () => {
   it('has the same keys and placeholders in English and French, and no em dash', () => {
     expect(Object.keys(view3dCatalog.fr).sort()).toEqual(Object.keys(view3dCatalog.en).sort());
     expect(Object.keys(view3dCatalog.es).sort()).toEqual(Object.keys(view3dCatalog.en).sort());
+    expect(Object.keys(view3dCatalog.de).sort()).toEqual(Object.keys(view3dCatalog.en).sort());
+    expect(Object.keys(view3dCatalog.it).sort()).toEqual(Object.keys(view3dCatalog.en).sort());
     const ph = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
     for (const k of Object.keys(view3dCatalog.en)) {
       expect(ph(view3dCatalog.fr[k]!), k).toEqual(ph(view3dCatalog.en[k]!));
       expect(ph(view3dCatalog.es[k]!), k).toEqual(ph(view3dCatalog.en[k]!));
-      expect(view3dCatalog.en[k]! + view3dCatalog.fr[k]! + view3dCatalog.es[k]!).not.toContain('—');
+      expect(ph(view3dCatalog.de[k]!), k).toEqual(ph(view3dCatalog.en[k]!));
+      expect(ph(view3dCatalog.it[k]!), k).toEqual(ph(view3dCatalog.en[k]!));
+      expect(view3dCatalog.en[k]! + view3dCatalog.fr[k]! + view3dCatalog.es[k]! + view3dCatalog.de[k]! + view3dCatalog.it[k]!).not.toContain('—');
     }
   });
 });

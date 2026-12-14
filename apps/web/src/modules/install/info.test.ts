@@ -173,7 +173,7 @@ describe('buildInstallInfo', () => {
   });
 
   for (const preset of ['horizontal', 'verticalDirect', 'verticalDeclining', 'inclinedDeclining', 'polar', 'equatorial', 'meridian'] as PresetId[]) {
-    for (const language of ['en', 'fr', 'es'] as const) {
+    for (const language of ['en', 'fr', 'es', 'de', 'it'] as const) {
       it(`${preset} / ${language}: text has no unresolved placeholder or em dash, and the sheet builds as a PDF without warnings`, () => {
         const d = doc(preset, 45.76, 4.84, 'Europe/Paris');
         const info = buildInstallInfo(d, { language, instantMs: instant });
@@ -194,10 +194,16 @@ describe('installCatalog', () => {
   it('has the same keys and the same placeholders in English and French', () => {
     expect(Object.keys(installCatalog.fr).sort()).toEqual(Object.keys(installCatalog.en).sort());
     expect(Object.keys(installCatalog.es).sort()).toEqual(Object.keys(installCatalog.en).sort());
+    expect(Object.keys(installCatalog.de).sort()).toEqual(Object.keys(installCatalog.en).sort());
+    expect(Object.keys(installCatalog.it).sort()).toEqual(Object.keys(installCatalog.en).sort());
     const ph = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!).sort();
     for (const k of Object.keys(installCatalog.en)) {
       expect(ph(installCatalog.fr[k]!), k).toEqual(ph(installCatalog.en[k]!));
       expect(ph(installCatalog.es[k]!), k).toEqual(ph(installCatalog.en[k]!));
+      expect(ph(installCatalog.de[k]!), k).toEqual(ph(installCatalog.en[k]!));
+      expect(ph(installCatalog.it[k]!), k).toEqual(ph(installCatalog.en[k]!));
+      expect(installCatalog.de[k], k).not.toContain('—');
+      expect(installCatalog.it[k], k).not.toContain('—');
       expect(installCatalog.es[k], k).not.toContain('—');
       expect(installCatalog.en[k], k).not.toContain('—');
       expect(installCatalog.fr[k], k).not.toContain('—');
