@@ -153,7 +153,7 @@ export function TimeZonePicker() {
 export function PlacePanel({ adapt = false, compact = false }: { adapt?: boolean; compact?: boolean }) {
   const t = useT();
   return (
-    <div className="panel-section">
+    <div className="panel-section gn-place">
       <TextField path="place.name" label={t('f.place.name')} maxLength={200} />
       <div className="gn-pair">
         <CoordField axis="lat" adapt={adapt} />

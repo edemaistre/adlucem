@@ -140,3 +140,6 @@
 .gn-guided__presets--compact { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .gn-guided__presets--compact .gn-choice { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
 .gn-guided__presets--compact .gn-guided__preset-text > .gn-hint { display: none; }
+
+/* Place step: the panel sits outside the Expert panel body, so it carries its own vertical rhythm (16 px, like the Expert panels). */
+.gn-guided .gn-place { display: flex; flex-direction: column; gap: 16px; }
