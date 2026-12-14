@@ -19,6 +19,17 @@ import { ViewTabs } from './ViewTabs.tsx';
 export const GUIDED_STEPS = ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export'] as const;
 export type GuidedStep = (typeof GUIDED_STEPS)[number];
 
+/** Collapsed steps column: the icon and short label are the ones of the Expert rail. */
+const STEP_RAIL: Record<GuidedStep, { icon: 'pin' | 'wall' | 'contour' | 'lines' | 'gnomon' | 'play' | 'export'; label: string }> = {
+  place: { icon: 'pin', label: 'rail.place' },
+  wall: { icon: 'wall', label: 'rail.plane' },
+  size: { icon: 'contour', label: 'rail.outline' },
+  lines: { icon: 'lines', label: 'rail.lines' },
+  gnomon: { icon: 'gnomon', label: 'rail.caster' },
+  preview: { icon: 'play', label: 'guided.step.preview' },
+  export: { icon: 'export', label: 'guided.step.export' },
+};
+
 const PRESET_WITH_ANGLES: readonly PresetId[] = ['verticalDeclining', 'inclinedDeclining'];
 /**
  * A translated sentence in which some variables are measured values: they come out in a gn-mono span.
@@ -260,9 +271,11 @@ export function GuidedFlow() {
         <ol className="gn-guided__steplist">
           {GUIDED_STEPS.map((s, i) => (
             <li key={s}>
-              <button type="button" className={`gn-step${i < step ? ' is-done' : ''}`} title={collapsed ? t(`guided.step.${s}`) : undefined} onClick={() => go(i)} aria-current={i === step ? 'step' : undefined} data-testid={`step-${s}`}>
+              <button type="button" className={`gn-step${i < step ? ' is-done' : ''}`} onClick={() => go(i)} aria-current={i === step ? 'step' : undefined} data-testid={`step-${s}`}>
                 <i>{i < step ? <Icon name="check" size={12} /> : i + 1}</i>
+                <Icon name={STEP_RAIL[s].icon} size={20} className="gn-step__ic" />
                 <span className="gn-step__label">{t(`guided.step.${s}`)}</span>
+                <span className="gn-step__short" aria-hidden="true">{t(STEP_RAIL[s].label)}</span>
                 {i < step ? <span className="gn-sr-only">{`, ${t('guided.stepDone')}`}</span> : null}
               </button>
             </li>
