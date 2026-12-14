@@ -27,15 +27,15 @@ The web version and the desktop apps are the same application. The desktop apps 
 
 No account, no upload, no tracking in either. To move a dial to another computer or browser, use **Export** in the dial menu, or **Share**, which copies a link that contains the whole dial.
 
-### Download the apps (v0.1.0)
+### Download the apps (v0.1.1)
 
 | System | File | How to install |
 |---|---|---|
-| macOS (Apple silicon and Intel) | [AdLucem-0.1.0-mac-universal.dmg](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-mac-universal.dmg) ([zip](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-mac-universal.zip)) | Open the dmg, drag AdLucem to Applications. First launch: right-click the app, Open, then confirm. |
-| Windows 10 and 11, 64-bit | [AdLucem-Setup-0.1.0-win-x64.exe](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-Setup-0.1.0-win-x64.exe) ([portable zip](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-win-x64.zip)) | Run the installer. If SmartScreen warns: More info, Run anyway. |
-| Linux, Debian or Ubuntu, 64-bit | [AdLucem-0.1.0-linux-amd64.deb](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-linux-amd64.deb) | `sudo apt install ./AdLucem-0.1.0-linux-amd64.deb` |
+| macOS (Apple silicon and Intel) | [AdLucem-0.1.1-mac-universal.dmg](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-0.1.1-mac-universal.dmg) ([zip](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-0.1.1-mac-universal.zip)) | Open the dmg, drag AdLucem to Applications. First launch: right-click the app, Open, then confirm. |
+| Windows 10 and 11, 64-bit | [AdLucem-Setup-0.1.1-win-x64.exe](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-Setup-0.1.1-win-x64.exe) ([portable zip](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-0.1.1-win-x64.zip)) | Run the installer. If SmartScreen warns: More info, Run anyway. |
+| Linux, Debian or Ubuntu, 64-bit | [AdLucem-0.1.1-linux-amd64.deb](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-0.1.1-linux-amd64.deb) | `sudo apt install ./AdLucem-0.1.1-linux-amd64.deb` |
 
-Checksums: [SHA256SUMS.txt](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/SHA256SUMS.txt). The apps are not code-signed, which is why macOS and Windows show a warning the first time. Only the macOS app has been launched and checked by the author; the Windows and Linux builds have been checked for file structure but not run on those systems, so reports are welcome ([issues](https://github.com/edemaistre/adlucem/issues)). Build steps: [apps/desktop/README.md](apps/desktop/README.md) and [docs/RELEASE.md](docs/RELEASE.md).
+Checksums: [SHA256SUMS.txt](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/SHA256SUMS.txt). The apps are not code-signed, which is why macOS and Windows show a warning the first time. Only the macOS app has been launched and checked by the author; the Windows and Linux builds have been checked for file structure but not run on those systems, so reports are welcome ([issues](https://github.com/edemaistre/adlucem/issues)). Build steps: [apps/desktop/README.md](apps/desktop/README.md) and [docs/RELEASE.md](docs/RELEASE.md).
 
 ## What it does
 

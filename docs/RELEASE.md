@@ -50,3 +50,6 @@ Linux (structure only): .deb re-read with ar and tar. Members in order debian-bi
 - macOS Gatekeeper: control-click AdLucem.app, Open, Open. For a quarantined download that is reported as damaged: `xattr -dr com.apple.quarantine /Applications/AdLucem.app`.
 - Windows SmartScreen: More info, then Run anyway.
 - Linux, on the owner's machine: `sudo apt install ./AdLucem-0.1.0-linux-amd64.deb`, then run `adlucem`.
+
+## 0.1.1 (2026-12-14)
+Built by `.github/workflows/release.yml` on macOS, Windows and Linux runners from the same commit as the web build; each packed app is launched once and its build stamp checked. Adds Spanish, German and Italian and the interface fixes made since 0.1.0. Checksums: SHA256SUMS.txt attached to the release. Apps are still unsigned.
