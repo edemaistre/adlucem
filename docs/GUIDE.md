@@ -4,6 +4,8 @@ AdLucem designs a sundial for a place and a surface, shows its shadow, and expor
 
 Open the web version at https://edemaistre.github.io/adlucem/ or install a desktop app from the [latest release](https://github.com/edemaistre/adlucem/releases/latest). Nothing is uploaded and no account is needed: your dials are kept in the browser or app on your computer.
 
+A 2 min 38 video tutorial covers the same path: [watch it](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-tutorial.mp4) (a [version without on-screen text](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-tutorial-clean.mp4) is also available).
+
 ## 1. First launch
 
 A three-page introduction explains what the app does, the difference between Guided and Expert, and that your work stays on your computer. The last page offers two buttons: **Guided: step by step** (recommended for a first dial) and **Expert: all settings**. You can reopen the introduction later from the settings menu (the round icon at the top right).

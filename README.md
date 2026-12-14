@@ -4,6 +4,12 @@
 
 ![Guided mode: a horizontal dial computed for Lyon, with the time bar under the drawing](docs/images/guided-place.png)
 
+## Video tutorial (2 min 38)
+
+[![Watch the tutorial: AdLucem from the first step to a printed sheet](docs/images/tutorial.jpg)](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-tutorial.mp4)
+
+A narrated walk through the app: place, wall or plane, size and lines, gnomon, the time bar, the 3D view, Expert mode, export and the dial menu. [Watch it](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-tutorial.mp4) or get the [version without on-screen text](https://github.com/edemaistre/adlucem/releases/download/v0.1.1/AdLucem-tutorial-clean.mp4).
+
 ## Use it
 
 | You want | Go to |

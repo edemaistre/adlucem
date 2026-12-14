@@ -70,3 +70,7 @@ Spanish added as a third interface and printed-text language (apps/web/src/i18n/
 - Parity of catalogues is checked by apps/web/src/i18n/lang.parity.test.ts (es, de, it). Journeys J7 (German) and J8 (Italian) run the whole flow to PDF.
 - Web and desktop equivalence: .github/workflows/release.yml builds the desktop apps on macOS, Windows and Linux runners, launches each packed app once (ADLUCEM_SMOKE in apps/desktop/main.cjs) and checks the build stamp "version+commit" (shown in About, set by ADLUCEM_BUILD) before a v* tag publishes the release. Pages uses the same stamp.
 - Native speaker review of Spanish, German and Italian: not done.
+
+## Video tutorial (2026-12-14)
+
+A 2 min 38 narrated tutorial of the launch state (no history) is published as release assets of v0.1.1 (`AdLucem-tutorial.mp4` with captions, `AdLucem-tutorial-clean.mp4` without) and linked from README.md and docs/GUIDE.md; the poster is `docs/images/tutorial.jpg`. Sources are kept locally and are not in the repository. It says nothing about the dial not yet being compared with a real printed dial; that statement stays in the README section "How reliable is it?".
