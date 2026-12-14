@@ -1,21 +1,81 @@
 # AdLucem
 
-A design suite for sundials. Enter a place and the surface the dial is fixed to (ground, wall, tilted plane, polar, equatorial, meridian), see the dial computed for it with the shadow moving over the day, and export the drawing at 1:1 scale (PDF tiled on ordinary paper, SVG, DXF, CSV). It runs on your computer: no account, no upload, no telemetry. English and French.
+**Design a sundial for your place and print it at true size.** Enter where it will stand and what it is fixed to (the ground, a wall, a tilted plane). AdLucem computes the hour lines and date curves, shows the shadow moving over the day and the year, and exports a drawing at 1:1 scale: a PDF tiled on ordinary paper, SVG, DXF or CSV. English and French. Free and open source (MIT).
 
-- Two ways to work: **Guided** (seven steps in plain words) and **Expert** (every setting in tabs). The dial type, place, size, lines and gnomon can be changed at any time in both.
-- The astronomy is checked against JPL Horizons and the plane geometry against independent formulas (see `docs/gates/`). Nothing has been printed, assembled or compared with the real Sun yet: see `docs/MORNING_REVIEW.md` for what still needs a human.
+![Guided mode: a horizontal dial computed for Lyon, with the time bar under the drawing](docs/images/guided-place.png)
+
+## Use it
+
+| You want | Go to |
+|---|---|
+| **Try it now, nothing to install** | **[edemaistre.github.io/adlucem](https://edemaistre.github.io/adlucem/)** (any recent browser, phone included) |
+| **An app on your computer** | [Latest release](https://github.com/edemaistre/adlucem/releases/latest), or the direct links below |
+| **Learn how to use it** | [User guide](docs/GUIDE.md) |
+| **Build or modify it** | [Install and run](#install-and-run) |
+
+### Web or desktop app: which one?
+
+The web version and the desktop apps are the same application. The desktop apps are the web version packaged with Electron, so they open in their own window and need no browser.
+
+| | Web | macOS / Windows / Linux apps |
+|---|---|---|
+| Install | none | download once |
+| Works offline | yes, after the first visit (it installs itself as an offline app in the browser) | yes |
+| Network requests | only to load the page | none |
+| Your dials are saved | in that browser, on that computer | in the app, on that computer |
+| Updates | automatic, on the next visit | download the next release |
+
+No account, no upload, no tracking in either. To move a dial to another computer or browser, use **Export** in the dial menu, or **Share**, which copies a link that contains the whole dial.
+
+### Download the apps (v0.1.0)
+
+| System | File | How to install |
+|---|---|---|
+| macOS (Apple silicon and Intel) | [AdLucem-0.1.0-mac-universal.dmg](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-mac-universal.dmg) ([zip](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-mac-universal.zip)) | Open the dmg, drag AdLucem to Applications. First launch: right-click the app, Open, then confirm. |
+| Windows 10 and 11, 64-bit | [AdLucem-Setup-0.1.0-win-x64.exe](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-Setup-0.1.0-win-x64.exe) ([portable zip](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-win-x64.zip)) | Run the installer. If SmartScreen warns: More info, Run anyway. |
+| Linux, Debian or Ubuntu, 64-bit | [AdLucem-0.1.0-linux-amd64.deb](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/AdLucem-0.1.0-linux-amd64.deb) | `sudo apt install ./AdLucem-0.1.0-linux-amd64.deb` |
+
+Checksums: [SHA256SUMS.txt](https://github.com/edemaistre/adlucem/releases/download/v0.1.0/SHA256SUMS.txt). The apps are not code-signed, which is why macOS and Windows show a warning the first time. Only the macOS app has been launched and checked by the author; the Windows and Linux builds have been checked for file structure but not run on those systems, so reports are welcome ([issues](https://github.com/edemaistre/adlucem/issues)). Build steps: [apps/desktop/README.md](apps/desktop/README.md) and [docs/RELEASE.md](docs/RELEASE.md).
+
+## What it does
+
+Two ways to work, switchable at any time from the top bar. Everything you set in one mode is visible in the other, and you can change anything later, including the type of dial.
+
+**Guided**: seven steps in plain words (place, wall or plane, size and shape, lines, gnomon, preview, export), with the dial and the time bar always visible. A small (?) next to a setting explains it.
+
+![Guided step 2: choose the kind of surface among seven dial types](docs/images/guided-type.png)
+
+**Expert**: every setting in sections (Place, Wall, Outline, Gnomon, Time, Lines, Layout, Instruments, Orientation).
+
+![Expert mode, Lines section](docs/images/expert.png)
+
+**See it in 3D**: the plate, the gnomon, the Sun and its rays, with the shadow at the chosen date and time.
+
+![3D view of the dial with the Sun and the shadow](docs/images/view-3d.png)
+
+**Export at true scale**: PDF tiled over sheets of paper (A4, Letter and others) with alignment marks, SVG and DXF for cutting or engraving, CSV of the coordinates, a gnomon cutting template, and an assembly and installation sheet.
+
+![Export dialog](docs/images/export.png)
+
+Dial types: horizontal, vertical (direct or declining), inclined declining, polar, equatorial and meridian. Extra instruments: analemmatic, shepherd, bifilar, equatorial ring, and a solver. Light and dark themes, and a layout for phones.
+
+| First launch | Dial menu | Dark theme |
+|---|---|---|
+| ![Introduction](docs/images/intro-1.png) | ![Dial menu](docs/images/dial-menu.png) | ![Dark theme](docs/images/guided-dark.png) |
+
+## How reliable is it?
+
+The Sun's position is checked against JPL Horizons and the plane geometry against independent formulas (reports in `docs/gates/`). The automated suite has 99 test files and 1289 tests. Nothing has been printed, assembled and compared with the real Sun yet: check a first print against a known time before cutting anything expensive. `docs/MORNING_REVIEW.md` lists what still needs a human.
 
 ## Install and run
 
-Web (any modern browser), Node 22 and pnpm 10:
+Web version from source (Node 22 and pnpm 10):
 
 ```
 pnpm install
 pnpm dev                    # http://127.0.0.1:5173
 pnpm build && pnpm serve    # production build on http://127.0.0.1:4173
 ```
-
-Desktop apps (Electron, unsigned) are attached to each GitHub release: macOS (universal dmg and zip), Windows x64 (portable zip and installer), Linux amd64 (.deb). They make no network request of their own. Because they are not signed, macOS and Windows show a warning on first launch: see `apps/desktop/README.md` and `docs/RELEASE.md` for the steps, the checksums and how to rebuild them.
 
 ## Test
 
@@ -38,17 +98,6 @@ Read `docs/conventions.md` first (frames and signs are where dials go wrong), th
 - `packages/astro`: time scales and the Sun. `packages/gnomonics`: plane-dial kernel. `packages/document`: Dial Document schema, presets, undo, share link. `packages/drawing`: Drawing IR (millimetres, y up). `packages/exporters`: SVG, DXF, CSV, tiled PDF.
 - `apps/web`: the application (Vite and React). `tools/validation`: reference fixtures and oracle scripts.
 - `docs/`: plan, state, decisions, ADRs, gate reports, conventions.
-
-## Commands (Node 22, pnpm 10)
-
-```
-pnpm install
-pnpm dev        # dev server on http://127.0.0.1:5173
-pnpm build && pnpm serve   # production build served on http://127.0.0.1:4173
-pnpm exec vitest run   # all unit and integration tests
-pnpm check      # typecheck, lint, unit tests (the drag timing tests are sensitive to machine load)
-pnpm e2e        # Playwright journeys against the production build
-```
 
 Current state (2026-12-14): Phases 1 to 3 plus five extra instruments (analemmatic, solver, shepherd, bifilar, equatorial ring) are built and self-certified, pending owner review. Full suite: 99 files, 1289 tests passing. Nothing has been printed, assembled or compared with the real Sun. Read `MORNING_REPORT.md` for evidence, gate verdicts, known limits and owner checks; `docs/STATE.md` for the handoff.
 
