@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="300mm" height="300mm" viewBox="-150 -60 300 300">
-<title>Horizontal dial, Lyon</title>
+<title>Vertical dial, direct wall, Lyon</title>
 <g id="layer-hours" inkscape:groupmode="layer" inkscape:label="hours">
 <polyline data-id="hour-07:00" points="0,0 -150,92.1696" fill="none" stroke="#111111" stroke-width="0.35" stroke-linecap="round" stroke-linejoin="round"><title>07:00 apparent solar time [hour]</title></polyline>
 <polyline data-id="hour-07:30" points="0,0 -150,142.4818" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-linecap="round" stroke-linejoin="round"><title>07:30 apparent solar time [hour]</title></polyline>

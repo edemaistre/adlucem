@@ -85,7 +85,7 @@
 
 /* ---------- Time bar ---------- */
 .gn-timebar { flex: none; background: var(--surface); border-block-start: 1px solid var(--line); padding: 12px 20px 10px; }
-.gn-timebar__row { display: flex; align-items: center; gap: 16px; }
+.gn-timebar__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .gn-datebtn { position: relative; flex: none; cursor: pointer; padding: 0 12px; }
 .gn-datebtn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gn-datebtn__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
@@ -272,12 +272,13 @@ button.gn-avatar:focus-visible { outline: 2px solid var(--focus); outline-offset
 .gn-helprow { display: flex; align-items: center; gap: 6px; min-inline-size: 0; }
 .gn-helprow > .gn-label { margin: 0; }
 .gn-helprow--check { justify-content: space-between; }
-.gn-helpbtn { position: relative; flex: none; inline-size: 16px; block-size: 16px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--ink-3); font-size: 10.5px; font-weight: 700; line-height: 1; transition: color var(--dur), border-color var(--dur), background-color var(--dur); }
-.gn-helpbtn::after { content: ''; position: absolute; inset: -8px; }
-.gn-helpbtn:hover { color: var(--sky); border-color: var(--sky); }
-.gn-helpbtn[aria-expanded="true"] { color: var(--sky); border-color: var(--sky); background: var(--sky-soft); }
-.gn-helpbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.gn-helpbtn--static { vertical-align: middle; margin-inline-end: 8px; }
+.gn-helpbtn { flex: none; inline-size: 24px; block-size: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink-3); }
+.gn-helpbtn > span { inline-size: 16px; block-size: 16px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1; transition: color var(--dur), border-color var(--dur), background-color var(--dur); }
+.gn-helpbtn:hover > span { color: var(--sky); border-color: var(--sky); }
+.gn-helpbtn[aria-expanded="true"] > span { color: var(--sky); border-color: var(--sky); background: var(--sky-soft); }
+.gn-helpbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-radius: 999px; }
+@media (pointer: coarse) { .gn-helpbtn { inline-size: 44px; block-size: 44px; margin-block: -10px; } .gn-avatar { inline-size: 44px; block-size: 44px; } }
+.gn-helpbtn--static { vertical-align: middle; margin-inline-end: 4px; }
 .gn-hint--tip { padding: 8px 10px; border-radius: var(--r-1); background: var(--sky-soft); color: var(--ink-2); }
 .gn-hint--tip[hidden] { display: none; }
 .gn-check-field > .gn-hint--tip { margin-inline-start: 26px; }

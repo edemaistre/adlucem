@@ -106,10 +106,10 @@ test.describe('instruments area', () => {
   test('a value the kernel rejects is explained and blocks the exports; the number fields stay editable', async ({ page }) => {
     await fresh(page);
     await openInstruments(page);
-    await page.getByLabel('Half width of the ellipse').fill('-5');
+    await page.getByLabel('Half width of the ellipse', { exact: false }).and(page.locator('input')).fill('-5');
     await expect(page.getByTestId('instrument-errors')).toBeVisible();
     await expect(page.getByTestId('export-svg')).toHaveCount(0);
-    await page.getByLabel('Half width of the ellipse').fill('250');
+    await page.getByLabel('Half width of the ellipse', { exact: false }).and(page.locator('input')).fill('250');
     await expect(page.getByTestId('instrument-errors')).toHaveCount(0);
     await expect(page.getByTestId('export-svg')).toBeEnabled();
   });

@@ -4,6 +4,7 @@ import {
   createDocument,
   hemisphereOf,
   insertItem,
+  PRESET_LABELS,
   planeToWall,
   removePath,
   setPath,
@@ -84,6 +85,10 @@ function mergeCaster(user: CasterSpec, fresh: CasterSpec): CasterSpec {
 export function applyPreset(store: AppStore, preset: PresetId, opts: { declinationDeg?: number; reclinationDeg?: number } = {}): EditResult {
   const doc = store.getDocument();
   let fresh: DialDocument;
+  // The generated title follows the type until the person has written their own; a rectangular sheet keeps its width and height.
+  const oldPreset = store.getUi().presetId;
+  const oldLang = doc.layout.language === 'fr' ? 'fr' : 'en';
+  const autoTitle = oldPreset !== null && doc.meta.title.startsWith(PRESET_LABELS[oldPreset][oldLang]);
   try {
     fresh = createDocument({
       preset,
@@ -91,12 +96,15 @@ export function applyPreset(store: AppStore, preset: PresetId, opts: { declinati
       sizeMm: Math.max(1, outlineSize(doc.outline)),
       language: doc.layout.language,
       epochYear: doc.time.epochYear,
-      title: doc.meta.title,
+      ...(autoTitle ? {} : { title: doc.meta.title }),
       ...(opts.declinationDeg !== undefined ? { wallDeclinationDeg: opts.declinationDeg } : {}),
       ...(opts.reclinationDeg !== undefined ? { reclinationDeg: opts.reclinationDeg } : {}),
     });
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e), path: '' };
+  }
+  if (doc.outline.kind === 'rect' && fresh.outline.kind === 'rect' && preset !== 'meridian' && oldPreset !== 'meridian') {
+    fresh = { ...fresh, outline: { ...fresh.outline, widthMm: doc.outline.widthMm, heightMm: doc.outline.heightMm } };
   }
   const r = store.apply(setPath('', json(fresh), { label: `preset:${preset}` }));
   if (r.ok) store.setUi({ presetId: preset });

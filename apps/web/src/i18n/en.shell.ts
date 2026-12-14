@@ -9,7 +9,7 @@ export const enShell: Record<string, string> = {
   'shell.shareHint': 'Copy a link that contains this dial',
   'shell.export': 'Export',
   'shell.exportTitle': 'Export',
-  'shell.more': 'Menu',
+  'shell.more': 'Mode and actions',
   // rail and panel
   'rail.label': 'Dial sections',
   'rail.place': 'Place',
@@ -101,9 +101,9 @@ export const enShell: Record<string, string> = {
   'erase.title': 'Erase all data',
   'erase.body': 'This removes everything AdLucem stored in this browser, then reloads the page with a blank dial. It cannot be undone.',
   'erase.itemDial': 'The dial you are working on (autosave).',
-  'erase.itemKept': '{count} dial(s) kept in this browser.',
+  'erase.itemKept': 'Dials kept in this browser: {count}.',
   'erase.itemPrefs': 'Your screen theme, language and layout choices.',
-  'erase.scope': '{count} stored item(s) in total. Files you downloaded are not touched.',
+  'erase.scope': 'Stored items in total: {count}. Files you downloaded are not touched.',
   'erase.backup': 'Download this dial first (.adlucem.json)',
   'erase.confirm': 'Erase everything',
   'menu.newDial': 'New dial…',
@@ -143,7 +143,7 @@ export const enShell: Record<string, string> = {
   'account.local': 'Local profile',
   'account.localNote': 'No account needed. Your dials stay in this browser and nothing is uploaded.',
   'account.data': 'Data on this computer',
-  'account.dataLine': '{n} dials kept in this browser',
+  'account.dataLine': 'Dials kept in this browser: {n}',
   // introduction and (?) help (2026-12-14)
   'help.about': 'More about {name}',
   'help.aboutThis': 'More about this setting',
@@ -173,5 +173,5 @@ export const enShell: Record<string, string> = {
   'welcome.goGuided': 'Guided: step by step',
   'welcome.goExpert': 'Expert: all settings',
   'welcome.anytime': 'You can change anything later, including the type of dial.',
-  'guided.wall.changeNote': 'Changing the type rebuilds the wall, gnomon and lines for it. Your place, size, name and language are kept, and Undo brings the previous dial back.',
+  'guided.wall.changeNote': 'Changing the type rebuilds the wall, gnomon and lines for it. Your place, name and language are kept (and the width and height of a rectangular sheet), and Undo brings the previous dial back.',
 };

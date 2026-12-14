@@ -58,3 +58,6 @@ None for the owner during the run. Owner items go to `docs/MORNING_REVIEW.md`.
 ## Known issues
 
 See section 6 of `MORNING_REPORT.md`.
+
+## 2026-12-14 update
+The web application was reworked after owner review (menus, introduction, (?) help, dial type in Expert, 3D ground and equatorial faces) and desktop builds were produced (apps/desktop, docs/RELEASE.md). The owner asked for the project to be published as an open source repository (MIT). Final checks of this date: typecheck and lint clean, 99 test files and 1289 tests passing, Playwright shell suite 74 of 74, journeys 7 of 7. Remaining items: docs/BACKLOG.md.

@@ -1,0 +1,22 @@
+{
+  "name": "adlucem-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design sundials for any place on Earth",
+  "author": "AdLucem",
+  "desktopName": "adlucem.desktop",
+  "main": "main.cjs",
+  "homepage": "https://adlucem.invalid",
+  "scripts": {
+    "web": "node build-web.mjs",
+    "icons": "node make-icons.mjs",
+    "dist:mac": "node build-web.mjs && electron-builder --mac --universal",
+    "dist:win": "node build-web.mjs && electron-builder --win",
+    "dist:deb": "node build-web.mjs && electron-builder --linux deb --x64",
+    "dist": "npm run dist:mac && npm run dist:win && npm run dist:deb"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

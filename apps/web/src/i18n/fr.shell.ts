@@ -9,7 +9,7 @@ export const frShell: Record<string, string> = {
   'shell.shareHint': 'Copier un lien qui contient ce cadran',
   'shell.export': 'Exporter',
   'shell.exportTitle': 'Exporter',
-  'shell.more': 'Menu',
+  'shell.more': 'Mode et actions',
   // rail et panneau
   'rail.label': 'Sections du cadran',
   'rail.place': 'Lieu',
@@ -101,9 +101,9 @@ export const frShell: Record<string, string> = {
   'erase.title': 'Effacer toutes les données',
   'erase.body': 'Cela supprime tout ce qu\'AdLucem a enregistré dans ce navigateur, puis recharge la page avec un cadran vierge. Impossible à annuler.',
   'erase.itemDial': 'Le cadran en cours (enregistrement automatique).',
-  'erase.itemKept': '{count} cadran(s) gardé(s) dans ce navigateur.',
+  'erase.itemKept': 'Cadrans gardés dans ce navigateur : {count}.',
   'erase.itemPrefs': 'Vos choix de thème, de langue et de disposition.',
-  'erase.scope': '{count} élément(s) enregistré(s) au total. Les fichiers téléchargés ne sont pas touchés.',
+  'erase.scope': 'Éléments enregistrés au total : {count}. Les fichiers téléchargés ne sont pas touchés.',
   'erase.backup': 'Télécharger ce cadran d\'abord (.adlucem.json)',
   'erase.confirm': 'Tout effacer',
   'menu.newDial': 'Nouveau cadran…',
@@ -143,7 +143,7 @@ export const frShell: Record<string, string> = {
   'account.local': 'Profil local',
   'account.localNote': 'Aucun compte nécessaire. Vos cadrans restent dans ce navigateur et rien n\'est envoyé.',
   'account.data': 'Données sur cet ordinateur',
-  'account.dataLine': '{n} cadrans gardés dans ce navigateur',
+  'account.dataLine': 'Cadrans gardés dans ce navigateur : {n}',
   // introduction et aide (?) (2026-12-14)
   'help.about': 'En savoir plus sur {name}',
   'help.aboutThis': 'En savoir plus sur ce réglage',
@@ -173,5 +173,5 @@ export const frShell: Record<string, string> = {
   'welcome.goGuided': 'Guidé : pas à pas',
   'welcome.goExpert': 'Expert : tous les réglages',
   'welcome.anytime': 'Vous pourrez tout modifier ensuite, y compris le type de cadran.',
-  'guided.wall.changeNote': 'Changer de type reconstruit le mur, le gnomon et les lignes. Votre lieu, la taille, le nom et la langue sont conservés, et Annuler ramène le cadran précédent.',
+  'guided.wall.changeNote': 'Changer de type reconstruit le mur, le gnomon et les lignes. Votre lieu, le nom et la langue sont conservés (ainsi que la largeur et la hauteur d\'une feuille rectangulaire), et Annuler ramène le cadran précédent.',
 };

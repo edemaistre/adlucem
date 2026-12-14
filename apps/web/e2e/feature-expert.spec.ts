@@ -187,7 +187,7 @@ test.describe('state, expert panel and place input', () => {
     await fresh(page);
     await expert(page);
     await page.getByTestId('rail-lines').click();
-    const box = page.getByLabel('Hide hour lines outside the solstice lines');
+    const box = page.getByRole('checkbox', { name: 'Hide hour lines outside the solstice lines' });
     await expect(box).not.toBeChecked();
     await expect(box).toBeEnabled();
     expect((await docOf(page)).lines.hours.hideOutsideSolstices).toBeUndefined();
@@ -213,7 +213,7 @@ test.describe('state, expert panel and place input', () => {
     // the Guided flow offers the same check box on step 4
     await page.getByTestId('mode-guided').click();
     await page.getByTestId('step-lines').click();
-    await expect(page.getByLabel('Hide hour lines outside the solstice lines')).not.toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Hide hour lines outside the solstice lines' })).not.toBeChecked();
     expect(errs).toEqual([]);
   });
 });

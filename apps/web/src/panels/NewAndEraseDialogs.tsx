@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PRESET_IDS, PRESET_LABELS, serializeDocument, type PresetId } from '@adlucem/document';
 import { Button } from '../components/Button.tsx';
 import { Callout } from '../components/Callout.tsx';
@@ -163,6 +163,16 @@ export function DeleteDialog({ open, onClose }: { open: boolean; onClose: () => 
 /** Rename the dial on screen. The name is the title printed with the dial and used for file names. */
 export function RenameDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT();
+  // The name field gets focus (and its text is selected) when the dialog opens, so typing replaces the name.
+  useEffect(() => {
+    if (!open) return undefined;
+    const id = setTimeout(() => {
+      const el = document.querySelector<HTMLInputElement>('dialog[open] [data-path="meta.title"]');
+      el?.focus();
+      el?.select();
+    }, 30);
+    return () => clearTimeout(id);
+  }, [open]);
   return (
     <Dialog open={open} onClose={onClose} title={t('rename.title')} footer={<Button variant="primary" onClick={onClose} data-testid="rename-done">{t('rename.done')}</Button>}>
       <form className="gn-docs" onSubmit={(e) => { e.preventDefault(); onClose(); }}>

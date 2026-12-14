@@ -37,6 +37,10 @@ export function WelcomeDialog({ open, onClose }: { open: boolean; onClose: () =>
   useEffect(() => {
     if (open) setPage(0);
   }, [open]);
+  // After each page change the primary button keeps focus (the buttons of the previous page are gone), so the keyboard continues from there.
+  useEffect(() => {
+    if (open && page > 0) document.querySelector<HTMLElement>('dialog[open] .gn-btn--primary')?.focus();
+  }, [open, page]);
   const done = (): void => {
     markSeen();
     onClose();

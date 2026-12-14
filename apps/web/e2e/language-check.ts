@@ -45,7 +45,6 @@ export const IDENTICAL_KEY_ALLOWLIST: Readonly<Record<string, string>> = {
   'install.dim.plate.ellipse': 'French word spelled the same as the English one (cognate)',
   'install.eot.col.date': 'French word spelled the same as the English one (cognate)',
   'watch.part.longitude.title': 'French word spelled the same as the English one (cognate)',
-  'shell.more': 'French word spelled the same as the English one (cognate)',
   'rail.instruments': 'French word spelled the same as the English one (cognate)',
   'rail.solver': 'French word spelled the same as the English one (cognate)',
   'summary.caster.polarStyle': 'French word spelled the same as the English one (cognate)',

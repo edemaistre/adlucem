@@ -13,7 +13,7 @@ export function useHelp(): { open: boolean; toggle: () => void } {
 export function HelpToggle({ open, onToggle, helpId, name }: { open: boolean; onToggle: () => void; helpId: string; name?: string }) {
   const t = useT();
   return (
-    <button type="button" className="gn-helpbtn" aria-expanded={open} aria-controls={helpId} aria-label={name ? t('help.about', { name }) : t('help.aboutThis')} onClick={onToggle}>
+    <button type="button" className="gn-helpbtn" aria-expanded={open} aria-controls={helpId} aria-label={name ? t('help.about', { name }) : t('help.aboutThis')} onClick={onToggle} onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); onToggle(); } }}>
       <span aria-hidden="true">?</span>
     </button>
   );

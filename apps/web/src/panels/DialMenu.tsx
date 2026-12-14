@@ -104,7 +104,13 @@ export function DialMenu() {
   const commit = (next: KeptDoc[], message: string): void => {
     toast(writeLibrary(storage, next) ? message : t('doc.fullStorage'));
   };
-  const duplicateCurrent = (): void => commit(keep(readLibrary(storage), doc, t('doc.copyOf', { name: title }), Date.now()), t('dial.copied'));
+  const duplicateCurrent = (): void => {
+    const list = readLibrary(storage);
+    const base = t('doc.copyOf', { name: title });
+    let name = base;
+    for (let n = 2; list.some((k) => k.name === name); n += 1) name = `${base} ${n}`;
+    commit(keep(list, doc, name, Date.now()), t('dial.copied'));
+  };
   const openKept = (k: KeptDoc, close: () => void): void => {
     const res = deserializeDocument(k.json);
     close();

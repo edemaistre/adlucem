@@ -422,7 +422,7 @@ export const fr: Record<keyof typeof en, string> = {
   'guided.stepsNav': 'Étapes',
   'guided.stepOf': 'Étape {n} sur {total}',
   'guided.welcomeTitle': 'Faire un cadran solaire en sept étapes',
-  'guided.welcomeText': 'AdLucem dessine un cadran solaire calculé pour le lieu et le mur que vous indiquez, puis l\'imprime à l\'échelle réelle sur du papier ordinaire. Chaque choix redessine le cadran. Les valeurs de départ donnent déjà un cadran imprimable : vous pouvez aller directement à l\'export.',
+  'guided.welcomeText': 'AdLucem dessine un cadran solaire calculé pour le lieu et le mur que vous indiquez, puis l\'imprime à l\'échelle réelle sur du papier ordinaire. Chaque choix redessine le cadran. Les valeurs de départ donnent déjà un cadran imprimable : vous pouvez aller directement à l\'export. Tous les réglages sont aussi dans le mode Expert (sélecteur en haut).',
   'guided.skipToExport': 'Aller à la dernière étape (impression)',
   'guided.back': 'Retour',
   'guided.next': 'Suivant : {name}',

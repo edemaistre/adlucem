@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 const kernel = ['packages/astro/src/**', 'packages/gnomonics/src/**', 'packages/document/src/**', 'packages/drawing/src/**'];
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'docs/**', 'apps/web/dist-offline-e2e/**', '.cache/**', 'apps/web/public/sw.js', 'apps/web/playwright-report/**', 'apps/web/test-results/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**', 'docs/**', 'apps/web/dist-offline-e2e/**', '.cache/**', 'apps/web/public/sw.js', 'apps/web/playwright-report/**', 'apps/web/test-results/**', 'apps/desktop/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

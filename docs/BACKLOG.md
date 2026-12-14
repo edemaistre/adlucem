@@ -1,5 +1,19 @@
-# Backlog (owner requests, 2026-12-13), in order
+# Backlog (owner requests), in order
 
+## Status 2026-12-14
+Done since 2026-12-13: 3D clay view with text, Sun and rays; ground stays horizontal for tilted plates; equatorial style crosses the plate and shows marks on both faces; dial menu (this dial, My dials, new, files, delete) and settings menu top right; first-run introduction with Guided or Expert routing; discreet (?) help beside settings; dial type changeable in Expert and Guided; hide hour lines outside solstices; AI-drawn dial type icons; desktop builds (docs/RELEASE.md).
+
+Open items from the final UX audit (evidence in the audit screenshots, not fixed yet):
+- Phone: Expert panels are full-screen sheets that hide the dial while editing; Guided shows the dial below the form from step 1 to 4; the tab bar scrolls sideways with no cue; sliders and the 3D tab are under 44 px.
+- Guided step 2: the Back/Next footer is below the fold at 1440x900 and the last type card is cut.
+- 3D on a phone: polar and equatorial dials run past the frame; default camera on a vertical dial is steep; an orange glow shows at night.
+- Dial menu has no arrow-key navigation (Tab only); toasts cover the readout area.
+- "Use my location" touches the latitude and longitude fields; the time zone list is a plain 300-entry list box.
+- In French the watch view shows the date as 2026-12-14.
+- The default title is regenerated when the type changes only while it still starts with the old type name.
+- Desktop: Windows and Linux builds were not launched (no machine); macOS app not notarised; Windows exe carries the stock Electron icon.
+
+## Older notes (2026-12-13)
 Status as of the last commit f9699ad. Owner = the user. Each item needs a test or a screenshot before it is called done.
 
 ## In progress (workflow wf_b502f75e-bbf)

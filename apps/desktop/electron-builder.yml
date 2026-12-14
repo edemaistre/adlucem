@@ -1,0 +1,51 @@
+appId: com.adlucem.app
+productName: AdLucem
+copyright: AdLucem
+artifactName: AdLucem-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+  buildResources: build
+files:
+  - main.cjs
+  - package.json
+  - app-dist/**/*
+asar: true
+electronUpdaterCompatibility: null
+mac:
+  category: public.app-category.education
+  icon: build/icon.icns
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch: universal
+    - target: zip
+      arch: universal
+dmg:
+  title: AdLucem
+win:
+  icon: build/icon.ico
+  signAndEditExecutable: false
+  target:
+    - target: zip
+      arch: x64
+    - target: nsis
+      arch: x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: AdLucem-Setup-${version}-win-x64.${ext}
+linux:
+  icon: build
+  syncDesktopName: true
+  executableName: adlucem
+  category: Education
+  maintainer: AdLucem <noreply@adlucem.invalid>
+  synopsis: Design sundials for any place on Earth
+  target:
+    - target: deb
+      arch: x64
+deb:
+  packageName: adlucem
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libgbm1, libasound2]

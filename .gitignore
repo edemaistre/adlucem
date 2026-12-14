@@ -9,3 +9,18 @@ playwright-report
 apps/web/dist-offline-e2e
 apps/web/.cache
 .cache/
+apps/desktop/node_modules
+apps/desktop/release
+apps/desktop/app-dist
+apps/web/*.tmp.mjs
+*.bak
+*.bak-*
+*.tsbuildinfo
+.env
+.env.*
+*.pem
+*.key
+.playwright/
+# local archive of superseded files (kept on the owner's disk, not published)
+archive/
+SESSIONS.local.md
