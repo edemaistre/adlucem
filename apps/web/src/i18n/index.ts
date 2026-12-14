@@ -1,18 +1,25 @@
-/** Tiny typed catalogue: English and French, interpolation, plural helper, pseudo-locale, RTL flag. */
+/** Tiny typed catalogue: English, French and Spanish, interpolation, plural helper, pseudo-locale, RTL flag. */
 import { useSyncExternalStore } from 'react';
 import { en } from './en.ts';
 import { fr } from './fr.ts';
+import { es } from './es.ts';
 import { enFoundation } from './en.foundation.ts';
 import { frFoundation } from './fr.foundation.ts';
+import { esFoundation } from './es.foundation.ts';
 import { enShell } from './en.shell.ts';
 import { frShell } from './fr.shell.ts';
+import { esShell } from './es.shell.ts';
 import { enGuided } from './en.guided.ts';
 import { frGuided } from './fr.guided.ts';
+import { esGuided } from './es.guided.ts';
 import { enDial } from './en.dial.ts';
 import { frDial } from './fr.dial.ts';
+import { esDial } from './es.dial.ts';
 import { pseudoize } from './pseudo.ts';
 
-export type Locale = 'en' | 'fr' | 'en-XA';
+export type Locale = 'en' | 'fr' | 'es' | 'en-XA';
+/** Languages with a catalogue (the pseudo-locale is derived from English). */
+export type CatalogLang = 'en' | 'fr' | 'es';
 export type TKey = keyof typeof en;
 export type TVars = Record<string, string | number>;
 /** Translate a key. Unknown keys return the key itself so a gap is visible and never throws. */
@@ -20,11 +27,12 @@ export type TFunction = (key: string, vars?: TVars) => string;
 export interface CatalogFragment {
   en: Record<string, string>;
   fr: Record<string, string>;
+  es: Record<string, string>;
 }
 
-export const LOCALES: readonly Locale[] = ['en', 'fr', 'en-XA'];
+export const LOCALES: readonly Locale[] = ['en', 'fr', 'es', 'en-XA'];
 /** Locales offered in the language switch; the pseudo-locale is reachable only by URL or test hook. */
-export const PUBLIC_LOCALES: readonly Locale[] = ['en', 'fr'];
+export const PUBLIC_LOCALES: readonly Locale[] = ['en', 'fr', 'es'];
 export const LOCALE_STORAGE_KEY = 'adlucem.locale';
 /** Key used before the rename to AdLucem; read when the new key is missing. */
 const LEGACY_LOCALE_STORAGE_KEY = 'gnomon.locale';
@@ -34,22 +42,23 @@ const LEGACY_LOCALE_STORAGE_KEY = 'gnomon.locale';
  * Each pair must carry the same keys and none may collide with the core table (i18n.test.ts checks both).
  */
 export const AREA_CATALOGS = {
-  foundation: { en: enFoundation, fr: frFoundation },
-  shell: { en: enShell, fr: frShell },
-  guided: { en: enGuided, fr: frGuided },
-  dial: { en: enDial, fr: frDial },
+  foundation: { en: enFoundation, fr: frFoundation, es: esFoundation },
+  shell: { en: enShell, fr: frShell, es: esShell },
+  guided: { en: enGuided, fr: frGuided, es: esGuided },
+  dial: { en: enDial, fr: frDial, es: esDial },
 } as const;
 
-const dictionaries: Record<'en' | 'fr', Record<string, string>> = {
+const dictionaries: Record<CatalogLang, Record<string, string>> = {
   en: { ...en, ...enFoundation, ...enShell, ...enGuided, ...enDial },
   fr: { ...fr, ...frFoundation, ...frShell, ...frGuided, ...frDial },
+  es: { ...es, ...esFoundation, ...esShell, ...esGuided, ...esDial },
 };
 const pseudoCache = new Map<string, string>();
 
 /** Merge a catalogue fragment exported by a module. Existing keys are kept (modules cannot override the core). */
 export function registerCatalog(fragment: Partial<CatalogFragment> | undefined | null): void {
   if (!fragment) return;
-  for (const lang of ['en', 'fr'] as const) {
+  for (const lang of ['en', 'fr', 'es'] as const) {
     const src = fragment[lang];
     if (!src) continue;
     for (const [k, v] of Object.entries(src)) if (!(k in dictionaries[lang])) dictionaries[lang][k] = v;
@@ -59,7 +68,7 @@ export function registerCatalog(fragment: Partial<CatalogFragment> | undefined |
 }
 
 /** All keys of the English dictionary, core plus modules. */
-export function allKeys(lang: 'en' | 'fr' = 'en'): string[] {
+export function allKeys(lang: CatalogLang = 'en'): string[] {
   return Object.keys(dictionaries[lang]);
 }
 
@@ -111,6 +120,7 @@ function detectInitial(): Locale {
     if (saved && (LOCALES as readonly string[]).includes(saved)) return saved as Locale;
     const nav = (globalThis.navigator?.language ?? 'en').toLowerCase();
     if (nav.startsWith('fr')) return 'fr';
+    if (nav.startsWith('es')) return 'es';
   } catch {
     // storage blocked: fall through to the default
   }

@@ -53,6 +53,7 @@ export const IDENTICAL_KEY_ALLOWLIST: Readonly<Record<string, string>> = {
   'summary.outline.polygon.other': 'French word spelled the same as the English one (cognate)',
   'lang.en': 'language names are shown in their own language',
   'lang.fr': 'language names are shown in their own language',
+  'lang.es': 'language names are shown in their own language',
   'view.tab.3d': 'symbol or abbreviation, the same in both languages',
   'install.compass.NE': 'symbol or abbreviation, the same in both languages',
   'install.compass.SE': 'symbol or abbreviation, the same in both languages',

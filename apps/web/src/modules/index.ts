@@ -19,4 +19,5 @@ import type { CatalogFragment } from './types.ts';
 export const catalogs: CatalogFragment = {
   en: { ...watchCatalog.en, ...installCatalog.en, ...view3dCatalog.en, ...offlineCatalog.en },
   fr: { ...watchCatalog.fr, ...installCatalog.fr, ...view3dCatalog.fr, ...offlineCatalog.fr },
+  es: { ...watchCatalog.es, ...installCatalog.es, ...view3dCatalog.es, ...offlineCatalog.es },
 };

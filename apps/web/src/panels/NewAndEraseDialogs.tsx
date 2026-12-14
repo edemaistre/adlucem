@@ -6,6 +6,7 @@ import { DialTypeArt } from '../components/DialTypeArt.tsx';
 import { Dialog } from '../components/Dialog.tsx';
 import { TextField } from '../components/fields.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
+import { docLang } from '../i18n/docLang.ts';
 import { useDoc, useStore } from '../state/hooks.tsx';
 import { slugify } from '../state/parsers.ts';
 import { createLocalStorageAdapter, eraseOwnStorage, ownStorageKeys } from '../state/storage.ts';
@@ -21,7 +22,7 @@ export function NewDialog({ open, onClose }: { open: boolean; onClose: () => voi
   const doc = useDoc();
   const [problem, setProblem] = useState('');
   const [preset, setPreset] = useState<PresetId>('horizontal');
-  const lang: 'en' | 'fr' = useLocale() === 'fr' ? 'fr' : 'en';
+  const lang = docLang(useLocale());
   const title = doc.meta.title.trim() || t('shell.untitled');
 
   const start = (): void => {

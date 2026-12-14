@@ -5,7 +5,7 @@
  */
 export type TFunction = (key: string, vars?: Record<string, string | number>) => string;
 
-export type Language = 'en' | 'fr';
+export type Language = 'en' | 'fr' | 'es';
 
 /** One language of a catalogue fragment: flat keys, plain strings. */
 export type CatalogLanguage = Readonly<Record<string, string>>;
@@ -14,6 +14,7 @@ export type CatalogLanguage = Readonly<Record<string, string>>;
 export interface CatalogFragment {
   readonly en: CatalogLanguage;
   readonly fr: CatalogLanguage;
+  readonly es: CatalogLanguage;
 }
 
 /** Replace {name} placeholders. Unknown placeholders stay visible. */

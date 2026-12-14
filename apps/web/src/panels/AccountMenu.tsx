@@ -29,7 +29,7 @@ export function AccountMenu() {
   const locale = useLocale();
   const { choice, setChoice } = useTheme();
   const kept = useKeptDocs(storage);
-  const langName = (l: Locale): string => (l === 'en' || l === 'fr' ? t(`lang.${l}`) : l);
+  const langName = (l: Locale): string => ((PUBLIC_LOCALES as readonly string[]).includes(l) ? t(`lang.${l}`) : l);
 
   return (
     <Popover label={t('account.label')} triggerLabel={t('account.label')} title={t('account.label')} testId="account-menu" triggerClassName="gn-avatar" align="end" panelClassName="gn-accountpop" trigger={<Person size={18} />}>

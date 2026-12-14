@@ -1,6 +1,7 @@
 import { PRESET_IDS, PRESET_LABELS } from '@adlucem/document';
 import { DialTypeArt } from '../components/DialTypeArt.tsx';
 import { useLocale, useT } from '../i18n/index.ts';
+import { docLang } from '../i18n/docLang.ts';
 import { useStore, useUi } from '../state/hooks.tsx';
 import { applyPreset } from '../state/actions.ts';
 
@@ -14,7 +15,7 @@ export function DialTypePicker({ compact }: { compact?: boolean }) {
   const locale = useLocale();
   const store = useStore();
   const ui = useUi();
-  const lang = locale === 'fr' ? 'fr' : 'en';
+  const lang = docLang(locale);
   return (
     <fieldset className="gn-guided__fieldset">
       <legend className="gn-over">{t('guided.wall.choose')}</legend>

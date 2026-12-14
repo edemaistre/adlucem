@@ -12,7 +12,8 @@ import { watchCatalog } from '../watch/catalog.ts';
 import { translatorFor, type Language } from '../types.ts';
 
 const q = new URLSearchParams(location.search);
-const lang: Language = q.get('lang') === 'fr' ? 'fr' : 'en';
+const langParam = q.get('lang');
+const lang: Language = langParam === 'fr' || langParam === 'es' ? langParam : 'en';
 const doc = createDocument({
   preset: (q.get('preset') ?? 'horizontal') as PresetId,
   place: { name: q.get('name') ?? 'Lyon', latitudeDeg: Number(q.get('lat') ?? 45.76), longitudeDeg: Number(q.get('lon') ?? 4.84), timeZone: q.get('zone') ?? 'Europe/Paris' },
@@ -25,7 +26,7 @@ if (q.get('lines') === '0') {
 }
 const instantMs = Date.parse(q.get('t') ?? '2026-06-21T10:00:00Z');
 const panel = q.get('panel') ?? 'both';
-const merged = { en: { ...view3dCatalog.en, ...watchCatalog.en }, fr: { ...view3dCatalog.fr, ...watchCatalog.fr } };
+const merged = { en: { ...view3dCatalog.en, ...watchCatalog.en }, fr: { ...view3dCatalog.fr, ...watchCatalog.fr }, es: { ...view3dCatalog.es, ...watchCatalog.es } };
 const t = translatorFor(merged, lang);
 document.documentElement.lang = lang;
 document.documentElement.dataset['theme'] = q.get('theme') === 'dark' ? 'dark' : 'light';

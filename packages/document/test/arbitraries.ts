@@ -83,7 +83,7 @@ export const arbDocument: fc.Arbitrary<DialDocument> = fc
     noonOther: fc.record({ enabled: bool, longitudeDeg: finite(-180, 180) }),
     furniture: fc.record({ centreMark: bool, substyleLine: bool, nodusFoot: bool, styleOutline: bool }),
     layout: fc.record({
-      language: fc.constantFrom('en' as const, 'fr' as const),
+      language: fc.constantFrom('en' as const, 'fr' as const, 'es' as const),
       numerals: fc.record({ enabled: bool, style: fc.constantFrom('arabic' as const, 'roman' as const), heightMm: positive(50) }),
       frameCount: fc.integer({ min: 0, max: 4 }),
       border: fc.record({ enabled: bool, offsetMm: finite(0, 50) }),

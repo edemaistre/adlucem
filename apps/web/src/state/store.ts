@@ -7,6 +7,8 @@ import { renderDetailed, simulate, type RenderInfo, type ShadowState } from '@ad
 import { emptyIR, type DrawingIR } from '@adlucem/drawing';
 import { detectTimeZone } from './time.ts';
 import { loadUiPrefs, restoreDocument, saveUiPrefs, attachAutosave, type Autosave, type StorageAdapter } from './storage.ts';
+import { docLang } from '../i18n/docLang.ts';
+import { getLocale } from '../i18n/index.ts';
 
 export interface RenderState {
   ir: DrawingIR;
@@ -52,6 +54,7 @@ export function defaultDocument(): DialDocument {
     preset: 'horizontal',
     place: { name: 'Lyon', latitudeDeg: 45.76, longitudeDeg: 4.84, timeZone: detectTimeZone() },
     epochYear: 2026,
+    language: docLang(getLocale()),
   });
 }
 
@@ -123,7 +126,7 @@ export class AppStore {
   /** A blank dial (default place and horizontal preset) and the guided flow back at step 1. Undoable, so Undo brings the previous dial back. */
   startNewDial(preset: PresetId = 'horizontal'): void {
     const base = defaultDocument();
-    this.loadDocument(preset === 'horizontal' ? base : createDocument({ preset, place: base.place, epochYear: base.time.epochYear }), preset);
+    this.loadDocument(preset === 'horizontal' ? base : createDocument({ preset, place: base.place, epochYear: base.time.epochYear, language: base.layout.language }), preset);
     this.setUi({ mode: 'guided', step: 0 });
   }
 

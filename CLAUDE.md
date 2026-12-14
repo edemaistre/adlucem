@@ -2,7 +2,7 @@
 
 Read README.md first, then docs/STATE.md. Rules of the current run: docs/OVERNIGHT_ORDER.md. Frames and signs: docs/conventions.md (change it before changing code).
 
-State (2026-12-14): Phases 1 to 3 built and self-certified, pending owner review; UI reworked (dial menu, settings menu, introduction, (?) help); desktop builds in apps/desktop (docs/RELEASE.md); published as an open source repository. See docs/STATE.md, docs/BACKLOG.md. Suite: 99 files, 1289 tests green.
+State (2026-12-14): Phases 1 to 3 built and self-certified, pending owner review; UI reworked (dial menu, settings menu, introduction, (?) help); desktop builds in apps/desktop (docs/RELEASE.md); published as an open source repository. See docs/STATE.md, docs/BACKLOG.md. Suite: 100 files, 1305 tests green. Languages: en, fr, es.
 
 Rules for this folder:
 - Kernel packages (astro, gnomonics, document, drawing) are pure TypeScript: no clock, no randomness, no host APIs (ESLint enforces it).

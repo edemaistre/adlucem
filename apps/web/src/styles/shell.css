@@ -196,8 +196,14 @@
   .gn-topbar__docname { flex: 1 1 auto; text-align: start; }
   .gn-topbar__docplace { display: none; }
   .gn-menu { max-width: calc(100vw - 16px); }
-  .gn-stage__tools { padding: 0 12px; height: 52px; overflow-x: auto; }
+  .gn-stage__tools { padding: 12px 12px 8px; height: auto; min-height: 56px; overflow-x: auto; }
   .gn-stage__view { padding: 0 12px 8px; }
+  /* Top bar: the document name takes what is left, the two buttons keep their size and never overlap. */
+  .gn-topbar { gap: 8px; padding-inline: 10px; }
+  .gn-topbar > .gn-menuwrap { flex: none; }
+  .gn-topbar > .gn-menuwrap:has(.gn-topbar__doc) { flex: 1 1 0; min-inline-size: 0; }
+  .gn-topbar__doc { inline-size: 100%; min-inline-size: 0; }
+  .gn-topbar .gn-avatar { inline-size: 40px; block-size: 40px; margin-inline-start: 0; }
   .gn-timebar { padding: 8px 12px; }
   .gn-timebar__buttons { display: none; }
   .gn-timebar__toggle { display: inline-flex; }

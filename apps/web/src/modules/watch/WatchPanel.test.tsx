@@ -10,7 +10,7 @@ const doc = createDocument({ preset: 'horizontal', place: { latitudeDeg: 45.76, 
 const instant = Date.UTC(2026, 5, 21, 10, 0, 0);
 
 describe('WatchPanel', () => {
-  for (const lang of ['en', 'fr'] as const) {
+  for (const lang of ['en', 'fr', 'es'] as const) {
     it(`renders the contributions and sentences in ${lang}`, () => {
       const html = renderToStaticMarkup(<WatchPanel doc={doc} instantMs={instant} t={translatorFor(watchCatalog, lang)} />);
       const e = explainWatchDifference(doc, instant);
@@ -39,7 +39,8 @@ describe('watchCatalog', () => {
     const en = Object.keys(watchCatalog.en).sort();
     const fr = Object.keys(watchCatalog.fr).sort();
     expect(fr).toEqual(en);
-    for (const lang of ['en', 'fr'] as const) {
+    expect(Object.keys(watchCatalog.es).sort()).toEqual(en);
+    for (const lang of ['en', 'fr', 'es'] as const) {
       for (const [k, v] of Object.entries(watchCatalog[lang])) {
         expect(v.length, k).toBeGreaterThan(0);
         expect(v, k).not.toContain('—');
@@ -57,6 +58,7 @@ describe('watchCatalog', () => {
     for (const k of keys) {
       expect(watchCatalog.en[k], k).toBeDefined();
       expect(ph(watchCatalog.fr[k]!), k).toEqual(ph(watchCatalog.en[k]!));
+      expect(ph(watchCatalog.es[k]!), k).toEqual(ph(watchCatalog.en[k]!));
     }
   });
 });

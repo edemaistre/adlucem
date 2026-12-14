@@ -30,14 +30,14 @@ export type PresetId = 'horizontal' | 'verticalDirect' | 'verticalDeclining' | '
 
 export const PRESET_IDS: readonly PresetId[] = ['horizontal', 'verticalDirect', 'verticalDeclining', 'inclinedDeclining', 'polar', 'equatorial', 'meridian'];
 
-export const PRESET_LABELS: Readonly<Record<PresetId, { en: string; fr: string }>> = {
-  horizontal: { en: 'Horizontal dial', fr: 'Cadran horizontal' },
-  verticalDirect: { en: 'Vertical dial, direct wall', fr: 'Cadran vertical, mur non déclinant' },
-  verticalDeclining: { en: 'Vertical dial, declining wall', fr: 'Cadran vertical, mur déclinant' },
-  inclinedDeclining: { en: 'Inclined declining dial', fr: 'Cadran incliné et déclinant' },
-  polar: { en: 'Polar dial', fr: 'Cadran polaire' },
-  equatorial: { en: 'Equatorial dial', fr: 'Cadran équatorial' },
-  meridian: { en: 'Meridian dial', fr: 'Cadran méridien' },
+export const PRESET_LABELS: Readonly<Record<PresetId, { en: string; fr: string; es: string }>> = {
+  horizontal: { en: 'Horizontal dial', fr: 'Cadran horizontal', es: 'Cuadrante horizontal' },
+  verticalDirect: { en: 'Vertical dial, direct wall', fr: 'Cadran vertical, mur non déclinant', es: 'Cuadrante vertical, muro no declinante' },
+  verticalDeclining: { en: 'Vertical dial, declining wall', fr: 'Cadran vertical, mur déclinant', es: 'Cuadrante vertical declinante' },
+  inclinedDeclining: { en: 'Inclined declining dial', fr: 'Cadran incliné et déclinant', es: 'Cuadrante inclinado declinante' },
+  polar: { en: 'Polar dial', fr: 'Cadran polaire', es: 'Cuadrante polar' },
+  equatorial: { en: 'Equatorial dial', fr: 'Cadran équatorial', es: 'Cuadrante ecuatorial' },
+  meridian: { en: 'Meridian dial', fr: 'Cadran méridien', es: 'Cuadrante meridiano' },
 };
 
 /** Default wall declination of the declining presets, degrees (south-west wall in the north, west positive). */
@@ -120,7 +120,7 @@ export interface CreateDocumentOptions {
   place: Place;
   /** Largest dimension of the plate in millimetres. Default 300. */
   sizeMm?: number;
-  language?: 'en' | 'fr';
+  language?: 'en' | 'fr' | 'es';
   /** Calendar year the declination and equation of time are taken from. */
   epochYear: number;
   /** Declining presets only: wall declination in degrees (default 30). */

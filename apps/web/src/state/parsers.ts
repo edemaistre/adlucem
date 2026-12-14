@@ -64,11 +64,12 @@ export function parseCoordinate(text: string, axis: CoordAxis): CoordParse {
 }
 
 /** Decimal degrees with a hemisphere letter: 45.76 -> "45.76° N". */
-export function formatCoordinate(value: number, axis: CoordAxis, digits = 4, locale: 'en' | 'fr' = 'en'): string {
+export function formatCoordinate(value: number, axis: CoordAxis, digits = 4, locale: 'en' | 'fr' | 'es' = 'en'): string {
   const l = LETTERS[axis];
   const mag = Number(Math.abs(value).toFixed(digits));
-  const text = locale === 'fr' ? String(mag).replace('.', ',') : String(mag);
-  const letter = value < 0 ? (locale === 'fr' && axis === 'lon' ? 'O' : l.neg) : l.pos;
+  const comma = locale === 'fr' || locale === 'es';
+  const text = comma ? String(mag).replace('.', ',') : String(mag);
+  const letter = value < 0 ? (comma && axis === 'lon' ? 'O' : l.neg) : l.pos;
   return `${text}° ${letter}`;
 }
 

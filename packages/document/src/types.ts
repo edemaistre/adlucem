@@ -95,7 +95,7 @@ export interface TextFrame {
 }
 
 export interface LayoutSpec {
-  language: 'en' | 'fr';
+  language: 'en' | 'fr' | 'es';
   numerals: {
     enabled: boolean;
     style: 'arabic' | 'roman';

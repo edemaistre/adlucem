@@ -10,7 +10,7 @@ describe('D.3 gallery', () => {
     expect(gallery.length).toBeGreaterThanOrEqual(12);
     expect(new Set(gallery.map((g) => g.id)).size).toBe(gallery.length);
     for (const g of gallery) {
-      for (const lang of ['en', 'fr'] as const) {
+      for (const lang of ['en', 'fr', 'es'] as const) {
         expect(g.title[lang].length, `${g.id} title ${lang}`).toBeGreaterThan(3);
         expect(g.description[lang].length, `${g.id} description ${lang}`).toBeGreaterThan(20);
         expect(g.title[lang] + g.description[lang], g.id).not.toMatch(/[—–]/); // no em or en dashes

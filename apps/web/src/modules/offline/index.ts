@@ -49,6 +49,10 @@ export const offlineCatalog: CatalogFragment = {
     'offline.ready': 'Available offline: this page is stored on this device.',
     'offline.unsupported': 'Offline use is not available in this browser.',
   },
+  es: {
+    'offline.ready': 'Disponible sin conexión: esta página está guardada en este dispositivo.',
+    'offline.unsupported': 'El uso sin conexión no está disponible en este navegador.',
+  },
   fr: {
     'offline.ready': 'Disponible hors connexion : cette page est enregistrée sur cet appareil.',
     'offline.unsupported': 'L’usage hors connexion n’est pas disponible dans ce navigateur.',

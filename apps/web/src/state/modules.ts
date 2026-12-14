@@ -45,7 +45,7 @@ export function registerModuleCatalogs(): void {
 
 export const WatchPanel = (watchMod?.['WatchPanel'] as ComponentType<ModuleViewProps> | undefined) ?? null;
 
-export type InstallBuilder = (doc: DialDocument, opts: { language: 'en' | 'fr'; instantMs: number }) => BuildInstallInfo;
+export type InstallBuilder = (doc: DialDocument, opts: { language: DialDocument['layout']['language']; instantMs: number }) => BuildInstallInfo;
 export const buildInstallInfo = (installMod?.['buildInstallInfo'] as InstallBuilder | undefined) ?? null;
 
 const view3dLoader = first(lazyView3d);

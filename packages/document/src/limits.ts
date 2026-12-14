@@ -37,6 +37,6 @@ export const CASTER_KINDS = ['polarStyle', 'perpendicular', 'nodus'] as const;
 export const TIME_BASES = ['apparent', 'mean', 'civil'] as const;
 export const DECLINATION_SET_NAMES = ['solstices', 'equinoxes', 'zodiac', 'months'] as const;
 export const ANALEMMA_BRANCHES = ['full', 'halfYear'] as const;
-export const LANGUAGES = ['en', 'fr'] as const;
+export const LANGUAGES = ['en', 'fr', 'es'] as const;
 export const NUMERAL_STYLES = ['arabic', 'roman'] as const;
 export const TEXT_ANCHORS = ['start', 'middle', 'end'] as const;

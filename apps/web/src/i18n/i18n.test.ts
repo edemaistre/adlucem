@@ -67,7 +67,7 @@ describe('catalogue', () => {
       ['branches.', ['full', 'halfYear']],
       ['numerals.', ['arabic', 'roman']],
       ['anchor.', ['start', 'middle', 'end']],
-      ['lang.', ['en', 'fr']],
+      ['lang.', ['en', 'fr', 'es']],
       ['theme.', ['label', 'light', 'dark', 'system']],
       ['expert.tab.', ['place', 'plane', 'outline', 'caster', 'time', 'lines', 'layout', 'exports']],
       ['guided.step.', ['place', 'wall', 'size', 'lines', 'gnomon', 'preview', 'export']],

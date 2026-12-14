@@ -5,6 +5,7 @@ import { InstrumentsPanel, SolverPanel } from '../instruments/lazy.tsx';
 import { Button } from '../components/Button.tsx';
 import { Icon, type IconName } from '../components/icons.tsx';
 import { translatePlural, useLocale, useT } from '../i18n/index.ts';
+import { docLang } from '../i18n/docLang.ts';
 import { addFrame, outlineSize, setCasterKind, setOutlineKind, wallAnglesOf } from '../state/actions.ts';
 import { fmtNum } from '../state/format.ts';
 import { formatCoordinate } from '../state/parsers.ts';
@@ -271,7 +272,7 @@ function LayoutTab() {
     <div className="panel-section">
       <TextField path="meta.title" label={t('f.meta.title')} maxLength={200} />
       <TextField path="meta.notes" label={t('f.meta.notes')} multiline />
-      <SelectField path="layout.language" label={t('f.layout.language')} options={[{ value: 'en', label: t('lang.en') }, { value: 'fr', label: t('lang.fr') }]} />
+      <SelectField path="layout.language" label={t('f.layout.language')} options={[{ value: 'en', label: t('lang.en') }, { value: 'fr', label: t('lang.fr') }, { value: 'es', label: t('lang.es') }]} />
       <Group title={t('layout.numerals')}>
         <Check path="layout.numerals.enabled" />
         <SelectField path="layout.numerals.style" label={t('f.layout.numerals.style')} options={[{ value: 'arabic', label: t('numerals.arabic') }, { value: 'roman', label: t('numerals.roman') }]} />
@@ -386,7 +387,7 @@ function SectionSummary({ tab }: { tab: ExpertTab }) {
   const locale = useLocale();
   const doc = useDoc();
   const rendered = useRenderNow();
-  const lang: 'en' | 'fr' = locale === 'fr' ? 'fr' : 'en';
+  const lang = docLang(locale);
   const n = (v: number, d = 1): string => fmtNum(locale, v, d, 0);
   const deg = (v: number, d = 1): string => `${n(v, d)}°`;
   switch (tab) {

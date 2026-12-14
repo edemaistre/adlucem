@@ -87,7 +87,7 @@ export function applyPreset(store: AppStore, preset: PresetId, opts: { declinati
   let fresh: DialDocument;
   // The generated title follows the type until the person has written their own; a rectangular sheet keeps its width and height.
   const oldPreset = store.getUi().presetId;
-  const oldLang = doc.layout.language === 'fr' ? 'fr' : 'en';
+  const oldLang = doc.layout.language;
   const autoTitle = oldPreset !== null && doc.meta.title.startsWith(PRESET_LABELS[oldPreset][oldLang]);
   try {
     fresh = createDocument({

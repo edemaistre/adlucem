@@ -136,28 +136,28 @@ None of these entries was verified against the books during the overnight run. T
 | Inclination / reclination | `r = 90° − τ` | from the vertical | inclinaison / réclinaison | inclinazione | Neigung | | |
 | Longitude | east positive | east or west depending on book | east in current texts | | | Meeus: **west positive** in *Astronomical Algorithms* | east positive |
 
-## 10. Glossary (English, French)
+## 10. Glossary (English, French, Spanish)
 
-| English | Français |
-|---|---|
-| sundial | cadran solaire |
-| gnomon | gnomon |
-| style (polar style) | style (style polaire) |
-| nodus | nodus |
-| hour line | ligne horaire |
-| declination line | ligne de déclinaison, arc diurne |
-| analemma | analemme |
-| equation of time | équation du temps |
-| apparent solar time | temps solaire vrai |
-| mean solar time | temps solaire moyen |
-| civil time, zone time | heure légale |
-| longitude correction | correction de longitude |
-| wall declination | déclinaison gnomonique du mur |
-| inclination, reclination | inclinaison, réclinaison |
-| dial centre | centre du cadran |
-| substyle line | sous-stylaire |
-| style height | hauteur du style |
-| noon line | méridienne |
-| horizontal, vertical, equatorial, polar dial | cadran horizontal, vertical, équatorial, polaire |
-| Babylonian, Italian, unequal hours | heures babyloniennes, italiques, temporaires |
-| true scale | échelle réelle |
+| English | Français | Español |
+|---|---|---|
+| sundial | cadran solaire | reloj de sol |
+| gnomon | gnomon | gnomon |
+| style (polar style) | style (style polaire) | estilo (estilo polar) |
+| nodus | nodus | nodo |
+| hour line | ligne horaire | línea horaria |
+| declination line | ligne de déclinaison, arc diurne | línea (curva) de declinación |
+| analemma | analemme | analema |
+| equation of time | équation du temps | ecuación del tiempo |
+| apparent solar time | temps solaire vrai | hora solar verdadera |
+| mean solar time | temps solaire moyen | hora solar media |
+| civil time, zone time | heure légale | hora legal (hora civil) |
+| longitude correction | correction de longitude | corrección de longitud |
+| wall declination | déclinaison gnomonique du mur | declinación gnomónica del muro |
+| inclination, reclination | inclinaison, réclinaison | inclinación, reclinación |
+| dial centre | centre du cadran | centro del cuadrante |
+| substyle line | sous-stylaire | línea subestilar |
+| style height | hauteur du style | altura del estilo |
+| noon line | méridienne | línea meridiana |
+| horizontal, vertical, equatorial, polar dial | cadran horizontal, vertical, équatorial, polaire | cuadrante horizontal, vertical, ecuatorial, polar |
+| Babylonian, Italian, unequal hours | heures babyloniennes, italiques, temporaires | horas babilónicas, italianas, desiguales (temporales) |
+| true scale | échelle réelle | escala real (1:1) |

@@ -13,6 +13,11 @@ import { enGuided } from '../src/i18n/en.guided.ts';
 import { frGuided } from '../src/i18n/fr.guided.ts';
 import { enDial } from '../src/i18n/en.dial.ts';
 import { frDial } from '../src/i18n/fr.dial.ts';
+import { es } from '../src/i18n/es.ts';
+import { esFoundation } from '../src/i18n/es.foundation.ts';
+import { esShell } from '../src/i18n/es.shell.ts';
+import { esGuided } from '../src/i18n/es.guided.ts';
+import { esDial } from '../src/i18n/es.dial.ts';
 import { installCatalog } from '../src/modules/install/catalog.ts';
 import { view3dCatalog } from '../src/modules/view3d/catalog.ts';
 import { watchCatalog } from '../src/modules/watch/catalog.ts';
@@ -90,9 +95,10 @@ export const PAPER_SELECT = '#paper';
 const catalogue = {
   en: { ...en, ...enFoundation, ...enShell, ...enGuided, ...enDial, ...installCatalog.en, ...view3dCatalog.en, ...watchCatalog.en } as Record<string, string>,
   fr: { ...fr, ...frFoundation, ...frShell, ...frGuided, ...frDial, ...installCatalog.fr, ...view3dCatalog.fr, ...watchCatalog.fr } as Record<string, string>,
+  es: { ...es, ...esFoundation, ...esShell, ...esGuided, ...esDial, ...installCatalog.es, ...view3dCatalog.es, ...watchCatalog.es } as Record<string, string>,
 };
 
-export const T = (lang: 'en' | 'fr', key: string, vars: Record<string, string | number> = {}): string =>
+export const T = (lang: 'en' | 'fr' | 'es', key: string, vars: Record<string, string | number> = {}): string =>
   (catalogue[lang][key] ?? key).replace(/\{(\w+)\}/g, (m, n: string) => (n in vars ? String(vars[n]) : m));
 
 /** Text the user can read or hear: text nodes, aria-label, title, placeholder, alt. The dial drawing itself (its numerals) is left out. */
@@ -141,11 +147,11 @@ const flat = (s: string): string => s.replace(/\s+/g, ' ');
  * English catalogue values (with their {placeholders} as wildcards) that differ from the French value of the same key.
  * A string of 10 characters or more is looked for anywhere in a text, a shorter one only as a whole text.
  */
-export function englishPatterns(): { key: string; en: string; whole: RegExp; part: RegExp | null }[] {
+export function englishPatterns(lang: 'fr' | 'es' = 'fr'): { key: string; en: string; whole: RegExp; part: RegExp | null }[] {
   const out: { key: string; en: string; whole: RegExp; part: RegExp | null }[] = [];
   for (const [key, raw] of Object.entries(catalogue.en)) {
     const value = flat(raw);
-    if (flat(catalogue.fr[key] ?? '') === value) continue;
+    if (flat(catalogue[lang][key] ?? '') === value) continue;
     const pat = value.split(/\{\w+\}/).map(escapeRe).join('.+?');
     out.push({ key, en: value, whole: new RegExp(`^${pat}$`), part: value.replace(/\{\w+\}/g, '').trim().length >= 10 ? new RegExp(pat) : null });
   }
@@ -153,14 +159,19 @@ export function englishPatterns(): { key: string; en: string; whole: RegExp; par
 }
 
 const PATTERNS = englishPatterns();
-const FRENCH_WHOLE = Object.values(catalogue.fr).map((v) => new RegExp(`^${flat(v).split(/\{\w+\}/).map(escapeRe).join('.+?')}$`));
+const PATTERNS_ES = englishPatterns('es');
+const wholeOf = (lang: 'fr' | 'es'): RegExp[] => Object.values(catalogue[lang]).map((v) => new RegExp(`^${flat(v).split(/\{\w+\}/).map(escapeRe).join('.+?')}$`));
+const FRENCH_WHOLE = wholeOf('fr');
+const SPANISH_WHOLE = wholeOf('es');
 
 /** Visible strings that are an English catalogue string where the French catalogue has a different one. A text that is a French catalogue value is French. */
-export function englishLeaks(strings: string[]): string[] {
+export function englishLeaks(strings: string[], lang: 'fr' | 'es' = 'fr'): string[] {
   const leaks: string[] = [];
+  const whole = lang === 'fr' ? FRENCH_WHOLE : SPANISH_WHOLE;
+  const patterns = lang === 'fr' ? PATTERNS : PATTERNS_ES;
   for (const s of strings) {
-    if (FRENCH_WHOLE.some((r) => r.test(s))) continue;
-    for (const p of PATTERNS) {
+    if (whole.some((r) => r.test(s))) continue;
+    for (const p of patterns) {
       if (p.whole.test(s) || (p.part && p.part.test(s))) {
         leaks.push(`${JSON.stringify(s)} is the English text of ${p.key}`);
         break;

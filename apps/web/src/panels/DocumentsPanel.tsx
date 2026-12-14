@@ -6,6 +6,7 @@ import { Field, TextInput } from '../components/controls.tsx';
 import { TextField } from '../components/fields.tsx';
 import { Icon } from '../components/icons.tsx';
 import { intlTag, useLocale, useT } from '../i18n/index.ts';
+import { docLang } from '../i18n/docLang.ts';
 import { useDoc, useStore } from '../state/hooks.tsx';
 import { slugify } from '../state/parsers.ts';
 import { createLocalStorageAdapter } from '../state/storage.ts';
@@ -98,7 +99,7 @@ export function DocumentsPanel({ onDone }: { onDone?: () => void }) {
   const [problem, setProblem] = useState('');
   const [copied, setCopied] = useState(false);
   const [kept, setKept] = useState<KeptDoc[]>(() => readLibrary(storage));
-  const lang: 'en' | 'fr' = locale === 'fr' ? 'fr' : 'en';
+  const lang = docLang(locale);
 
   const share = useMemo(() => {
     try {

@@ -660,7 +660,8 @@
         "language": {
           "enum": [
             "en",
-            "fr"
+            "fr",
+            "es"
           ]
         },
         "numerals": {

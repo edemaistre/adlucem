@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocale, useT } from '../i18n/index.ts';
+import { docLang } from '../i18n/docLang.ts';
 import { Button } from '../components/Button.tsx';
 import { Field } from '../components/controls.tsx';
 import { FieldShell, NumberField, TextField } from '../components/fields.tsx';
@@ -39,7 +40,7 @@ export function CoordField({ axis, adapt = false }: { axis: CoordAxis; adapt?: b
   };
   const p = parseCoordinate(draft, axis);
   return (
-    <FieldShell id={id} label={t(`f.place.${field}`)} error={error} help={t(`help.coord.${axis}`) + (p.ok ? ` ${formatCoordinate(p.value, axis, 4, locale === 'fr' ? 'fr' : 'en')}` : '')}>
+    <FieldShell id={id} label={t(`f.place.${field}`)} error={error} help={t(`help.coord.${axis}`) + (p.ok ? ` ${formatCoordinate(p.value, axis, 4, docLang(locale))}` : '')}>
       <input
         id={id}
         type="text"

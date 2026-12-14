@@ -1,6 +1,6 @@
 # AdLucem
 
-**Design a sundial for your place and print it at true size.** Enter where it will stand and what it is fixed to (the ground, a wall, a tilted plane). AdLucem computes the hour lines and date curves, shows the shadow moving over the day and the year, and exports a drawing at 1:1 scale: a PDF tiled on ordinary paper, SVG, DXF or CSV. English and French. Free and open source (MIT).
+**Design a sundial for your place and print it at true size.** Enter where it will stand and what it is fixed to (the ground, a wall, a tilted plane). AdLucem computes the hour lines and date curves, shows the shadow moving over the day and the year, and exports a drawing at 1:1 scale: a PDF tiled on ordinary paper, SVG, DXF or CSV. English, French and Spanish. Free and open source (MIT).
 
 ![Guided mode: a horizontal dial computed for Lyon, with the time bar under the drawing](docs/images/guided-place.png)
 

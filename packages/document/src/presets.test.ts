@@ -252,7 +252,7 @@ describe('D.2 createDocument presets', () => {
 
   it('every preset gives a valid document for any latitude, size and hemisphere (property)', () => {
     fc.assert(
-      fc.property(fc.constantFrom(...PRESET_IDS), finite(-90, 90), finite(10, 5000), fc.constantFrom('en' as const, 'fr' as const), finite(-180, 180), finite(-120, 120), (preset, lat, size, language, lon, decl) => {
+      fc.property(fc.constantFrom(...PRESET_IDS), finite(-90, 90), finite(10, 5000), fc.constantFrom('en' as const, 'fr' as const, 'es' as const), finite(-180, 180), finite(-120, 120), (preset, lat, size, language, lon, decl) => {
         const doc = createDocument({ preset, place: { latitudeDeg: lat, longitudeDeg: lon, timeZone: 'Europe/Paris' }, sizeMm: size, language, epochYear: 2026, wallDeclinationDeg: decl, reclinationDeg: decl / 2 });
         expect(validateDocument(doc).errors).toEqual([]);
         if (preset === 'horizontal') expect(doc.plane.normalAzimuthDeg).toBe(lat >= 0 ? 180 : 0);
@@ -276,6 +276,7 @@ describe('D.2 createDocument presets', () => {
     for (const id of PRESET_IDS) {
       expect(PRESET_LABELS[id].en.length).toBeGreaterThan(0);
       expect(PRESET_LABELS[id].fr.length).toBeGreaterThan(0);
+      expect(PRESET_LABELS[id].es.length).toBeGreaterThan(0);
     }
   });
 });
